@@ -57,11 +57,12 @@ def geometry(name, top=.32, width=1080, height=1920):
             'w':w,'h':size,'circle':name=='circle'}]
     return {'mode':'layers','layers':layers,'width':width,'height':height}
 
-def render_graph(name, rects, top=.32, width=1080, height=1920, cam_fx=''):
+def render_graph(name, rects, top=.32, width=1080, height=1920, cam_fx='', punch_zoom=False):
     spec = geometry(name, top, width, height)
+    zoom_filter = ',crop=iw/1.12:ih/1.12,scale=iw:ih:flags=lanczos' if punch_zoom else ''
     if spec['mode'] == 'blur':
         bw,bh=max(2,width//8*2),max(2,height//8*2)
-        return f'[0:v]split=2[b][f];[b]scale={bw}:{bh}:force_original_aspect_ratio=increase:flags=lanczos,crop={bw}:{bh},boxblur=8:2,scale={width}:{height}:flags=lanczos[bg];[f]scale={width}:{height}:force_original_aspect_ratio=decrease:flags=lanczos[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[base]'
+        return f'[0:v]split=2[b][f];[b]scale={bw}:{bh}:force_original_aspect_ratio=increase:flags=lanczos,crop={bw}:{bh},boxblur=8:2,scale={width}:{height}:flags=lanczos[bg];[f]scale={width}:{height}:force_original_aspect_ratio=decrease:flags=lanczos{zoom_filter}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[base]'
     layers = spec['layers']; parts=[]
     if len(layers)>1: parts.append('[0:v]split='+str(len(layers))+''.join(f'[s{i}]' for i in range(len(layers))))
     for i, layer in enumerate(layers):
@@ -75,7 +76,8 @@ def render_graph(name, rects, top=.32, width=1080, height=1920, cam_fx=''):
         if layer.get('circle'):
             mask = ",format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte(pow(X-W/2,2)+pow(Y-H/2,2),pow(min(W,H)/2,2)),255,0)'"
         look = cam_fx if layer['source'] == 'cam' else ''
-        parts.append(source+crop+f'scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},setsar=1'+look+mask+f'[p{i}]')
+        layer_zoom = zoom_filter if (layer['source'] in ('cam', 'full')) else ''
+        parts.append(source+crop+f'scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},setsar=1'+look+mask+layer_zoom+f'[p{i}]')
     first = layers[0]
     parts.append(f"[p0]pad={width}:{height}:{first['x']}:{first['y']}:black[b0]")
     for i, layer in enumerate(layers[1:],1):
