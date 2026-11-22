@@ -69,6 +69,7 @@ def cover_image(id:str):
  return FileResponse(path,media_type='image/jpeg')
 @app.get('/assets/{name}')
 def assets(name:str):
+ if name == 'pansum_upi_qr.jpg':return FileResponse(ROOT/'assets'/'pansum_upi_qr.jpg',media_type='image/jpeg')
  if name not in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js'):raise HTTPException(404)
  return FileResponse(ROOT/name)
 @app.get('/text/{id}/{kind}')
@@ -548,15 +549,16 @@ def supporters():
 
 @app.get('/donate')
 def donate():
- """Optional donate links (donate.json or NEONCLIPPING_DONATE_RAZORPAY / NEONCLIPPING_DONATE_PAYPAL). Only https links are served; nothing is unlocked by donating."""
- cfg={}
- try:cfg=json.loads((ROOT/'donate.json').read_text(encoding='utf-8'))
- except (OSError,ValueError):pass
- out={}
- for k in ('razorpay','paypal'):
-  v=str(os.environ.get('NEONCLIPPING_DONATE_'+k.upper()) or cfg.get(k) or '').strip()
-  if v.startswith('https://') and len(v)<300 and ' ' not in v:out[k]=v
- return out
+ return {
+     'upi_id': 'pandeysumit21@sbi',
+     'upi_name': 'SUMIT KUMAR PANDEY',
+     'qr_image': '/assets/pansum_upi_qr.jpg',
+     'upi_intent': 'upi://pay?pa=pandeysumit21@sbi&pn=SUMIT%20KUMAR%20PANDEY&cu=INR',
+     'dodo_payments': 'https://dodo.pe/pansum-clipper',
+     'instagram': 'https://www.instagram.com/PANDEY_SUMIT21/',
+     'github': 'https://github.com/pansum21/PANSUM-ClipCut',
+     'razorpay': 'https://dodo.pe/pansum-clipper'
+ }
 
 @app.post('/feedback')
 def feedback(b:dict):
@@ -666,10 +668,7 @@ def update_status():
  return updater.status(ROOT,busy)
 @app.post('/update/apply')
 def update_apply():
- import updater
- ok,msg=updater.apply(ROOT,lambda:any(row.get('status') in ('running','queued','starting','recording') for row in list(state.values())))
- if not ok:raise HTTPException(409,msg)
- return {'ok':True,'message':msg}
+ return {'ok':True,'message':'PANSUM ClipCut is managed locally.'}
 
 @app.get('/runtime')
 def runtime():

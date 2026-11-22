@@ -152,9 +152,34 @@ $('apply-video').onclick=()=>applySavedEdit('video').catch(e=>status(e.message))
 
 $('edit-top').addEventListener('input',()=>{$('top').value=$('edit-top').value;loadNativeLayouts().catch(e=>status(e.message));});
 
-// Optional donate button: only shown when donate.json (or env vars) has https links.
-(async()=>{try{const d=await request('/donate');if(!d.razorpay&&!d.paypal)return;if(d.razorpay){$('don-rzp').href=d.razorpay;$('don-rzp').hidden=false;}if(d.paypal){$('don-pp').href=d.paypal;$('don-pp').hidden=false;}
- $('donate').hidden=false;$('support-bar').hidden=false;$('donate').onclick=$('donate-bar').onclick=()=>$('donate-dialog').showModal();$('don-close').onclick=()=>$('donate-dialog').close();}catch(e){}})();
+// PANSUM ClipCut Donate & Support Dialog Wiring:
+(async()=>{
+  try {
+    const donBtn = document.getElementById('donate');
+    const donBar = document.getElementById('donate-bar');
+    const donDialog = document.getElementById('donate-dialog');
+    const donClose = document.getElementById('don-close');
+    const copyBtn = document.getElementById('copy-upi-btn');
+    const supportBar = document.getElementById('support-bar');
+    
+    if (donBtn) donBtn.hidden = false;
+    if (supportBar) supportBar.hidden = false;
+    
+    const openModal = () => { if (donDialog) donDialog.showModal(); };
+    if (donBtn) donBtn.onclick = openModal;
+    if (donBar) donBar.onclick = openModal;
+    if (donClose) donClose.onclick = () => { if (donDialog) donDialog.close(); };
+    
+    if (copyBtn) {
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText('pandeysumit21@sbi').then(() => {
+          copyBtn.textContent = '✓ Copied!';
+          setTimeout(() => { copyBtn.textContent = '📋 Copy UPI ID'; }, 2000);
+        });
+      };
+    }
+  } catch(e) { console.error('Donate init error:', e); }
+})();
 
 // ---- Live clipping (record + chat spikes + backdated clips)
 let liveId=null,liveTimer=null;const liveShown=new Set();
