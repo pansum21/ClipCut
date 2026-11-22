@@ -314,3 +314,113 @@ const camReset=document.getElementById('cam-reset');if(camReset)camReset.onclick
  q('llm-test').onclick=async()=>{note('Testing...');try{await request('/llm/settings',{enabled:q('llm-on').checked,base_url:q('llm-url').value,model:q('llm-model').value,api_key:q('llm-key').value});q('llm-key').value='';const r=await request('/llm/test',{});await load();note(r.ok?('Works: '+r.model+' answered in '+r.ms+' ms'):('Failed: '+r.error));}catch(e){note(e.message);}};
  q('llm-forget').onclick=async()=>{try{await request('/llm/forget-key',{});await load();note('Key removed from this computer.');}catch(e){note(e.message);}};
  load();})();
+
+
+// --- PANSUM ClipCut Bilingual Engine (English & हिंदी) ---
+const PANSUM_I18N = {
+  en: {
+    brand_sub: "AI VIRAL CLIP ENGINE",
+    nav_editor: "◫ &nbsp; Create clips",
+    nav_library: "▦ &nbsp; My clips",
+    eyebrow: "PANSUM AI CLIPCUT",
+    headline_1: "Long video. ",
+    headline_2: "Viral moments.",
+    step1_title: "Bring your video",
+    upload_btn: "↑ Upload video",
+    url_placeholder: "Paste a YouTube, Twitch or Kick replay link",
+    preview_btn: "Get preview ↗",
+    make_btn: "⚡ Make clips",
+    support_btn: "♥ Support PANSUM",
+    step2_title: "Make it your format",
+    step3_title: "Frame your moment",
+    step4_title: "Give it a voice",
+    step5_title: "Style & extras",
+    copy_upi: "📋 Copy UPI ID",
+    copied: "✓ Copied!",
+    pay_upi: "⚡ Pay via UPI App",
+    dodo_btn: "🌐 Pay via Dodo Payments ($1 - $5+)"
+  },
+  hi: {
+    brand_sub: "AI वायरल क्लिप इंजन",
+    nav_editor: "◫ &nbsp; क्लिप्स बनाएँ",
+    nav_library: "▦ &nbsp; मेरी क्लिप्स",
+    eyebrow: "पानसुम AI क्लिपकट",
+    headline_1: "लंबी वीडियो। ",
+    headline_2: "वायरल मोमेंट्स।",
+    step1_title: "अपनी वीडियो लाएँ",
+    upload_btn: "↑ वीडियो अपलोड करें",
+    url_placeholder: "YouTube, Twitch या Kick वीडियो का लिंक पेस्ट करें",
+    preview_btn: "प्रीव्यू देखें ↗",
+    make_btn: "⚡ क्लिप्स काटें",
+    support_btn: "♥ पानसुम सपोर्ट करें",
+    step2_title: "अपना फॉर्मेट चुनें",
+    step3_title: "फेसकैम और गेमप्ले सेट करें",
+    step4_title: "सबटाइटल और आवाज़ चुनें",
+    step5_title: "वॉटरमार्क और एक्सट्रा",
+    copy_upi: "📋 UPI ID कॉपी करें",
+    copied: "✓ कॉपी हो गया!",
+    pay_upi: "⚡ UPI ऐप से पे करें",
+    dodo_btn: "🌐 कार्ड / Dodo Payments से पे करें ($1 - $5+)"
+  }
+};
+
+function setPansumLanguage(lang) {
+  localStorage.setItem('pansum_lang', lang);
+  const t = PANSUM_I18N[lang] || PANSUM_I18N.en;
+  
+  const brandSub = document.querySelector('.brand small');
+  if (brandSub) brandSub.textContent = t.brand_sub;
+  
+  const editorNav = document.querySelector('[data-view="editor"]');
+  if (editorNav) editorNav.innerHTML = t.nav_editor;
+  
+  const eyebrow = document.querySelector('.eyebrow');
+  if (eyebrow) eyebrow.textContent = t.eyebrow;
+  
+  const h1 = document.querySelector('.top h1');
+  if (h1) h1.innerHTML = t.headline_1 + '<em>' + t.headline_2 + '</em>';
+  
+  const urlInput = document.getElementById('url');
+  if (urlInput) urlInput.placeholder = t.url_placeholder;
+  
+  const makeBtn = document.getElementById('make');
+  if (makeBtn) makeBtn.textContent = t.make_btn;
+  
+  const linkBtn = document.getElementById('link');
+  if (linkBtn) linkBtn.textContent = t.preview_btn;
+  
+  const copyBtn = document.getElementById('copy-upi-btn');
+  if (copyBtn) copyBtn.textContent = t.copy_upi;
+  
+  const payUpi = document.getElementById('pay-upi-link');
+  if (payUpi) payUpi.textContent = t.pay_upi;
+  
+  const dodoBtn = document.getElementById('don-dodo');
+  if (dodoBtn) dodoBtn.textContent = t.dodo_btn;
+
+  const btnEn = document.getElementById('lang-en');
+  const btnHi = document.getElementById('lang-hi');
+  if (btnEn && btnHi) {
+    if (lang === 'hi') {
+      btnHi.style.background = '#00f0ff';
+      btnHi.style.color = '#000';
+      btnEn.style.background = 'transparent';
+      btnEn.style.color = '#94a3b8';
+    } else {
+      btnEn.style.background = '#00f0ff';
+      btnEn.style.color = '#000';
+      btnHi.style.background = 'transparent';
+      btnHi.style.color = '#94a3b8';
+    }
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const savedLang = localStorage.getItem('pansum_lang') || 'en';
+  setPansumLanguage(savedLang);
+  
+  const btnEn = document.getElementById('lang-en');
+  const btnHi = document.getElementById('lang-hi');
+  if (btnEn) btnEn.onclick = () => setPansumLanguage('en');
+  if (btnHi) btnHi.onclick = () => setPansumLanguage('hi');
+});
