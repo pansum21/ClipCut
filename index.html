@@ -5,17 +5,26 @@
   <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>PANSUM ClipCut · AI Viral Clip Engine</title>
-  <link rel="stylesheet" href="/assets/style.css?v=20261122-perfect-align-v2">
+  <link rel="stylesheet" href="/assets/style.css?v=20261122-rect-layout-v3">
 </head>
 <body>
 
 <aside class="sidebar">
   <a class="brand" href="/">
-    <div class="brand-icon">P↗</div>
+    <div class="brand-icon">
+      <img src="/assets/pansum_logo.svg" alt="PANSUM ClipCut Logo" style="width:100%;height:100%;display:block;border-radius:10px;">
+    </div>
     <div>PANSUM CLIPCUT<small id="i18n-brand-sub">AI VIRAL CLIP ENGINE</small></div>
   </a>
   <div class="nav-label" id="i18n-nav-ws">WORKSPACE</div>
   <button class="nav active" data-view="editor" id="i18n-nav-editor">◫ &nbsp; Create clips</button>
+  <div class="sub-steps" id="editor-sub-steps">
+    <a href="#step-01" class="step-link active" data-step="step-01"><span class="step-num">01</span> <span id="i18n-substep-1">Bring video</span></a>
+    <a href="#step-02" class="step-link" data-step="step-02"><span class="step-num">02</span> <span id="i18n-substep-2">Format</span></a>
+    <a href="#step-03" class="step-link" data-step="step-03"><span class="step-num">03</span> <span id="i18n-substep-3">Framing</span></a>
+    <a href="#step-04" class="step-link" data-step="step-04"><span class="step-num">04</span> <span id="i18n-substep-4">Voice &amp; Subs</span></a>
+    <a href="#style-panel" class="step-link" data-step="style-panel"><span class="step-num">05</span> <span id="i18n-substep-5">Style &amp; Extras</span></a>
+  </div>
   <button class="nav" data-view="library" id="i18n-nav-library">▦ &nbsp; My clips <span id="library-count">0</span></button>
   <button class="side-report" id="report-side" type="button">⚑ <span id="i18n-report-btn">Report a problem</span><small id="i18n-report-sub">समस्या बताएँ · opens private report</small></button>
   
@@ -27,51 +36,82 @@
 
 <main>
   <header>
-    <div class="eyebrow" id="i18n-eyebrow">PANSUM AI CLIPCUT</div>
-    <div class="top">
+    <div class="header-top-bar">
+      <div class="lang-switch">
+        <button id="lang-en" type="button" class="active">EN</button>
+        <button id="lang-hi" type="button">हिंदी</button>
+      </div>
+    </div>
+    <div class="hero-center">
+      <div class="eyebrow" id="i18n-eyebrow">PANSUM AI CLIPCUT</div>
       <h1 id="i18n-headline">Long video. <em>Big moments.</em></h1>
-      <div class="social-capsules">
-        <div class="lang-switch">
-          <button id="lang-en" type="button" class="active">EN</button>
-          <button id="lang-hi" type="button">हिंदी</button>
-        </div>
+      <p id="i18n-main-desc">Paste a link. Get captioned 9:16 clips in about two minutes. Free, local, open-source.</p>
+      <div class="social-capsules hero-capsules">
         <a class="capsule gh" href="https://github.com/pansum21/PANSUM-ClipCut" target="_blank" rel="noopener">★ Star on GitHub · pansum21</a>
         <a class="capsule ig" href="https://www.instagram.com/PANDEY_SUMIT21/" target="_blank" rel="noopener">Follow @PANDEY_SUMIT21</a>
         <button class="capsule don" id="donate">♥ Support via UPI / Dodo</button>
       </div>
-      <dialog id="donate-dialog">
-        <b id="i18n-modal-title" style="font-size:18px;color:#00f0ff;display:block;margin-bottom:6px;">Support PANSUM ClipCut Development ♥</b>
-        <p id="i18n-modal-desc" style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">Scan with Google Pay, PhonePe, Paytm, or BHIM to donate in INR (0% fee), or use Dodo Payments globally.</p>
-        
-        <div style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-bottom:12px;box-shadow:0 4px 15px rgba(0,0,0,0.5);">
-          <img id="don-qr" src="/assets/pansum_upi_qr.jpg" alt="PANSUM UPI QR" style="width:210px;height:auto;display:block;border-radius:6px;">
-        </div>
-        
-        <div style="margin-bottom:12px;">
-          <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">UPI ID: <span id="upi-val" style="font-family:monospace;color:#38bdf8;font-weight:bold;font-size:13px;">pandeysumit21@sbi</span></div>
-          <div style="display:flex;gap:8px;justify-content:center;margin-top:6px;">
-            <button id="copy-upi-btn" type="button" style="background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;">📋 Copy UPI ID</button>
-            <a id="pay-upi-link" href="upi://pay?pa=pandeysumit21@sbi&pn=SUMIT%20KUMAR%20PANDEY&cu=INR" style="background:#0284c7;color:#fff;padding:6px 14px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:bold;display:inline-flex;align-items:center;">⚡ Pay via UPI App</a>
-          </div>
-        </div>
-        
-        <div style="border-top:1px solid #1e293b;padding-top:12px;margin-top:10px;">
-          <div id="i18n-modal-dodo-label" style="font-size:11px;color:#94a3b8;margin-bottom:6px;">International & Cards (Dodo Payments):</div>
-          <a id="don-dodo" href="https://dodo.pe/pansum-clipper" target="_blank" rel="noopener" style="display:block;background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;padding:8px 16px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:13px;">🌐 Pay via Dodo Payments ($1 - $5+)</a>
-        </div>
-        
-        <p class="muted" id="i18n-modal-star-note" style="margin-top:12px;font-size:11px;">Cannot donate? A ⭐ on <a href="https://github.com/pansum21/PANSUM-ClipCut" target="_blank" rel="noopener" style="color:#00f0ff">GitHub</a> helps just as much. Thank you!</p>
-        <button id="don-close" type="button" style="margin-top:8px;background:#334155;color:#e2e8f0;border:none;padding:6px 20px;border-radius:6px;cursor:pointer;">Close</button>
-      </dialog>
     </div>
-    <p id="i18n-main-desc">Paste a link. Get captioned 9:16 clips in about two minutes. Free, local, open-source.</p>
+
+    <!-- Visual Motion Showcase Cards -->
+    <div class="showcase-slider">
+      <div class="showcase-card sc-split">
+        <div class="sc-badge">AUTO 9:16 SPLIT</div>
+        <div class="sc-icon">🎬</div>
+        <b id="i18n-sc-title-1">Facecam + Gameplay</b>
+        <p id="i18n-sc-desc-1">Auto-splits streamer facecam &amp; 16:9 gameplay into viral 9:16 vertical shorts.</p>
+      </div>
+      <div class="showcase-card sc-subtitles">
+        <div class="sc-badge">VIRAL SUBTITLES</div>
+        <div class="sc-icon">⚡</div>
+        <b id="i18n-sc-title-2">Dynamic Word Pop</b>
+        <p id="i18n-sc-desc-2">Animated word-by-word captions in GTA Neon, Hormozi, MrBeast &amp; Clean styles.</p>
+      </div>
+      <div class="showcase-card sc-ai">
+        <div class="sc-badge">SMART MOMENTS</div>
+        <div class="sc-icon">🤖</div>
+        <b id="i18n-sc-title-3">AI Highlight Detection</b>
+        <p id="i18n-sc-desc-3">Smart motion &amp; audio excitement analysis automatically picks the peak viral moments.</p>
+      </div>
+      <div class="showcase-card sc-privacy">
+        <div class="sc-badge">100% PRIVATE</div>
+        <div class="sc-icon">🔒</div>
+        <b id="i18n-sc-title-4">Local GPU Power</b>
+        <p id="i18n-sc-desc-4">Zero cloud fees, zero watermarks, complete privacy, unlimited 1080p/4K exports.</p>
+      </div>
+    </div>
+
+    <dialog id="donate-dialog">
+      <b id="i18n-modal-title" style="font-size:18px;color:#7c3aed;display:block;margin-bottom:6px;">Support PANSUM ClipCut Development ♥</b>
+      <p id="i18n-modal-desc" style="font-size:13px;color:#475569;margin-bottom:14px;">Scan with Google Pay, PhonePe, Paytm, or BHIM to donate in INR (0% fee), or use Dodo Payments globally.</p>
+      
+      <div style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-bottom:12px;box-shadow:0 4px 15px rgba(0,0,0,0.08);border:1px solid #e2e8f0;">
+        <img id="don-qr" src="/assets/pansum_upi_qr.jpg" alt="PANSUM UPI QR" style="width:210px;height:auto;display:block;border-radius:6px;">
+      </div>
+      
+      <div style="margin-bottom:12px;">
+        <div style="font-size:12px;color:#64748b;margin-bottom:6px;">UPI ID: <span id="upi-val" style="font-family:monospace;color:#7c3aed;font-weight:bold;font-size:13px;">pandeysumit21@sbi</span></div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:6px;">
+          <button id="copy-upi-btn" type="button" style="background:#f1f5f9;border:1px solid #7c3aed;color:#7c3aed;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;">📋 Copy UPI ID</button>
+          <a id="pay-upi-link" href="upi://pay?pa=pandeysumit21@sbi&pn=SUMIT%20KUMAR%20PANDEY&cu=INR" style="background:#7c3aed;color:#fff;padding:6px 14px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:bold;display:inline-flex;align-items:center;">⚡ Pay via UPI App</a>
+        </div>
+      </div>
+      
+      <div style="border-top:1px solid #e2e8f0;padding-top:12px;margin-top:10px;">
+        <div id="i18n-modal-dodo-label" style="font-size:11px;color:#64748b;margin-bottom:6px;">International & Cards (Dodo Payments):</div>
+        <a id="don-dodo" href="https://dodo.pe/pansum-clipper" target="_blank" rel="noopener" style="display:block;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;padding:8px 16px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:13px;">🌐 Pay via Dodo Payments ($1 - $5+)</a>
+      </div>
+      
+      <p class="muted" id="i18n-modal-star-note" style="margin-top:12px;font-size:11px;">Cannot donate? A ⭐ on <a href="https://github.com/pansum21/PANSUM-ClipCut" target="_blank" rel="noopener" style="color:#7c3aed;font-weight:700;">GitHub</a> helps just as much. Thank you!</p>
+      <button id="don-close" type="button" style="margin-top:8px;background:#e2e8f0;color:#1e293b;border:none;padding:6px 20px;border-radius:6px;cursor:pointer;font-weight:600;">Close</button>
+    </dialog>
   </header>
 
   <div class="readiness" id="readiness" role="status" aria-label="System check"></div>
 
   <section id="editor-view">
     <!-- STEP 01 -->
-    <section class="panel import-panel">
+    <section class="panel import-panel" id="step-01">
       <div class="section-head">
         <h2><span class="step">01</span> <span id="i18n-step1-title">Bring your video</span></h2>
         <label class="upload" id="i18n-upload-label">↑ Upload video<input id="file" type="file" accept="video/*" hidden></label>
@@ -239,7 +279,7 @@
     </section>
 
     <!-- STEP 02 -->
-    <section class="panel">
+    <section class="panel" id="step-02">
       <div class="section-head">
         <h2><span class="step">02</span> <span id="i18n-step2-title">Make it your format</span></h2>
         <span class="muted">9:16 · 1080 × 1920</span>
@@ -292,23 +332,31 @@
       <div class="layout-grid" id="layouts">
         <button class="choice active" data-layout="stack">
           <span class="mini stack-mini"><i></i><i></i></span>
-          <b id="i18n-lay-stack-b">Face + gameplay</b>
-          <small id="i18n-lay-stack-s">Choose both areas</small>
+          <div class="choice-info">
+            <b id="i18n-lay-stack-b">Face + gameplay</b>
+            <small id="i18n-lay-stack-s">Camera above the action · Choose both areas</small>
+          </div>
         </button>
         <button class="choice" data-layout="blur">
           <span class="mini blur-mini"><i></i></span>
-          <b id="i18n-lay-blur-b">Blurred fill</b>
-          <small id="i18n-lay-blur-s">Keep the wider frame</small>
+          <div class="choice-info">
+            <b id="i18n-lay-blur-b">Blurred fill</b>
+            <small id="i18n-lay-blur-s">Keep the wider frame · Blurred background</small>
+          </div>
         </button>
         <button class="choice" data-layout="fill">
           <span class="mini fill-mini"><i></i></span>
-          <b id="i18n-lay-fill-b">Fill screen</b>
-          <small id="i18n-lay-fill-s">Bold centre crop</small>
+          <div class="choice-info">
+            <b id="i18n-lay-fill-b">Fill screen</b>
+            <small id="i18n-lay-fill-s">Bold centre crop · Full 9:16 vertical</small>
+          </div>
         </button>
         <button class="choice" data-layout="game">
           <span class="mini game-mini"><i></i></span>
-          <b id="i18n-lay-game-b">Gameplay only</b>
-          <small id="i18n-lay-game-s">Use your selected area</small>
+          <div class="choice-info">
+            <b id="i18n-lay-game-b">Gameplay only</b>
+            <small id="i18n-lay-game-s">Use your selected area · Clean focus</small>
+          </div>
         </button>
       </div>
       <div class="preset-row">
@@ -324,7 +372,7 @@
     </section>
 
     <!-- STEP 03 -->
-    <section class="panel">
+    <section class="panel" id="step-03">
       <div class="section-head">
         <h2><span class="step">03</span> <span id="i18n-step3-title">Frame your moment</span></h2>
         <span class="pill" id="source-mode">NO SOURCE YET</span>
@@ -385,7 +433,7 @@
     </section>
 
     <!-- STEP 04 -->
-    <section class="panel">
+    <section class="panel" id="step-04">
       <div class="section-head">
         <h2><span class="step">04</span> <span id="i18n-step4-title">Give it a voice</span></h2>
         <label class="toggle"><input id="captions" type="checkbox" checked> <span id="i18n-burn-captions">Burn in subtitles</span></label>
@@ -546,7 +594,7 @@
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261122-21st-dev-v1"></script>
+<script src="/assets/app.js?v=20261122-rect-layout-v3"></script>
 <script src="/assets/extras.js?v=20261122-r7"></script>
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>

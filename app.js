@@ -64,7 +64,9 @@ function ratingMessage(result){return 'Saved · '+result.ratings+' different mom
 function appendVisualReview(parent,review){if(!review?.frames?.length)return;const details=document.createElement('details'),title=document.createElement('summary');title.textContent='AI frame observations';details.append(title);const grid=document.createElement('div');grid.className='vision-grid';review.frames.forEach((frame,index)=>{const figure=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');image.loading='lazy';if(/^\/vision\/frame\/[a-f0-9]{64}\/[012]$/.test(frame.image||''))image.src=frame.image;image.alt='Scene sample '+(index+1);caption.textContent=frame.description;figure.append(image,caption);grid.append(figure);});details.append(grid);parent.append(details);}
 function lazyVideo(v){if(lazyObserver){v.preload='none';lazyObserver.observe(v);}else v.preload='metadata';}
 async function refreshLibrary(){const clips=await request('/library');$('library-count').textContent=clips.length;const host=$('library');host.replaceChildren();if(!clips.length){const empty=document.createElement('div');empty.className='empty-library';empty.textContent='Your first clip belongs here. Export a moment to start your library.';host.append(empty);}for(const clip of clips){const card=document.createElement('article');card.className='clip-card';const video=document.createElement('video');video.src='/media/'+clip.id;video.controls=true;lazyVideo(video);const title=document.createElement('h3');title.textContent=clip.title;const meta=document.createElement('p');meta.textContent=(clip.meta.duration||0).toFixed(1)+' seconds · '+(clip.settings.layout||'stack')+' · '+new Date(clip.created*1000).toLocaleDateString();const links=document.createElement('div');links.className='card-links';const download=document.createElement('a');download.href='/media/'+clip.id;download.download='neonclipping-'+clip.id+'.mp4';download.textContent='↓ MP4';links.append(download);if(clip.srt){const sub=document.createElement('a');sub.href='/text/'+clip.id+'/srt';sub.textContent='↓ SRT';links.append(sub);}const edit=document.createElement('button');edit.textContent='Edit clip';edit.onclick=()=>openSavedClip(clip.id).catch(e=>status(e.message));links.append(edit);card.append(video,title,meta,links);appendVisualReview(card,clip.settings.visual_review);if(clip.settings.features)liveStars(card,clip.id);host.append(card);}}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));$('editor-view').hidden=b.dataset.view!=='editor';$('library-view').hidden=b.dataset.view!=='library';if(b.dataset.view==='library')refreshLibrary().catch(e=>status(e.message));});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));$('editor-view').hidden=b.dataset.view!=='editor';$('library-view').hidden=b.dataset.view!=='library';if($('editor-sub-steps'))$('editor-sub-steps').hidden=b.dataset.view!=='editor';if(b.dataset.view==='library')refreshLibrary().catch(e=>status(e.message));});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
+document.querySelectorAll('.step-link').forEach(link=>{link.onclick=(e)=>{e.preventDefault();const edBtn=document.querySelector('[data-view="editor"]');if(edBtn&&!edBtn.classList.contains('active'))edBtn.click();const targetId=link.dataset.step;const targetEl=document.getElementById(targetId);if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.step-link').forEach(x=>x.classList.toggle('active',x===link));}};});
+window.addEventListener('scroll',()=>{const steps=['step-01','step-02','step-03','step-04','style-panel'];const cur=steps.find(id=>{const el=document.getElementById(id);if(!el)return false;const r=el.getBoundingClientRect();return r.top<=240&&r.bottom>240;});if(cur){document.querySelectorAll('.step-link').forEach(l=>l.classList.toggle('active',l.dataset.step===cur));}},{passive:true});
 request('/highlights').then(showHighlights).catch(e=>status(e.message));refreshLibrary().catch(e=>status(e.message));
 
 $('make').onclick=async()=>{const url=$('url').value.trim();if(!url&&!id){status('Paste a video link or upload a file first.');return;}
@@ -93,6 +95,20 @@ try{const k=localStorage.getItem('neonclipping-preset');if(k)applyPreset(k,false
 // Make clips uses what the user set up: preset or drawn boxes -> that layout; else the layout they clicked; else blurred full frame.
 function makeLayout(){return (layoutClicked||rectEdited)?layout:'blur';}
 
+const PANSUM_LAYOUT_I18N = {
+  stack: { hi_name: 'फेस + गेमप्ले', hi_desc: 'एक्शन के ऊपर कैमरा · दोनों क्षेत्र चुनें', en_name: 'Face + gameplay', en_desc: 'Camera above the action · Choose both areas' },
+  game_face: { hi_name: 'गेमप्ले + फेस', hi_desc: 'एक्शन नीचे फेसकैम', en_name: 'Gameplay + face', en_desc: 'Camera below the action' },
+  blur: { hi_name: 'ब्लर बैकग्राउंड', hi_desc: 'पूरा चौड़ा फ्रेम रखें · ब्लर बैकग्राउंड', en_name: 'Blurred fill', en_desc: 'Keep wider frame · Blurred background' },
+  fill: { hi_name: 'पूरी स्क्रीन भरें', hi_desc: 'बोल्ड सेंटर क्रॉप · फुल 9:16 वर्टिकल', en_name: 'Fill screen', en_desc: 'Bold centre crop · Full 9:16 vertical' },
+  game: { hi_name: 'केवल गेमप्ले', hi_desc: 'चुना हुआ एरिया इस्तेमाल करें · क्लीन फोकस', en_name: 'Gameplay only', en_desc: 'Use your selected area · Clean focus' },
+  pip_tr: { hi_name: 'PiP (ऊपर-दाएँ)', hi_desc: 'गेमप्ले पर ऊपर-दाएँ फेसकैम', en_name: 'PiP Top-right', en_desc: 'Floating facecam top-right' },
+  pip_tl: { hi_name: 'PiP (ऊपर-बाएँ)', hi_desc: 'गेमप्ले पर ऊपर-बाएँ फेसकैम', en_name: 'PiP Top-left', en_desc: 'Floating facecam top-left' },
+  pip_br: { hi_name: 'PiP (नीचे-दाएँ)', hi_desc: 'गेमप्ले पर नीचे-दाएँ फेसकैम', en_name: 'PiP Bottom-right', en_desc: 'Floating facecam bottom-right' },
+  pip_bl: { hi_name: 'PiP (नीचे-बाएँ)', hi_desc: 'गेमप्ले पर नीचे-बाएँ फेसकैम', en_name: 'PiP Bottom-left', en_desc: 'Floating facecam bottom-left' },
+  circle_tr: { hi_name: 'सर्कल PiP (ऊपर-दाएँ)', hi_desc: 'गोल फेसकैम ऊपर-दाएँ', en_name: 'Circle Top-right', en_desc: 'Round facecam top-right' },
+  circle_br: { hi_name: 'सर्कल PiP (नीचे-दाएँ)', hi_desc: 'गोल फेसकैम नीचे-दाएँ', en_name: 'Circle Bottom-right', en_desc: 'Round facecam bottom-right' }
+};
+
 async function loadNativeLayouts(){
  const serial=++layoutLoadSerial;const entries=await request('/layouts?top='+Number($('top').value)/100+'&aspect='+$('aspect').value+'&resolution='+$('resolution').value);if(serial!==layoutLoadSerial)return;pc.canvas.width=540;pc.canvas.height=Math.round(540*entries[0].height/entries[0].width);
  layoutSpecs=Object.fromEntries(entries.map(x=>[x.id,x]));
@@ -101,8 +117,14 @@ async function loadNativeLayouts(){
  const icon=document.createElement('span');icon.className='mini native-layout-mini';icon.style.width=(52*entry.width/entry.height)+'px';icon.setAttribute('aria-hidden','true');
  if(entry.mode==='blur'){const backdrop=document.createElement('i');backdrop.className='layout-backdrop';const inset=document.createElement('i');inset.className='layout-inset';icon.append(backdrop,inset);}
  else for(const layer of entry.layers){const shape=document.createElement('i');shape.className='layout-'+layer.source+(layer.circle?' layout-circle':'');Object.assign(shape.style,{left:(layer.x/entry.width*100)+'%',top:(layer.y/entry.height*100)+'%',width:(layer.w/entry.width*100)+'%',height:(layer.h/entry.height*100)+'%'});icon.append(shape);}
- const name=document.createElement('b');name.textContent=entry.name;const desc=document.createElement('small');desc.textContent=entry.description;
- button.append(icon,name,desc);button.onclick=()=>{layoutClicked=true;setLayout(entry.id);};host.append(button);}}
+ const info=document.createElement('div');info.className='choice-info';
+ const name=document.createElement('b');const desc=document.createElement('small');
+ const lang=(localStorage.getItem('pansum_lang')||'en');
+ const tLayout=PANSUM_LAYOUT_I18N[entry.id];
+ name.textContent=(lang==='hi'&&tLayout?tLayout.hi_name:(tLayout?tLayout.en_name:entry.name));
+ desc.textContent=(lang==='hi'&&tLayout?tLayout.hi_desc:(tLayout?tLayout.en_desc:entry.description));
+ info.append(name,desc);
+ button.append(icon,info);button.onclick=()=>{layoutClicked=true;setLayout(entry.id);};host.append(button);}}
  setLayout(layout);
 }
 function drawNativeLayout(source){
@@ -351,12 +373,27 @@ const PANSUM_I18N = {
     nav_ws: "WORKSPACE",
     nav_editor: "◫ &nbsp; Create clips",
     nav_library: "▦ &nbsp; My clips",
+    substep_1: "Bring video",
+    substep_2: "Format",
+    substep_3: "Framing",
+    substep_4: "Voice & Subs",
+    substep_5: "Style & Extras",
     report_btn: "Report a problem",
     report_sub: "समस्या बताएँ · opens private report",
     sig_title: "BUILT FOR THE NEXT VIRAL HIT.",
     eyebrow: "PANSUM AI CLIPCUT",
     headline: "Long video. <em>Big moments.</em>",
     main_desc: "Paste a link. Get captioned 9:16 clips in about two minutes. Free, local, open-source.",
+
+    sc_title_1: "Facecam + Gameplay",
+    sc_desc_1: "Auto-splits streamer facecam & 16:9 gameplay into viral 9:16 vertical shorts.",
+    sc_title_2: "Dynamic Word Pop",
+    sc_desc_2: "Animated word-by-word captions in GTA Neon, Hormozi, MrBeast & Clean styles.",
+    sc_title_3: "AI Highlight Detection",
+    sc_desc_3: "Smart motion & audio excitement analysis automatically picks peak viral moments.",
+    sc_title_4: "Local GPU Power",
+    sc_desc_4: "Zero cloud fees, zero watermarks, complete privacy, unlimited 1080p/4K exports.",
+
     supp_desc: "<b>Free forever, built by PANSUM.</b> If PANSUM ClipCut saves you time, a small contribution helps pay for GPU compute and new features.",
     donate_btn: "♥ Support via UPI / Dodo",
     donate_bar: "♥ Support via UPI / Dodo",
@@ -436,13 +473,13 @@ const PANSUM_I18N = {
     fps_lbl: "Frame rate",
 
     lay_stack_b: "Face + gameplay",
-    lay_stack_s: "Choose both areas",
+    lay_stack_s: "Camera above the action · Choose both areas",
     lay_blur_b: "Blurred fill",
-    lay_blur_s: "Keep the wider frame",
+    lay_blur_s: "Keep the wider frame · Blurred background",
     lay_fill_b: "Fill screen",
-    lay_fill_s: "Bold centre crop",
+    lay_fill_s: "Bold centre crop · Full 9:16 vertical",
     lay_game_b: "Gameplay only",
-    lay_game_s: "Use your selected area",
+    lay_game_s: "Use your selected area · Clean focus",
 
     facecam_pos_b: "Facecam position",
     chip_tl: "↖ Top-left",
@@ -534,12 +571,27 @@ const PANSUM_I18N = {
     nav_ws: "कार्यक्षेत्र",
     nav_editor: "◫ &nbsp; क्लिप्स बनाएँ",
     nav_library: "▦ &nbsp; मेरी क्लिप्स",
+    substep_1: "वीडियो लाएँ",
+    substep_2: "फॉर्मेट चुनें",
+    substep_3: "फ्रेमिंग",
+    substep_4: "आवाज़ और सबटाइटल",
+    substep_5: "स्टाइल और एक्स्ट्रा",
     report_btn: "समस्या बताएँ",
     report_sub: "समस्या बताएँ · सुरक्षित रिपोर्ट भेजें",
     sig_title: "अगले वायरल वीडियो के लिए तैयार।",
     eyebrow: "पानसुम AI क्लिपकट",
     headline: "लंबी वीडियो। <em>वायरल मोमेंट्स।</em>",
     main_desc: "लिंक पेस्ट करें। लगभग 2 मिनट में सबटाइटल वाले 9:16 वायरल क्लिप्स पाएँ। 100% मुफ़्त, आपके कंप्यूटर पर सुरक्षित और ओपन-सोर्स।",
+
+    sc_title_1: "फेसकैम + गेमप्ले स्प्लिट",
+    sc_desc_1: "स्ट्रीमर फेसकैम और 16:9 गेमप्ले को ऑटोमैटिक 9:16 वर्टिकल शॉर्ट्स में बाँटता है।",
+    sc_title_2: "डायनामिक वर्ड पॉप",
+    sc_desc_2: "GTA Neon, Hormozi, MrBeast और Clean स्टाइल्स में वर्ड-बाय-वर्ड एनिमेटेड सबटाइटल।",
+    sc_title_3: "AI हाइलाइट डिटेक्शन",
+    sc_desc_3: "स्मार्ट मोशन और ऑडियो एक्टिविटी स्कैन करके सबसे वायरल मोमेंट्स खुद चुनता है।",
+    sc_title_4: "100% लोकल GPU पॉवर",
+    sc_desc_4: "ज़ीरो क्लाउड फीस, नो वॉटरमार्क, पूरी प्राइवेसी और अनलिमिटेड 1080p/4K एक्सपोर्ट्स।",
+
     supp_desc: "<b>हमेशा के लिए मुफ़्त, सुमित पांडे (PANSUM) द्वारा निर्मित।</b> यदि PANSUM ClipCut आपका समय बचाता है, तो GPU और नए फ़ीचर्स के विकास के लिए एक छोटा सा सहयोग दें।",
     donate_btn: "♥ UPI / Dodo से सपोर्ट करें",
     donate_bar: "♥ UPI / Dodo से सपोर्ट करें",
@@ -619,13 +671,13 @@ const PANSUM_I18N = {
     fps_lbl: "फ्रेम रेट (FPS)",
 
     lay_stack_b: "फेस + गेमप्ले",
-    lay_stack_s: "दोनों क्षेत्र चुनें",
+    lay_stack_s: "एक्शन के ऊपर कैमरा · दोनों क्षेत्र चुनें",
     lay_blur_b: "ब्लर बैकग्राउंड",
-    lay_blur_s: "पूरा चौड़ा फ्रेम रखें",
+    lay_blur_s: "पूरा चौड़ा फ्रेम रखें · ब्लर बैकग्राउंड",
     lay_fill_b: "पूरी स्क्रीन भरें",
-    lay_fill_s: "सेंटर क्रॉप",
+    lay_fill_s: "बोल्ड सेंटर क्रॉप · फुल 9:16 वर्टिकल",
     lay_game_b: "केवल गेमप्ले",
-    lay_game_s: "चुना हुआ एरिया इस्तेमाल करें",
+    lay_game_s: "चुना हुआ एरिया इस्तेमाल करें · क्लीन फोकस",
 
     facecam_pos_b: "फेसकैम स्थिति",
     chip_tl: "↖ ऊपर-बाएँ",
@@ -741,6 +793,13 @@ function setPansumLanguage(lang) {
   setT('i18n-report-sub', t.report_sub);
   setT('i18n-sig-title', t.sig_title);
 
+  // Sub-steps Navigation
+  setT('i18n-substep-1', t.substep_1);
+  setT('i18n-substep-2', t.substep_2);
+  setT('i18n-substep-3', t.substep_3);
+  setT('i18n-substep-4', t.substep_4);
+  setT('i18n-substep-5', t.substep_5);
+
   // Header & Social
   setT('i18n-eyebrow', t.eyebrow);
   setT('i18n-headline', t.headline, true);
@@ -748,6 +807,16 @@ function setPansumLanguage(lang) {
   setT('i18n-supp-desc', t.supp_desc, true);
   setT('donate', t.donate_btn);
   setT('donate-bar', t.donate_bar);
+
+  // Showcase Cards
+  setT('i18n-sc-title-1', t.sc_title_1);
+  setT('i18n-sc-desc-1', t.sc_desc_1);
+  setT('i18n-sc-title-2', t.sc_title_2);
+  setT('i18n-sc-desc-2', t.sc_desc_2);
+  setT('i18n-sc-title-3', t.sc_title_3);
+  setT('i18n-sc-desc-3', t.sc_desc_3);
+  setT('i18n-sc-title-4', t.sc_title_4);
+  setT('i18n-sc-desc-4', t.sc_desc_4);
 
   // Modal
   setT('i18n-modal-title', t.modal_title);
@@ -909,6 +978,10 @@ function setPansumLanguage(lang) {
       btnEn.classList.add('active');
       btnHi.classList.remove('active');
     }
+  }
+
+  if (typeof loadNativeLayouts === 'function') {
+    loadNativeLayouts().catch(() => {});
   }
 }
 
