@@ -380,7 +380,7 @@ const PANSUM_I18N = {
     substep_4: "Voice & Subs",
     substep_5: "Style & Extras",
     report_btn: "Report a problem",
-    report_sub: "समस्या बताएँ · opens private report",
+    report_sub: "Submit feedback or issue report",
     sig_title: "BUILT FOR THE NEXT VIRAL HIT.",
     eyebrow: "PANSUM AI CLIPCUT",
     headline: "Long video. <em>Big moments.</em>",
@@ -578,7 +578,7 @@ const PANSUM_I18N = {
     substep_4: "आवाज़ और सबटाइटल",
     substep_5: "स्टाइल और एक्स्ट्रा",
     report_btn: "समस्या बताएँ",
-    report_sub: "समस्या बताएँ · सुरक्षित रिपोर्ट भेजें",
+    report_sub: "फीडबैक या एरर रिपोर्ट भेजें",
     sig_title: "अगले वायरल वीडियो के लिए तैयार।",
     eyebrow: "पानसुम AI क्लिपकट",
     headline: "लंबी वीडियो। <em>वायरल मोमेंट्स।</em>",
@@ -769,6 +769,7 @@ const PANSUM_I18N = {
 
 function setPansumLanguage(lang) {
   localStorage.setItem('pansum_lang', lang);
+  document.documentElement.lang = lang;
   const t = PANSUM_I18N[lang] || PANSUM_I18N.en;
 
   const setT = (id, val, isHtml = false) => {

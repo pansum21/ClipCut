@@ -1,12 +1,10 @@
-// "Report a problem" (English + Hindi). Everything here is user-triggered; see report.py for what is removed from the text.
+// "Report a problem" (English + Hindi cleanly separated). Everything here is user-triggered; see report.py for what is removed from the text.
 (() => {
   const css = `
-  #rp-btn{position:fixed;right:14px;bottom:14px;z-index:60;background:var(--panel,#171320);color:var(--white,#fbf6ff);border:1px solid var(--line,#30263e);border-radius:999px;padding:9px 14px;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 18px #0008}
-  #rp-btn:hover{border-color:var(--pink,#ff4ba5)}
+  #rp-btn{display:none !important;}
   #rp-dlg{width:min(720px,94vw);max-height:90vh;overflow:auto;background:var(--panel,#171320);color:var(--white,#fbf6ff);border:1px solid var(--pink,#ff4ba5);border-radius:16px;padding:20px 22px;font:14px/1.5 system-ui,sans-serif}
   #rp-dlg::backdrop{background:#000a}
   #rp-dlg h2{margin:0 0 4px;font-size:20px}
-  #rp-dlg .rp-hi{color:var(--cyan,#58e8f7)}
   #rp-dlg .rp-card{border:1px solid var(--line,#30263e);border-radius:12px;padding:12px 14px;margin:10px 0}
   #rp-dlg .rp-card b{display:block;margin-bottom:2px}
   #rp-dlg .rp-safe{border-color:var(--lime,#d4fb58)}
@@ -23,57 +21,110 @@
     const n = Object.assign(document.createElement(tag), props);
     kids.forEach(k => n.append(k)); return n;
   };
-  const en = t => el('p', { textContent: t });
-  const hi = t => el('p', { textContent: t, className: 'rp-hi', lang: 'hi' });
 
-  const btn = el('button', { id: 'rp-btn', type: 'button', textContent: '⚑ Report a problem · समस्या बताएँ' });
+  const STRINGS = {
+    en: {
+      btn: "Report a problem",
+      title: "Report a problem",
+      intro: "Something broke? Tell me and I can fix it for everyone. You choose how much to share. Nothing is sent unless you press a button.",
+      placeholder: "What went wrong? (optional)",
+      c1_title: "1 · GitHub issue (safest)",
+      c1_desc: "Opens a pre-filled page on GitHub. You read it, edit it, and press Submit yourself. It is public, so we remove links, user names, e-mails and IP addresses first.",
+      c1_btn: "Open GitHub issue",
+      c2_title: "2 · Download diagnostics file",
+      c2_desc: "Saves the same text as a file. Send it to me yourself (GitHub, Instagram DM, WhatsApp). Your log stays on your computer until you share it.",
+      c2_btn: "Download diagnostics",
+      c3_title: "3 · Send directly to developer (optional)",
+      c3_desc: "If you want a fix quickly, send the text below straight to me. Only technical details: versions and error messages. No personal data, no videos, no links. Used only to fix PANSUM ClipCut. If you prefer not to, use option 1 or 2.",
+      consent: "I have read this text and allow sending it.",
+      send_btn: "Send directly",
+      close: "Close",
+      no_direct: "Direct sending is not set up in this version. Use option 1 or 2."
+    },
+    hi: {
+      btn: "समस्या बताएँ",
+      title: "समस्या की रिपोर्ट करें",
+      intro: "कुछ ठीक से नहीं चला? बताइए, मैं इसे आपके लिए ठीक कर दूँगा। कितना शेयर करना है, यह आप तय करते हैं। बटन दबाए बिना कुछ नहीं भेजा जाता।",
+      placeholder: "क्या दिक्कत आई? (वैकल्पिक)",
+      c1_title: "1 · GitHub पर रिपोर्ट (सबसे सुरक्षित)",
+      c1_desc: "GitHub का भरा हुआ पेज खुलेगा। आप पढ़कर बदल सकते हैं और Submit खुद दबाते हैं। यह सार्वजनिक होता है, इसलिए लिंक, यूज़र नाम, ईमेल और IP पहले ही हटा दिए जाते हैं।",
+      c1_btn: "GitHub पर बताएँ",
+      c2_title: "2 · डायग्नोस्टिक फ़ाइल डाउनलोड करें",
+      c2_desc: "यही जानकारी एक फ़ाइल में सेव होती है। इसे आप खुद भेज सकते हैं (GitHub, Instagram DM, WhatsApp)। जब तक आप शेयर नहीं करते, लॉग आपके कंप्यूटर पर ही रहता है।",
+      c2_btn: "फ़ाइल डाउनलोड करें",
+      c3_title: "3 · सीधे डेवलपर को भेजें (वैकल्पिक)",
+      c3_desc: "अगर जल्दी समाधान चाहिए तो नीचे का टेक्स्ट सीधे मुझे भेजें। सिर्फ़ तकनीकी जानकारी: वर्शन और एरर संदेश। कोई निजी डेटा, वीडियो या लिंक नहीं। सिर्फ़ PANSUM ClipCut ठीक करने के लिए। नहीं भेजना चाहते तो ऊपर का विकल्प 1 या 2 चुनें।",
+      consent: "मैंने यह टेक्स्ट पढ़ लिया है और भेजने की अनुमति देता/देती हूँ।",
+      send_btn: "सीधे भेजें",
+      close: "बंद करें",
+      no_direct: "इस वर्शन में सीधे भेजने की सुविधा उपलब्ध नहीं है, कृपया विकल्प 1 या 2 का उपयोग करें।"
+    }
+  };
+
+  const getLang = () => (document.documentElement.lang === 'hi' || localStorage.getItem('pansum_lang') === 'hi') ? 'hi' : 'en';
+
+  const btn = el('button', { id: 'rp-btn', type: 'button' });
   const dlg = el('dialog', { id: 'rp-dlg' });
-  const note = el('textarea', { rows: 2, placeholder: 'What went wrong? / क्या दिक्कत आई? (optional)' });
+  const h2 = el('h2');
+  const introP = el('p');
+  const note = el('textarea', { rows: 2 });
   const diag = el('textarea', { rows: 9, readOnly: true });
   const consent = el('input', { type: 'checkbox', id: 'rp-consent' });
-  const sendBtn = el('button', { type: 'button', textContent: 'Send directly · सीधे भेजें', disabled: true });
-  const issueA = el('a', { className: 'rp-a', target: '_blank', rel: 'noopener', textContent: 'Open GitHub issue · GitHub पर बताएँ' });
-  const dlA = el('a', { className: 'rp-a', textContent: 'Download diagnostics · फ़ाइल डाउनलोड करें' });
+  const consentSpan = el('span');
+  const sendBtn = el('button', { type: 'button', disabled: true });
+  const issueA = el('a', { className: 'rp-a', target: '_blank', rel: 'noopener' });
+  const dlA = el('a', { className: 'rp-a' });
+  const closeBtn = el('button', { className: 'rp-x', type: 'button', onclick: () => dlg.close() });
   const msg = el('div', { id: 'rp-msg' });
   let canSend = false, timer = 0;
 
-  const card = (cls, title, titleHi, ...body) => el('div', { className: 'rp-card ' + cls },
-    el('b', { textContent: title }), el('b', { textContent: titleHi, className: 'rp-hi', lang: 'hi' }), ...body);
+  const c1Title = el('b');
+  const c1Desc = el('p');
+  const c2Title = el('b');
+  const c2Desc = el('p');
+  const c3Title = el('b');
+  const c3Desc = el('p');
 
-  dlg.append(
-    el('h2', { textContent: 'Report a problem · समस्या की रिपोर्ट' }),
-    en('Something broke? Tell me and I can fix it for everyone. You choose how much to share. Nothing is sent unless you press a button.'),
-    hi('कुछ ठीक से नहीं चला? बताइए, मैं सबके लिए ठीक कर दूँगा। कितना शेयर करना है, आप तय करते हैं। बटन दबाए बिना कुछ नहीं भेजा जाता।'),
-    note,
-    card('rp-safe', '1 · GitHub issue (safest)', '1 · GitHub पर रिपोर्ट (सबसे सुरक्षित)',
-      en('Opens a pre-filled page on GitHub. You read it, edit it, and press Submit yourself. It is public, so we remove links, user names, e-mails and IP addresses first.'),
-      hi('GitHub का भरा हुआ पेज खुलता है। आप पढ़कर बदल सकते हैं और Submit खुद दबाते हैं। यह सार्वजनिक होता है, इसलिए लिंक, यूज़र नाम, ई-मेल और IP पहले ही हटा दिए जाते हैं।'),
-      issueA),
-    card('', '2 · Download the diagnostics file', '2 · डायग्नोस्टिक फ़ाइल डाउनलोड करें',
-      en('Saves the same text as a file. Send it to me yourself (GitHub, Instagram DM, WhatsApp). Your log stays on your computer until you share it.'),
-      hi('यही जानकारी एक फ़ाइल में सेव होती है। इसे आप खुद भेजें (GitHub, Instagram DM, WhatsApp)। जब तक आप शेयर नहीं करते, लॉग आपके कंप्यूटर पर ही रहता है।'),
-      dlA),
-    card('', '3 · Send directly to the developer (optional)', '3 · सीधे डेवलपर को भेजें (वैकल्पिक)',
-      en('If you want a fix quickly, send the text below straight to me. Only technical details: versions and error messages. No personal data, no videos, no links. Used only to fix NeonClipping. If you prefer not to, use option 1 or 2.'),
-      hi('अगर जल्दी समाधान चाहिए तो नीचे का टेक्स्ट सीधे मुझे भेजें। सिर्फ़ तकनीकी जानकारी: वर्शन और एरर संदेश। कोई निजी डेटा, वीडियो या लिंक नहीं। सिर्फ़ NeonClipping ठीक करने के लिए। नहीं भेजना चाहते तो ऊपर का विकल्प 1 या 2 चुनें।'),
-      diag,
-      el('label', { className: 'rp-c' }, consent, el('span', { textContent: 'I have read this text and allow sending it. / मैंने यह टेक्स्ट पढ़ लिया है और भेजने की अनुमति देता/देती हूँ।' })),
-      sendBtn, msg),
-    el('button', { className: 'rp-x', type: 'button', textContent: 'Close · बंद करें', onclick: () => dlg.close() }));
+  const card1 = el('div', { className: 'rp-card rp-safe' }, c1Title, c1Desc, issueA);
+  const card2 = el('div', { className: 'rp-card' }, c2Title, c2Desc, dlA);
+  const card3 = el('div', { className: 'rp-card' }, c3Title, c3Desc, diag, el('label', { className: 'rp-c' }, consent, consentSpan), sendBtn, msg);
+
+  dlg.append(h2, introP, note, card1, card2, card3, closeBtn);
   document.body.append(btn, dlg);
 
+  const applyLang = () => {
+    const s = STRINGS[getLang()];
+    btn.textContent = s.btn;
+    h2.textContent = s.title;
+    introP.textContent = s.intro;
+    note.placeholder = s.placeholder;
+    c1Title.textContent = s.c1_title;
+    c1Desc.textContent = s.c1_desc;
+    issueA.textContent = s.c1_btn;
+    c2Title.textContent = s.c2_title;
+    c2Desc.textContent = s.c2_desc;
+    dlA.textContent = s.c2_btn;
+    c3Title.textContent = s.c3_title;
+    c3Desc.textContent = s.c3_desc;
+    consentSpan.textContent = s.consent;
+    sendBtn.textContent = s.send_btn;
+    closeBtn.textContent = s.close;
+  };
+  applyLang();
+
   const refresh = async () => {
+    applyLang();
     try {
       const r = await fetch('/report/info?note=' + encodeURIComponent(note.value));
       const j = await r.json();
       diag.value = j.diagnostics; issueA.href = j.issue_url;
-      dlA.href = '/report/download?note=' + encodeURIComponent(note.value); dlA.download = 'neonclipping-diagnostics.txt';
+      dlA.href = '/report/download?note=' + encodeURIComponent(note.value); dlA.download = 'pansum-clipcut-diagnostics.txt';
       canSend = !!j.can_send;
-      if (!canSend) msg.textContent = 'Direct sending is not set up in this version. Use option 1 or 2. / इस वर्शन में सीधा भेजना चालू नहीं है, विकल्प 1 या 2 चुनें।';
+      if (!canSend) msg.textContent = STRINGS[getLang()].no_direct;
       sendBtn.disabled = !(consent.checked && canSend);
     } catch (e) { diag.value = 'Could not read diagnostics: ' + e.message; }
   };
-  btn.onclick = () => { msg.textContent = ''; dlg.showModal(); refresh(); };
+  btn.onclick = () => { applyLang(); msg.textContent = ''; dlg.showModal(); refresh(); };
   note.oninput = () => { clearTimeout(timer); timer = setTimeout(refresh, 400); };
   consent.onchange = () => { sendBtn.disabled = !(consent.checked && canSend); };
   sendBtn.onclick = async () => {
