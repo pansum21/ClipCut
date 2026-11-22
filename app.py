@@ -70,8 +70,10 @@ def cover_image(id:str):
 @app.get('/assets/{name}')
 def assets(name:str):
  if name == 'pansum_upi_qr.jpg':return FileResponse(ROOT/'assets'/'pansum_upi_qr.jpg',media_type='image/jpeg')
- if name not in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js'):raise HTTPException(404)
- return FileResponse(ROOT/name)
+ if name == 'pansum_logo.svg':return FileResponse(ROOT/'assets'/'pansum_logo.svg',media_type='image/svg+xml')
+ if (ROOT/'assets'/name).is_file():return FileResponse(ROOT/'assets'/name)
+ if name in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js') and (ROOT/name).is_file():return FileResponse(ROOT/name)
+ raise HTTPException(404)
 @app.get('/text/{id}/{kind}')
 def text_file(id:str,kind:str):
  if not id.isalnum() or kind not in ('srt','ass','vtt'):raise HTTPException(404)
