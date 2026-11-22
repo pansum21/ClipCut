@@ -358,7 +358,7 @@ const PANSUM_I18N = {
     headline: "Long video. <em>Big moments.</em>",
     main_desc: "Paste a link. Get captioned 9:16 clips in about two minutes. Free, local, open-source.",
     supp_desc: "<b>Free forever, built by PANSUM.</b> If PANSUM ClipCut saves you time, a small contribution helps pay for GPU compute and new features.",
-    donate_btn: "♥ Support PANSUM ClipCut",
+    donate_btn: "♥ Support via UPI / Dodo",
     donate_bar: "♥ Support via UPI / Dodo",
     star_big: "★ Star on GitHub",
 
@@ -541,7 +541,7 @@ const PANSUM_I18N = {
     headline: "लंबी वीडियो। <em>वायरल मोमेंट्स।</em>",
     main_desc: "लिंक पेस्ट करें। लगभग 2 मिनट में सबटाइटल वाले 9:16 वायरल क्लिप्स पाएँ। 100% मुफ़्त, आपके कंप्यूटर पर सुरक्षित और ओपन-सोर्स।",
     supp_desc: "<b>हमेशा के लिए मुफ़्त, सुमित पांडे (PANSUM) द्वारा निर्मित।</b> यदि PANSUM ClipCut आपका समय बचाता है, तो GPU और नए फ़ीचर्स के विकास के लिए एक छोटा सा सहयोग दें।",
-    donate_btn: "♥ पानसुम क्लिपकट सपोर्ट करें",
+    donate_btn: "♥ UPI / Dodo से सपोर्ट करें",
     donate_bar: "♥ UPI / Dodo से सपोर्ट करें",
     star_big: "★ GitHub पर स्टार दें",
 
