@@ -943,4 +943,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (donBtn && donDialog) donBtn.onclick = () => donDialog.showModal();
   if (donBarBtn && donDialog) donBarBtn.onclick = () => donDialog.showModal();
   if (donClose && donDialog) donClose.onclick = () => donDialog.close();
+
+  // 21st.dev Spotlight Mouse Tracking on Cards & Panels
+  document.querySelectorAll('.panel, .choice, .caption-choice, header').forEach(el => {
+    el.addEventListener('mousemove', e => {
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      el.style.setProperty('--mouse-x', `${x}px`);
+      el.style.setProperty('--mouse-y', `${y}px`);
+    });
+  });
 });
