@@ -21,7 +21,7 @@ def output_settings(body):
     aspect=str(body.get('aspect','vertical'))
     if aspect not in ASPECTS:raise ValueError('Choose a supported aspect ratio.')
     resolution=int(body.get('resolution',1080));fps=int(body.get('fps') or 0)
-    if resolution not in (720,1080,2160) or fps not in (0,24,30,60):raise ValueError('Choose 720, 1080 or 2160 and a supported frame rate.')
+    if resolution not in (720,1080,1440,2160) or fps not in (0,24,30,60):raise ValueError('Choose 720, 1080, 1440 or 2160 and a supported frame rate.')
     width,height=ASPECTS[aspect];scale=resolution/1080
     return int(width*scale)//2*2,int(height*scale)//2*2,fps
 
@@ -61,7 +61,7 @@ def render_graph(name, rects, top=.32, width=1080, height=1920, cam_fx=''):
     spec = geometry(name, top, width, height)
     if spec['mode'] == 'blur':
         bw,bh=max(2,width//8*2),max(2,height//8*2)
-        return f'[0:v]split=2[b][f];[b]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},boxblur=8:2,scale={width}:{height}[bg];[f]scale={width}:{height}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[base]'
+        return f'[0:v]split=2[b][f];[b]scale={bw}:{bh}:force_original_aspect_ratio=increase:flags=lanczos,crop={bw}:{bh},boxblur=8:2,scale={width}:{height}:flags=lanczos[bg];[f]scale={width}:{height}:force_original_aspect_ratio=decrease:flags=lanczos[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[base]'
     layers = spec['layers']; parts=[]
     if len(layers)>1: parts.append('[0:v]split='+str(len(layers))+''.join(f'[s{i}]' for i in range(len(layers))))
     for i, layer in enumerate(layers):
