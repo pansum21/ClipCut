@@ -65,7 +65,7 @@ function ratingMessage(result){return 'Saved · '+result.ratings+' different mom
 function appendVisualReview(parent,review){if(!review?.frames?.length)return;const details=document.createElement('details'),title=document.createElement('summary');title.textContent='AI frame observations';details.append(title);const grid=document.createElement('div');grid.className='vision-grid';review.frames.forEach((frame,index)=>{const figure=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');image.loading='lazy';if(/^\/vision\/frame\/[a-f0-9]{64}\/[012]$/.test(frame.image||''))image.src=frame.image;image.alt='Scene sample '+(index+1);caption.textContent=frame.description;figure.append(image,caption);grid.append(figure);});details.append(grid);parent.append(details);}
 function lazyVideo(v){if(lazyObserver){v.preload='none';lazyObserver.observe(v);}else v.preload='metadata';}
 async function refreshLibrary(){const clips=await request('/library');$('library-count').textContent=clips.length;const host=$('library');host.replaceChildren();if(!clips.length){const empty=document.createElement('div');empty.className='empty-library';empty.textContent='Your first clip belongs here. Export a moment to start your library.';host.append(empty);}for(const clip of clips){const card=document.createElement('article');card.className='clip-card';const video=document.createElement('video');video.src='/media/'+clip.id;video.controls=true;lazyVideo(video);const title=document.createElement('h3');title.textContent=clip.title;const meta=document.createElement('p');meta.textContent=(clip.meta.duration||0).toFixed(1)+' seconds · '+(clip.settings.layout||'stack')+' · '+new Date(clip.created*1000).toLocaleDateString();const links=document.createElement('div');links.className='card-links';const download=document.createElement('a');download.className='capsule-link dl-btn';download.href='/media/'+clip.id;download.download='pansum-clipcut-'+clip.id+'.mp4';download.textContent='↓ MP4';links.append(download);if(clip.srt){const sub=document.createElement('a');sub.className='capsule-link srt-btn';sub.href='/text/'+clip.id+'/srt';sub.textContent='↓ SRT';links.append(sub);}const cover=document.createElement('a');cover.className='capsule-link cover-btn';cover.href='/cover/'+clip.id;cover.target='_blank';cover.rel='noopener';cover.textContent='🖼 Cover';links.append(cover);const edit=document.createElement('button');edit.className='capsule-link edit-btn';edit.type='button';edit.textContent='✏ Edit clip';edit.onclick=()=>openSavedClip(clip.id).catch(e=>status(e.message));links.append(edit);card.append(video,title,meta,links);appendVisualReview(card,clip.settings.visual_review);if(clip.settings.features)liveStars(card,clip.id);host.append(card);}}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;if($('home-view'))$('home-view').hidden=v!=='home';if($('editor-view'))$('editor-view').hidden=v!=='editor';if($('library-view'))$('library-view').hidden=v!=='library';if($('guide-view'))$('guide-view').hidden=v!=='guide';if($('editor-sub-steps'))$('editor-sub-steps').hidden=v!=='editor';if(v==='library')refreshLibrary().catch(e=>status(e.message));window.scrollTo({top:0,behavior:'smooth'});});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;if($('home-view'))$('home-view').hidden=v!=='home';if($('editor-view'))$('editor-view').hidden=v!=='editor';if($('downloader-view'))$('downloader-view').hidden=v!=='downloader';if($('library-view'))$('library-view').hidden=v!=='library';if($('guide-view'))$('guide-view').hidden=v!=='guide';if($('editor-sub-steps'))$('editor-sub-steps').hidden=v!=='editor';if(v==='library')refreshLibrary().catch(e=>status(e.message));window.scrollTo({top:0,behavior:'smooth'});});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
 document.querySelectorAll('.step-link').forEach(link=>{link.onclick=(e)=>{e.preventDefault();const edBtn=document.querySelector('[data-view="editor"]');if(edBtn&&!edBtn.classList.contains('active'))edBtn.click();const targetId=link.dataset.step;const targetEl=document.getElementById(targetId);if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.step-link').forEach(x=>x.classList.toggle('active',x===link));}};});
 window.addEventListener('scroll',()=>{const steps=['step-01','step-02','step-03','step-04','style-panel'];const cur=steps.find(id=>{const el=document.getElementById(id);if(!el)return false;const r=el.getBoundingClientRect();return r.top<=240&&r.bottom>240;});if(cur){document.querySelectorAll('.step-link').forEach(l=>l.classList.toggle('active',l.dataset.step===cur));}},{passive:true});
 request('/highlights').then(showHighlights).catch(e=>status(e.message));refreshLibrary().catch(e=>status(e.message));
@@ -374,11 +374,21 @@ const PANSUM_I18N = {
     nav_ws: "WORKSPACE",
     nav_home: "🏠 &nbsp; Home / Overview",
     nav_editor: "◫ &nbsp; Create clips",
+    nav_downloader: "📥 &nbsp; Link Downloader",
     nav_library: "▦ &nbsp; My clips",
     nav_guide: "📖 &nbsp; Studio Guide & Blog",
     hero_cta_title: "⚡ Launch Studio · Create clips",
     hero_cta_sub: "Upload video or paste YouTube / Twitch link →",
     back_overview: "← Back to Overview",
+    dl_title: "Universal Link Downloader",
+    dl_subtitle: "Paste any video link from YouTube, Twitch, Kick, Twitter, Instagram. Download high quality Video (MP4) or crystal-clear Audio (MP3).",
+    dl_fetch: "Fetch Video",
+    dl_type_lbl: "DOWNLOAD TYPE",
+    dl_vid_opt: "Video + Audio (MP4)",
+    dl_aud_opt: "Audio Only (MP3)",
+    dl_vidq_lbl: "VIDEO RESOLUTION / QUALITY",
+    dl_audq_lbl: "AUDIO BITRATE / QUALITY (MP3)",
+    dl_start_text: "⬇ Download Now",
     substep_1: "Bring video",
     substep_2: "Format",
     substep_3: "Framing",
@@ -578,11 +588,21 @@ const PANSUM_I18N = {
     nav_ws: "कार्यक्षेत्र",
     nav_home: "🏠 &nbsp; होम / ओवरव्यू",
     nav_editor: "◫ &nbsp; क्लिप्स बनाएँ",
+    nav_downloader: "📥 &nbsp; लिंक डाउनलोडर",
     nav_library: "▦ &nbsp; मेरी क्लिप्स",
     nav_guide: "📖 &nbsp; स्टूडियो गाइड व ब्लॉग",
     hero_cta_title: "⚡ स्टूडियो खोलें · क्लिप्स बनाएँ",
     hero_cta_sub: "वीडियो अपलोड करें या YouTube / Twitch लिंक पेस्ट करें →",
     back_overview: "← ओवरव्यू पर वापस जाएँ",
+    dl_title: "यूनिवर्सल लिंक डाउनलोडर",
+    dl_subtitle: "YouTube, Twitch, Kick, Twitter, Instagram से कोई भी लिंक डालें। हाई क्वालिटी वीडियो (MP4) या क्रिस्टल-क्लियर ऑडियो (MP3) डाउनलोड करें।",
+    dl_fetch: "विवरण देखें",
+    dl_type_lbl: "डाउनलोड का प्रकार",
+    dl_vid_opt: "वीडियो + ऑडियो (MP4)",
+    dl_aud_opt: "केवल ऑडियो (MP3)",
+    dl_vidq_lbl: "वीडियो रेजोल्यूशन / क्वालिटी",
+    dl_audq_lbl: "ऑडियो बिटरेट / क्वालिटी (MP3)",
+    dl_start_text: "⬇ अभी डाउनलोड करें",
     substep_1: "वीडियो लाएँ",
     substep_2: "फॉर्मेट चुनें",
     substep_3: "फ्रेमिंग",
@@ -801,6 +821,7 @@ function setPansumLanguage(lang) {
   setT('i18n-nav-ws', t.nav_ws);
   setT('i18n-nav-home', t.nav_home, true);
   setT('i18n-nav-editor', t.nav_editor, true);
+  setT('i18n-nav-downloader', t.nav_downloader, true);
   const libCountEl = document.getElementById('library-count');
   const countText = libCountEl ? libCountEl.outerHTML : '<span id="library-count">0</span>';
   setT('i18n-nav-library', t.nav_library + ' ' + countText, true);
@@ -811,6 +832,17 @@ function setPansumLanguage(lang) {
   setT('i18n-hero-cta-title', t.hero_cta_title);
   setT('i18n-hero-cta-sub', t.hero_cta_sub);
   setT('i18n-back-overview', t.back_overview);
+
+  // Downloader View
+  setT('i18n-dl-title', t.dl_title);
+  setT('i18n-dl-subtitle', t.dl_subtitle);
+  setT('i18n-dl-fetch', t.dl_fetch);
+  setT('i18n-dl-type-lbl', t.dl_type_lbl);
+  setT('i18n-dl-vid-opt', t.dl_vid_opt);
+  setT('i18n-dl-aud-opt', t.dl_aud_opt);
+  setT('i18n-dl-vidq-lbl', t.dl_vidq_lbl);
+  setT('i18n-dl-audq-lbl', t.dl_audq_lbl);
+  setT('i18n-dl-start-text', t.dl_start_text);
 
   // Sub-steps Navigation
   setT('i18n-substep-1', t.substep_1);
@@ -1051,4 +1083,180 @@ document.addEventListener('DOMContentLoaded', () => {
       el.style.setProperty('--mouse-y', `${y}px`);
     });
   });
+
+  initDownloader();
 });
+
+// Universal Link Downloader Logic
+let dlCurrentInfo = null;
+let dlSelectedMode = 'video';
+
+function initDownloader() {
+  const fetchBtn = document.getElementById('dl-fetch-btn');
+  const urlInput = document.getElementById('dl-url-input');
+  const statusBanner = document.getElementById('dl-status-banner');
+  const previewCard = document.getElementById('dl-preview-card');
+  const modeVidBtn = document.getElementById('dl-mode-video');
+  const modeAudBtn = document.getElementById('dl-mode-audio');
+  const vidWrap = document.getElementById('dl-video-quality-wrap');
+  const audWrap = document.getElementById('dl-audio-quality-wrap');
+  const startBtn = document.getElementById('dl-start-btn');
+  const progressBox = document.getElementById('dl-progress-box');
+  const progressBar = document.getElementById('dl-progress-bar');
+  const progressStatus = document.getElementById('dl-progress-status');
+  const progressPercent = document.getElementById('dl-progress-percent');
+  const readyBox = document.getElementById('dl-ready-box');
+  const directLink = document.getElementById('dl-direct-link');
+  const sendStudioBtn = document.getElementById('dl-send-studio-btn');
+  const fileSizeBadge = document.getElementById('dl-file-size');
+
+  function setDlStatus(msg, isError = false) {
+    if (!statusBanner) return;
+    if (!msg) { statusBanner.style.display = 'none'; return; }
+    statusBanner.style.display = 'block';
+    statusBanner.textContent = msg;
+    statusBanner.style.background = isError ? '#fef2f2' : '#f0fdf4';
+    statusBanner.style.color = isError ? '#991b1b' : '#166534';
+    statusBanner.style.border = isError ? '1px solid #fecaca' : '1px solid #bbf7d0';
+  }
+
+  if (modeVidBtn && modeAudBtn) {
+    modeVidBtn.onclick = () => {
+      dlSelectedMode = 'video';
+      modeVidBtn.classList.add('active');
+      modeVidBtn.style.border = '2px solid #0284c7';
+      modeVidBtn.style.background = '#f0f9ff';
+      modeVidBtn.style.color = '#0369a1';
+
+      modeAudBtn.classList.remove('active');
+      modeAudBtn.style.border = '2px solid #e2e8f0';
+      modeAudBtn.style.background = '#fff';
+      modeAudBtn.style.color = '#64748b';
+
+      if (vidWrap) vidWrap.style.display = 'block';
+      if (audWrap) audWrap.style.display = 'none';
+    };
+
+    modeAudBtn.onclick = () => {
+      dlSelectedMode = 'audio';
+      modeAudBtn.classList.add('active');
+      modeAudBtn.style.border = '2px solid #7c3aed';
+      modeAudBtn.style.background = '#f5f3ff';
+      modeAudBtn.style.color = '#6d28d9';
+
+      modeVidBtn.classList.remove('active');
+      modeVidBtn.style.border = '2px solid #e2e8f0';
+      modeVidBtn.style.background = '#fff';
+      modeVidBtn.style.color = '#64748b';
+
+      if (vidWrap) vidWrap.style.display = 'none';
+      if (audWrap) audWrap.style.display = 'block';
+    };
+  }
+
+  if (fetchBtn && urlInput) {
+    fetchBtn.onclick = async () => {
+      const url = urlInput.value.trim();
+      if (!url) { setDlStatus('Please paste a video or audio link first.', true); return; }
+      fetchBtn.disabled = true;
+      fetchBtn.textContent = '⏳ Loading...';
+      setDlStatus('Connecting and reading media metadata...');
+      try {
+        const info = await request('/downloader/info', { url });
+        dlCurrentInfo = info;
+        setDlStatus('');
+        if (previewCard) previewCard.style.display = 'block';
+        if (readyBox) readyBox.style.display = 'none';
+        if (progressBox) progressBox.style.display = 'none';
+
+        const thumbEl = document.getElementById('dl-thumb');
+        if (thumbEl && info.thumbnail) thumbEl.src = info.thumbnail;
+        const durEl = document.getElementById('dl-duration-badge');
+        if (durEl) durEl.textContent = info.duration_formatted || '–';
+        const titleEl = document.getElementById('dl-title');
+        if (titleEl) titleEl.textContent = info.title || 'Untitled';
+        const uploaderEl = document.getElementById('dl-uploader');
+        if (uploaderEl) uploaderEl.textContent = info.uploader || 'Creator';
+        const viewsEl = document.getElementById('dl-views');
+        if (viewsEl) viewsEl.textContent = info.view_count ? Number(info.view_count).toLocaleString() + ' views' : '';
+
+        const vidQualEl = document.getElementById('dl-video-quality');
+        if (vidQualEl && info.resolutions && info.resolutions.length) {
+          vidQualEl.innerHTML = '<option value="best" selected>🌟 Best Available (Original Quality / 4K / 1080p)</option>' +
+            info.resolutions.map(h => `<option value="${h}">${h}p ${h >= 1080 ? 'Full HD' : h >= 720 ? 'HD' : 'SD'}</option>`).join('');
+        }
+      } catch (e) {
+        setDlStatus(e.message, true);
+      } finally {
+        fetchBtn.disabled = false;
+        const lang = localStorage.getItem('pansum_lang') || 'en';
+        fetchBtn.textContent = PANSUM_I18N[lang] ? '🔍 ' + PANSUM_I18N[lang].dl_fetch : '🔍 Fetch Video';
+      }
+    };
+  }
+
+  if (startBtn) {
+    startBtn.onclick = async () => {
+      const url = urlInput ? urlInput.value.trim() : '';
+      if (!url) { setDlStatus('Enter a link first.', true); return; }
+      const qualityEl = dlSelectedMode === 'video' ? document.getElementById('dl-video-quality') : document.getElementById('dl-audio-quality');
+      const quality = qualityEl ? qualityEl.value : 'best';
+
+      startBtn.disabled = true;
+      if (progressBox) progressBox.style.display = 'block';
+      if (readyBox) readyBox.style.display = 'none';
+      if (progressBar) progressBar.style.width = '5%';
+      if (progressStatus) progressStatus.textContent = 'Initializing high-speed stream download...';
+      if (progressPercent) progressPercent.textContent = '5%';
+
+      try {
+        const { job } = await request('/downloader/start', {
+          url,
+          mode: dlSelectedMode,
+          quality
+        });
+
+        for (;;) {
+          const s = await request('/status/' + job);
+          if (progressStatus) progressStatus.textContent = s.stage || (s.status === 'running' ? 'Downloading media...' : s.status);
+          const pct = Math.round((s.progress || 0) * 100);
+          if (progressBar) progressBar.style.width = Math.max(5, pct) + '%';
+          if (progressPercent) progressPercent.textContent = pct + '%';
+
+          if (s.status === 'error') throw Error(s.error || 'Download failed.');
+          if (s.status === 'done') {
+            if (readyBox) readyBox.style.display = 'block';
+            if (fileSizeBadge) fileSizeBadge.textContent = (s.size_mb || 0) + ' MB · ' + (s.ext || '').toUpperCase();
+            if (directLink) {
+              directLink.href = s.download_url || ('/download/' + s.file);
+              directLink.download = s.file;
+              directLink.textContent = '⬇ Download ' + (s.ext || 'File').toUpperCase() + ' (' + s.size_mb + ' MB)';
+            }
+            if (sendStudioBtn) {
+              if (s.ext === 'mp4' && s.source_id) {
+                sendStudioBtn.style.display = 'block';
+                sendStudioBtn.onclick = () => {
+                  setSource({ id: s.source_id, w: 1920, h: 1080, duration: s.duration || 60 });
+                  const edBtn = document.querySelector('[data-view="editor"]');
+                  if (edBtn) edBtn.click();
+                  const st1 = document.getElementById('step-01');
+                  if (st1) st1.scrollIntoView({ behavior: 'smooth' });
+                  status('Source video loaded into Studio! Pick your framing in Step 02 & 03.');
+                };
+              } else {
+                sendStudioBtn.style.display = 'none';
+              }
+            }
+            setDlStatus('Download complete! File is ready on your PC.');
+            break;
+          }
+          await sleep(1000);
+        }
+      } catch (e) {
+        setDlStatus(e.message, true);
+      } finally {
+        startBtn.disabled = false;
+      }
+    };
+  }
+}

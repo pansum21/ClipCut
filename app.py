@@ -51,10 +51,21 @@ async def upload(file:UploadFile=File(...)):
  return {'id':id,**m}
 @app.get('/media/{id}')
 def media(id:str):
- if not id.isalnum():raise HTTPException(404)
- p=DATA/(id+'.mp4')
- if not p.exists():raise HTTPException(404)
- return FileResponse(p,media_type='video/mp4')
+ clean_id = ''.join(c for c in id if c.isalnum() or c in '-_.')
+ if not clean_id or '..' in clean_id:raise HTTPException(404)
+ for p in [DATA/(clean_id+'.mp4'), DATA/(clean_id+'.mp3'), DATA/clean_id]:
+  if p.is_file():
+   return FileResponse(p, media_type='audio/mpeg' if p.suffix=='.mp3' else 'video/mp4')
+ raise HTTPException(404)
+
+@app.get('/download/{file}')
+def download_media_file(file:str):
+ clean_name=os.path.basename(file)
+ p=DATA/clean_name
+ if not p.is_file():raise HTTPException(404,'File not found')
+ ext=p.suffix.lower()
+ media_type='audio/mpeg' if ext=='.mp3' else ('audio/mp4' if ext=='.m4a' else 'video/mp4')
+ return FileResponse(p,media_type=media_type,filename=clean_name)
 @app.get('/cover/{id}')
 def cover_image(id:str):
  """JPEG cover (a frame plus the clip title) for a finished clip."""
@@ -677,6 +688,107 @@ def update_apply():
 @app.get('/runtime')
 def runtime():
  return {'active':[{'id':job,'status':row.get('status'),'stage':row.get('stage') or row.get('message','')} for job,row in list(state.items()) if row.get('status') in ('running','queued','starting','recording')]}
+
+def _format_dur(s):
+ s=int(round(s or 0))
+ m,sec=divmod(s,60)
+ h,m=divmod(m,60)
+ return f"{h}:{m:02d}:{sec:02d}" if h else f"{m}:{sec:02d}"
+
+@app.post('/downloader/info')
+def downloader_info(b: dict):
+ url = str(b.get('url') or '').strip()
+ if not url:raise HTTPException(400, 'Enter a video URL.')
+ try:
+  with _yt({'skip_download': True}) as y:
+   info = y.extract_info(url, download=False)
+  dur = float(info.get('duration') or 0)
+  formats = info.get('formats') or []
+  heights = sorted({int(f['height']) for f in formats if f.get('height') and f['height'] >= 240}, reverse=True)
+  return {
+   'ok': True,
+   'title': info.get('title') or 'Untitled Video',
+   'thumbnail': info.get('thumbnail') or '',
+   'duration': dur,
+   'duration_formatted': _format_dur(dur) if dur else '–',
+   'uploader': info.get('uploader') or info.get('channel') or '',
+   'view_count': info.get('view_count'),
+   'resolutions': heights or [1080, 720, 480, 360],
+   'url': url
+  }
+ except Exception as e:
+  raise HTTPException(400, f'Could not read link info: {str(e)[:180]}')
+
+@app.post('/downloader/start')
+def downloader_start(b: dict):
+ url = str(b.get('url') or '').strip()
+ if not url:raise HTTPException(400, 'Enter a valid video URL.')
+ mode = b.get('mode', 'video') # 'video' or 'audio'
+ quality = str(b.get('quality') or ('1080' if mode == 'video' else '320')).strip()
+ job = uuid.uuid4().hex
+ state[job] = {'status': 'running', 'stage': 'Starting download...', 'progress': 0.05, 'mode': mode, 'quality': quality}
+ 
+ def dl_worker():
+  try:
+   def phook(d):
+    if d.get('status') == 'downloading':
+     tot = d.get('total_bytes') or d.get('total_bytes_estimate') or 0
+     cur = d.get('downloaded_bytes') or 0
+     if tot > 0:
+      p = min(0.92, 0.05 + 0.85 * (cur / tot))
+      state[job].update(progress=round(p, 2), stage=f"Downloading {round(cur/1048576, 1)}MB / {round(tot/1048576, 1)}MB")
+    elif d.get('status') == 'finished':
+     state[job].update(progress=0.95, stage='Converting / Finalizing media file...')
+
+   if mode == 'audio':
+    opts = {
+     'format': 'ba/b',
+     'outtmpl': str(DATA / f'dl_{job}.%(ext)s'),
+     'postprocessors': [{'key': 'FFmpegExtractAudio', 'preferredcodec': 'mp3', 'preferredquality': quality if quality in ('320','256','192','128') else '320'}],
+     'progress_hooks': [phook]
+    }
+   else:
+    if quality == 'best':
+     f_spec = 'bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/best'
+    else:
+     try:qh = int(quality)
+     except ValueError:qh = 1080
+     f_spec = f'bv*[height<={qh}][ext=mp4]+ba[ext=m4a]/b[height<={qh}][ext=mp4]/best'
+    opts = {
+     'format': f_spec,
+     'outtmpl': str(DATA / f'dl_{job}.%(ext)s'),
+     'merge_output_format': 'mp4',
+     'progress_hooks': [phook]
+    }
+   with _yt(opts) as y:
+    info = y.extract_info(url, download=True)
+   ext = 'mp3' if mode == 'audio' else 'mp4'
+   out_file = DATA / f'dl_{job}.{ext}'
+   if not out_file.exists():
+    cands = list(DATA.glob(f'dl_{job}.*'))
+    if cands:
+     out_file = cands[0]
+     ext = out_file.suffix.replace('.', '')
+    else:raise RuntimeError('Output file not found.')
+   title = info.get('title') or 'Downloaded Media'
+   size_b = out_file.stat().st_size
+   if ext == 'mp4':
+    src_link = DATA / f'{job}.mp4'
+    if not src_link.exists():
+     try:shutil.copyfile(out_file, src_link)
+     except Exception:pass
+   state[job].update(
+    status='done', progress=1.0, stage='Ready!', file=out_file.name,
+    title=title, size_mb=round(size_b / (1024 * 1024), 2),
+    download_url=f'/download/{out_file.name}', ext=ext,
+    source_id=job if ext == 'mp4' else None,
+    duration=float(info.get('duration') or 0)
+   )
+  except Exception as e:
+   state[job].update(status='error', error=str(e)[:250])
+
+ threading.Thread(target=dl_worker, daemon=True).start()
+ return {'job': job}
 from reedit import attach as attach_reedit
 attach_reedit(app,DATA,state,probe,export,app.neon['save'])
 

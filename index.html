@@ -26,6 +26,7 @@
     <a href="#step-04" class="step-link" data-step="step-04"><span class="step-num">04</span> <span id="i18n-substep-4">Voice &amp; Subs</span></a>
     <a href="#style-panel" class="step-link" data-step="style-panel"><span class="step-num">05</span> <span id="i18n-substep-5">Style &amp; Extras</span></a>
   </div>
+  <button class="nav" data-view="downloader" id="i18n-nav-downloader">📥 &nbsp; Link Downloader</button>
   <button class="nav" data-view="library" id="i18n-nav-library">▦ &nbsp; My clips <span id="library-count">0</span></button>
   <button class="nav" data-view="guide" id="i18n-nav-guide">📖 &nbsp; Studio Guide &amp; Blog</button>
   <button class="side-report" id="report-side" type="button">⚑ <span id="i18n-report-btn">Report a problem</span><small id="i18n-report-sub">Submit feedback or issue report</small></button>
@@ -162,17 +163,7 @@
       </div>
       <div class="url-row">
         <input id="url" type="url" placeholder="Paste a YouTube, Twitch or Kick replay link">
-        <label class="srcq-inline" id="i18n-srcq-label" title="How sharp the video downloaded from YouTube is. 1080p is the default; choose 4K for the sharpest source.">
-          <span id="i18n-srcq-span">Download quality</span>
-          <select id="srcq">
-            <option value="1080" selected>1080p (default)</option>
-            <option value="2160">4K (slower, big file)</option>
-            <option value="1440">1440p</option>
-            <option value="720">720p (fastest)</option>
-            <option value="480">480p (saves data)</option>
-            <option value="360">360p (lowest data)</option>
-          </select>
-        </label>
+        <input id="srcq" type="hidden" value="1080">
         <button class="primary" id="link">Get preview ↗</button>
         <button class="primary make" id="make">⚡ Make clips</button>
       </div>
@@ -625,6 +616,108 @@
       <a id="download" class="download" hidden download="pansum-clipcut.mp4">↓ Download MP4</a>
       <a id="srt" hidden>↓ Subtitles SRT</a>
       <a id="vtt" hidden>↓ WebVTT</a>
+    </section>
+  </section>
+
+  <!-- DEDICATED LINK DOWNLOADER VIEW -->
+  <section id="downloader-view" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding:12px 18px;background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;">
+      <button class="back-home-btn" type="button" style="margin:0;" onclick="document.querySelector('[data-view=\'home\']').click()"><span>← Back to Overview</span></button>
+      <div style="font-size:12px;font-weight:700;color:#0284c7;background:#e0f2fe;padding:4px 12px;border-radius:999px;border:1px solid #bae6fd;">UNIVERSAL MEDIA DOWNLOADER</div>
+    </div>
+
+    <section class="panel downloader-panel" style="max-width:880px;margin:0 auto 30px;">
+      <div class="section-head" style="margin-bottom:18px;">
+        <div>
+          <h2 style="font-size:24px;font-weight:800;color:#0f172a;margin-bottom:6px;">📥 <span id="i18n-dl-title">Universal Link Downloader</span></h2>
+          <p class="muted" style="margin:0;font-size:14px;" id="i18n-dl-subtitle">Paste any video link from YouTube, Twitch, Kick, Twitter, Instagram. Download high quality Video (MP4) or crystal-clear Audio (MP3).</p>
+        </div>
+      </div>
+
+      <!-- URL Input Box -->
+      <div class="dl-url-box" style="display:flex;gap:10px;margin-bottom:20px;">
+        <input id="dl-url-input" type="url" placeholder="Paste link here (e.g. https://www.youtube.com/watch?v=...)" style="flex:1;padding:14px 18px;font-size:15px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;outline:none;">
+        <button class="primary" id="dl-fetch-btn" type="button" style="padding:14px 24px;font-size:15px;font-weight:700;background:linear-gradient(135deg,#0284c7,#0369a1);border:none;border-radius:12px;color:#fff;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(2,132,199,0.3);">🔍 <span id="i18n-dl-fetch">Fetch Video</span></button>
+      </div>
+
+      <div id="dl-status-banner" style="display:none;padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:14px;font-weight:600;"></div>
+
+      <!-- Preview Card (hidden until fetched) -->
+      <div id="dl-preview-card" style="display:none;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:18px;padding:22px;margin-bottom:24px;">
+        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;">
+          <div style="position:relative;width:240px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0f172a;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+            <img id="dl-thumb" src="" alt="Video thumbnail" style="width:100%;height:100%;object-fit:cover;">
+            <span id="dl-duration-badge" style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.85);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;">–:–</span>
+          </div>
+          <div style="flex:1;min-width:260px;">
+            <h3 id="dl-title" style="font-size:18px;font-weight:800;color:#0f172a;line-height:1.35;margin-bottom:8px;">Video Title</h3>
+            <div style="font-size:13px;color:#64748b;display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
+              <span>👤 <b id="dl-uploader" style="color:#334155;">Channel</b></span>
+              <span>👁 <span id="dl-views">0 views</span></span>
+            </div>
+
+            <!-- Mode Selector: Video vs Audio -->
+            <div style="margin-bottom:16px;">
+              <label style="display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:8px;" id="i18n-dl-type-lbl">DOWNLOAD TYPE</label>
+              <div style="display:flex;gap:10px;">
+                <button type="button" id="dl-mode-video" class="dl-mode-pill active" style="flex:1;padding:10px 14px;border-radius:10px;border:2px solid #0284c7;background:#f0f9ff;color:#0369a1;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">📹 <span id="i18n-dl-vid-opt">Video + Audio (MP4)</span></button>
+                <button type="button" id="dl-mode-audio" class="dl-mode-pill" style="flex:1;padding:10px 14px;border-radius:10px;border:2px solid #e2e8f0;background:#fff;color:#64748b;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">🎵 <span id="i18n-dl-aud-opt">Audio Only (MP3)</span></button>
+              </div>
+            </div>
+
+            <!-- Quality Selectors -->
+            <div id="dl-video-quality-wrap" style="margin-bottom:20px;">
+              <label style="display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:8px;" id="i18n-dl-vidq-lbl">VIDEO RESOLUTION / QUALITY</label>
+              <select id="dl-video-quality" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;font-size:14px;font-weight:600;color:#0f172a;outline:none;">
+                <option value="best" selected>🌟 Best Available (Original Quality / 4K / 1080p)</option>
+                <option value="1080">1080p Full HD (Crisp, High Quality)</option>
+                <option value="720">720p HD (Fast download)</option>
+                <option value="480">480p SD (Data Saver)</option>
+                <option value="360">360p Compact</option>
+              </select>
+            </div>
+
+            <div id="dl-audio-quality-wrap" style="display:none;margin-bottom:20px;">
+              <label style="display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:8px;" id="i18n-dl-audq-lbl">AUDIO BITRATE / QUALITY (MP3)</label>
+              <select id="dl-audio-quality" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;font-size:14px;font-weight:600;color:#0f172a;outline:none;">
+                <option value="320" selected>🎧 320 kbps (Ultra High Fidelity Studio MP3)</option>
+                <option value="256">256 kbps (High Quality MP3)</option>
+                <option value="192">192 kbps (Standard Quality MP3)</option>
+                <option value="128">128 kbps (Compact Audio MP3)</option>
+              </select>
+            </div>
+
+            <!-- Download Action Button -->
+            <button id="dl-start-btn" type="button" style="width:100%;padding:14px 20px;background:linear-gradient(135deg,#7c3aed,#9333ea);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(124,58,237,0.35);display:flex;align-items:center;justify-content:center;gap:8px;">
+              <span id="i18n-dl-start-text">⬇ Download Now</span>
+            </button>
+
+            <!-- Progress Track -->
+            <div id="dl-progress-box" style="display:none;margin-top:16px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#475569;margin-bottom:6px;">
+                <span id="dl-progress-status">Downloading...</span>
+                <span id="dl-progress-percent">0%</span>
+              </div>
+              <div style="width:100%;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+                <div id="dl-progress-bar" style="width:5%;height:100%;background:linear-gradient(90deg,#0284c7,#7c3aed);transition:width 0.3s ease;"></div>
+              </div>
+            </div>
+
+            <!-- Ready / Download Links Box -->
+            <div id="dl-ready-box" style="display:none;margin-top:20px;padding:16px;background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;">
+              <div style="display:flex;align-items:center;gap:8px;color:#065f46;font-weight:800;font-size:15px;margin-bottom:12px;">
+                <span>✓ Ready for download!</span>
+                <small id="dl-file-size" style="font-weight:600;color:#047857;background:#d1fae5;padding:2px 8px;border-radius:6px;">– MB</small>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a id="dl-direct-link" href="#" download="" style="flex:1;min-width:180px;text-align:center;padding:12px 18px;background:#059669;color:#fff;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 4px 12px rgba(5,150,105,0.3);">⬇ Download File to PC</a>
+                <button id="dl-send-studio-btn" type="button" style="flex:1;min-width:180px;padding:12px 18px;background:#7c3aed;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,0.3);">⚡ Open in Clip Studio →</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
     </section>
   </section>
 

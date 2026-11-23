@@ -1497,3 +1497,19 @@ footer span {
   background: #f3e8ff;
   border-color: #c084fc;
 }
+
+/* Downloader View & Mode Pills */
+.dl-mode-pill {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dl-mode-pill:hover {
+  transform: translateY(-1px);
+}
+#dl-fetch-btn:hover, #dl-start-btn:hover, #dl-direct-link:hover, #dl-send-studio-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+#dl-fetch-btn, #dl-start-btn, #dl-direct-link, #dl-send-studio-btn {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
