@@ -41,7 +41,16 @@
   <!-- HOME / OVERVIEW VIEW -->
   <section id="home-view">
     <header>
-      <div class="header-top-bar">
+      <div class="header-top-bar" style="display:flex;justify-content:flex-end;align-items:center;gap:12px;">
+        <div class="theme-switch" style="display:inline-flex;align-items:center;gap:6px;">
+          <label for="bg-theme-select" style="font-size:12px;font-weight:700;color:#64748b;margin:0;">🎨 <span id="i18n-bg-lbl">Theme:</span></label>
+          <select id="bg-theme-select" class="theme-dropdown" style="padding:6px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;color:#334155;cursor:pointer;outline:none;">
+            <option value="plain-slate" selected>Plain Slate (सादा - नो ग्लेयर)</option>
+            <option value="pure-white">Pure White (सफेद)</option>
+            <option value="warm-neutral">Warm Neutral (सॉफ्ट)</option>
+            <option value="matte-dark">Matte Dark (डार्क मैट)</option>
+          </select>
+        </div>
         <div class="lang-switch">
           <button id="lang-en" type="button" class="active">EN</button>
           <button id="lang-hi" type="button">हिंदी</button>
@@ -150,16 +159,27 @@
 
   <!-- STUDIO WORKSPACE (STEPS 01 TO 05) -->
   <section id="editor-view" hidden>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding:12px 18px;background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding:12px 18px;background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;flex-wrap:wrap;gap:10px;">
       <button class="back-home-btn" id="back-home-btn" type="button" style="margin:0;" onclick="document.querySelector('[data-view=\'home\']').click()"><span id="i18n-back-overview">← Back to Overview</span></button>
-      <div style="font-size:12px;font-weight:700;color:#7c3aed;background:#f3e8ff;padding:4px 12px;border-radius:999px;border:1px solid #d8b4fe;">STUDIO WORKSPACE · 5-STEP ENGINE</div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <select id="bg-theme-select-studio" class="theme-dropdown" style="padding:6px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;color:#334155;cursor:pointer;outline:none;">
+          <option value="plain-slate" selected>🎨 Plain Slate (सादा स्लेट)</option>
+          <option value="pure-white">⚪ Pure White (सफेद)</option>
+          <option value="warm-neutral">🌾 Warm Neutral (सॉफ्ट)</option>
+          <option value="matte-dark">🌑 Matte Dark (डार्क मैट)</option>
+        </select>
+        <div style="font-size:12px;font-weight:700;color:#7c3aed;background:#f3e8ff;padding:4px 12px;border-radius:999px;border:1px solid #d8b4fe;">STUDIO WORKSPACE · 5-STEP ENGINE</div>
+      </div>
     </div>
     <!-- STEP 01 -->
     <section class="panel import-panel" id="step-01">
-      <div class="section-head">
+      <div class="section-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <h2><span class="step">01</span> <span id="i18n-step1-title">Bring your video</span></h2>
-        <label for="file" class="upload" id="i18n-upload-label">↑ Upload video</label>
-        <input id="file" type="file" accept="video/*" hidden>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button type="button" id="load-sample-stream" style="background:#f1f5f9;color:#334155;border:1.5px solid #cbd5e1;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">🎮 <span id="i18n-sample-stream-btn">Try Sample Stream (90s 1080p)</span></button>
+          <label for="file" class="upload" id="i18n-upload-label">↑ Upload video</label>
+          <input id="file" type="file" accept="video/*" hidden>
+        </div>
       </div>
       <div class="url-row">
         <input id="url" type="url" placeholder="Paste a YouTube, Twitch or Kick replay link">
@@ -167,12 +187,24 @@
         <button class="primary" id="link">Get preview ↗</button>
         <button class="primary make" id="make">⚡ Make clips</button>
       </div>
+      <div id="clip-flow-status" style="display:none;margin-top:12px;padding:12px 16px;background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:12px;font-size:13px;font-weight:600;color:#0369a1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span id="clip-flow-text">⏳ Loading video info...</span>
+          <span id="clip-flow-pct">0%</span>
+        </div>
+        <div style="width:100%;height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+          <div id="clip-flow-bar" style="width:5%;height:100%;background:linear-gradient(90deg,#0284c7,#7c3aed);transition:width 0.3s ease;"></div>
+        </div>
+      </div>
       <div class="make-row">
         <span class="muted" id="i18n-make-row-note">Make clips = one click: download → AI picks best moments → captioned 9:16 clips. Uses the Clips / length / layout / caption style below.</span>
       </div>
-      <div id="make-results" hidden>
+      <div id="make-results" hidden style="margin-top:20px;padding:16px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <b id="make-status" style="font-size:15px;color:#0f172a;">Ready</b>
+          <small style="color:#64748b;font-weight:700;">4 clips per row</small>
+        </div>
         <div class="progress-track"><div id="make-progress"></div></div>
-        <b id="make-status"></b>
         <div id="make-grid" class="make-grid"></div>
       </div>
       <details class="lite" id="part-pick">

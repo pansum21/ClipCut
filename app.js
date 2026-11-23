@@ -18,18 +18,21 @@ $('range-go').onclick=()=>{const a=hms($('range-start').value),b=hms($('range-en
 $('link').onclick=async(_e,range)=>{
  const url=$('url').value.trim();if(!url){status('Paste a video link first.');return;}$('range-pick').hidden=true;
  if(!range&&$('part-end').value.trim()){const a=hms($('part-start').value),b=hms($('part-end').value);if(!(b>a)){$('link-status').textContent='Part: To must be later than From (h:mm:ss).';return;}range={start:a,end:b};}
+ const flow=$('clip-flow-status');if(flow){flow.style.display='block';$('clip-flow-text').textContent='⏳ Reading video stream and getting early preview frames…';$('clip-flow-bar').style.width='5%';$('clip-flow-pct').textContent='5%';}
  const token=++importToken;id=null;still=null;clearWords();$('frames').replaceChildren();$('link').disabled=true;$('progress-wrap').hidden=false;$('progress').style.width='2%';$('link-status').textContent='Getting early source frames…';
  const operation=(async()=>{const {job}=await request('/link',{url,source_height:Number(($('srcq')||{}).value)||1080,...(range||{})});let completed=false;
   for(;;){const s=await request('/status/'+job);if(token!==importToken)return;if(s.preview_frames)addFrames(s.preview_frames,s.preview_meta);
-   $('link-status').textContent=s.status==='done'?'Source ready. Your selected areas are preserved.':(s.message||s.stage||'Importing source');$('progress').style.width=(s.status==='done'?100:Math.min(95,(s.progress||.05)*300))+'%';
+   const pct=s.status==='done'?100:Math.min(95,Math.round((s.progress||.05)*100));
+   if(flow){$('clip-flow-text').textContent=s.status==='done'?'✓ Video source ready! Framing & preview active.':(s.message||s.stage||'Importing video stream…');$('clip-flow-bar').style.width=pct+'%';$('clip-flow-pct').textContent=pct+'%';}
+   $('link-status').textContent=s.status==='done'?'Source ready. Your selected areas are preserved.':(s.message||s.stage||'Importing source');$('progress').style.width=pct+'%';
    if(s.status==='error')throw Error(s.error);
-   if(s.status==='needs_range'){$('range-pick').hidden=false;$('range-title').textContent='This video is '+fmt(s.duration_total)+' long';$('range-text').textContent='Downloading all of it would be huge. Choose the part you need (up to '+fmt(s.max_range)+'); only that part is downloaded. Preview frames above still show the whole video.';$('range-end').value=fmt(Math.min(s.duration_total,1800));$('link-status').textContent='Pick the part of this long video to import.';status('Long video: pick the part to import.');$('progress-wrap').hidden=true;return;}
-   if(s.status==='done'&&!completed){completed=true;setSource(s,selectedTime);if(!Number($('end').value)||Number($('end').value)>s.duration)$('end').value=Math.min(30,s.duration);$('link-status').textContent='Source ready. Your selected areas are preserved.';status('Source ready. Find highlights or export your selected range.');}
+   if(s.status==='needs_range'){$('range-pick').hidden=false;$('range-title').textContent='This video is '+fmt(s.duration_total)+' long';$('range-text').textContent='Downloading all of it would be huge. Choose the part you need (up to '+fmt(s.max_range)+'); only that part is downloaded.';$('range-end').value=fmt(Math.min(s.duration_total,1800));$('link-status').textContent='Pick the part of this long video to import.';status('Long video: pick the part to import.');$('progress-wrap').hidden=true;if(flow){$('clip-flow-text').textContent='Long video: choose time range below.';$('clip-flow-pct').textContent='–';}return;}
+   if(s.status==='done'&&!completed){completed=true;setSource(s,selectedTime);if(!Number($('end').value)||Number($('end').value)>s.duration)$('end').value=Math.min(30,s.duration);$('link-status').textContent='Source ready. Your selected areas are preserved.';status('Source ready. Scroll to Step 02 & 03 for framing.');const st3=$('step-03');if(st3)st3.scrollIntoView({behavior:'smooth'});}
    if(completed&&(s.preview_status!=='loading'||s.preview_frames?.length>=4))break;
    await sleep(700);
   }
  })();pendingImport=operation;
- try{await operation;}catch(e){$('link-status').textContent=e.message;status(e.message);}finally{if(token===importToken){pendingImport=null;$('link').disabled=false;}}
+ try{await operation;}catch(e){$('link-status').textContent=e.message;status(e.message);if(flow){$('clip-flow-text').textContent='⚠ '+e.message;$('clip-flow-pct').textContent='Error';}}finally{if(token===importToken){pendingImport=null;$('link').disabled=false;}}
  if(token===importToken&&id&&$('auto-analyze').checked&&!$('analyze').disabled)await $('analyze').onclick();
 };
 const handleFileChange=async()=>{const f=$('file');if(!f||!f.files||!f.files[0])return;try{++importToken;pendingImport=null;id=null;still=null;$('link').disabled=false;$('frames').replaceChildren();status('Uploading source…');const form=new FormData();form.append('file',f.files[0]);const response=await fetch('/upload',{method:'POST',body:form});const j=await response.json();if(!response.ok)throw Error(j.detail);$('url').value='';setSource(j);setRange(0,Math.min(30,j.duration));$('link-status').textContent='File ready';status('Draw the facecam and gameplay areas.');}catch(e){status(e.message);}};
@@ -72,16 +75,20 @@ request('/highlights').then(showHighlights).catch(e=>status(e.message));refreshL
 
 $('make').onclick=async()=>{const url=$('url').value.trim();if(!url&&!id){status('Paste a video link or upload a file first.');return;}
  const b=$('make');b.disabled=true;$('make-results').hidden=false;$('make-results').querySelector('.star-ask')?.remove();$('make-grid').replaceChildren();$('make-progress').style.width='2%';
+ const flow=$('clip-flow-status');if(flow){flow.style.display='block';$('clip-flow-text').textContent='🎬 Starting viral clip engine: fetching stream & AI detecting moments...';$('clip-flow-bar').style.width='5%';$('clip-flow-pct').textContent='5%';}
  try{const {job}=await request('/make',{...(url?{url}:{id}),count:Number($('count').value),mode:$('mode').value,source_height:Number(($('srcq')||{}).value)||1080,accurate:$('accurate').value,min_len:Number($('minlen').value),max_len:Number($('length').value),layout:makeLayout(),aspect:$('aspect').value,resolution:Number($('resolution').value),fps:Number($('fps').value),cam:rect.cam,game:rect.game,top:Number($('top').value)/100,caption_style:style,language:$('language').value==='auto'?'':$('language').value});
   const shown=new Set();
-  for(;;){const s=await request('/make/'+job);$('make-status').textContent=(s.stage||s.status)+' · '+Math.round((s.progress||0)*100)+'%';$('make-progress').style.width=Math.max(2,(s.progress||0)*100)+'%';
+  for(;;){const s=await request('/make/'+job);
+   const pct=Math.round((s.progress||0)*100);
+   $('make-status').textContent=(s.stage||s.status)+' · '+pct+'%';$('make-progress').style.width=Math.max(2,pct)+'%';
+   if(flow){$('clip-flow-text').textContent=(s.stage||s.status);$('clip-flow-bar').style.width=Math.max(5,pct)+'%';$('clip-flow-pct').textContent=pct+'%';}
    (s.clips||[]).forEach(c=>{if(shown.has(c.file))return;shown.add(c.file);const d=document.createElement('div');d.className='mk';d.dataset.file=c.file;
-    if(c.error){d.textContent='Failed: '+c.error.slice(0,120);}else{const vid=document.createElement('video');vid.src='/media/'+c.file;vid.controls=true;vid.preload='metadata';const t=document.createElement('b');t.textContent=c.title;const m=document.createElement('small');m.textContent=Math.round(c.start)+'–'+Math.round(c.end)+'s · score '+c.score+(c.hook?' · "'+c.hook+'"':'');const a=document.createElement('a');a.href='/media/'+c.file;a.download='pansum-clipcut-'+c.file+'.mp4';a.textContent='Download MP4';const rs=document.createElement('small');rs.textContent=c.reason||'';const vb=document.createElement('div');vb.className='viral';const ax=c.axes||{};const fmt=v=>v==null?'–':v;vb.title='Viral score is a heuristic: loudness, shouting, what is said, on-screen action and a local AI read. Your star ratings tune it.';vb.innerHTML='<b>🔥 Viral '+(c.viral??'–')+'</b><span>Energy '+fmt(ax.energy)+'</span><span>Action '+fmt(ax.action)+'</span><span>Words '+fmt(ax.words)+'</span><span>AI '+fmt(ax.ai)+'</span>';const stars=document.createElement('div');stars.className='stars';stars.title='Rate this clip: it teaches NeonClipping what a good clip is';
+    if(c.error){d.textContent='Failed: '+c.error.slice(0,120);}else{const vid=document.createElement('video');vid.src='/media/'+c.file;vid.controls=true;vid.preload='metadata';const t=document.createElement('b');t.textContent=c.title;const m=document.createElement('small');m.textContent=Math.round(c.start)+'–'+Math.round(c.end)+'s · score '+c.score+(c.hook?' · "'+c.hook+'"':'');const a=document.createElement('a');a.href='/media/'+c.file;a.download='pansum-clipcut-'+c.file+'.mp4';a.textContent='Download MP4';const rs=document.createElement('small');rs.textContent=c.reason||'';const vb=document.createElement('div');vb.className='viral';const ax=c.axes||{};const fmt=v=>v==null?'–':v;vb.title='Viral score heuristic';vb.innerHTML='<b>🔥 Viral '+(c.viral??'–')+'</b><span>Energy '+fmt(ax.energy)+'</span><span>Action '+fmt(ax.action)+'</span><span>Words '+fmt(ax.words)+'</span><span>AI '+fmt(ax.ai)+'</span>';const stars=document.createElement('div');stars.className='stars';stars.title='Rate this clip';
     for(let n=1;n<=5;n++){const sb=document.createElement('button');sb.textContent='★';sb.setAttribute('aria-label','Rate '+n+' star'+(n===1?'':'s'));sb.onclick=async()=>{try{const r=await request('/feedback',{file:c.file,rating:n});[...stars.children].forEach((x,i)=>x.classList.toggle('on',i<n));fb.textContent=ratingMessage(r);}catch(e){fb.textContent=e.message;}};stars.append(sb);}
     const fb=document.createElement('small');fb.className='fb';fb.textContent='Rate this clip ↑';const edit=document.createElement('button');edit.textContent='Edit clip';edit.onclick=()=>openSavedClip(d.dataset.file).catch(e=>status(e.message));d.append(vid,t,vb,m,rs,a,edit,stars,fb);}
     appendVisualReview(d,c.visual_review);$('make-grid').append(d);});
-   if(s.status==='error')throw Error(s.error);if(s.status==='done'){if(!(s.clips||[]).length){$('make-status').textContent=s.stage||'No moments matched. Broaden your filters and try again.';break;}$('make-status').textContent='Done · '+(s.clips||[]).length+' clips in '+s.elapsed_seconds+'s · also in My clips ('+(s.engine||'')+')';if(!$('make-results').querySelector('.star-ask')){const q=document.createElement('div');q.className='star-ask';q.innerHTML='Free and open-source. If these clips saved you time, <a href="https://github.com/iamajmeena/neonclipping" target="_blank" rel="noopener">★ star NeonClipping on GitHub</a> and follow <a href="https://www.instagram.com/iamajmeena/" target="_blank" rel="noopener">@iamajmeena</a> for more tools.';$('make-results').append(q);}break;}
-   await sleep(1000);}}catch(e){$('make-status').textContent=e.message;}finally{b.disabled=false;}};
+   if(s.status==='error')throw Error(s.error);if(s.status==='done'){if(!(s.clips||[]).length){$('make-status').textContent=s.stage||'No moments matched. Broaden your filters and try again.';break;}$('make-status').textContent='Done · '+(s.clips||[]).length+' clips ready (divided into 4 columns) · also saved in My clips';if(flow){$('clip-flow-text').textContent='✓ Clips generated! See them below in 4 parts or in My clips.';$('clip-flow-pct').textContent='100%';}refreshLibrary().catch(()=>{});break;}
+   await sleep(1000);}}catch(e){$('make-status').textContent=e.message;if(flow){$('clip-flow-text').textContent='⚠ '+e.message;$('clip-flow-pct').textContent='Error';}}finally{b.disabled=false;}};
 
 const PRESETS={tl:{cam:{x:0,y:0,w:.24,h:.32},game:{x:.24,y:0,w:.76,h:1}},tr:{cam:{x:.76,y:0,w:.24,h:.32},game:{x:0,y:0,w:.76,h:1}},
  bl:{cam:{x:0,y:.68,w:.24,h:.32},game:{x:.24,y:0,w:.76,h:1}},br:{cam:{x:.76,y:.68,w:.24,h:.32},game:{x:0,y:0,w:.76,h:1}},bc:{cam:{x:.37,y:.68,w:.26,h:.32},game:{x:0,y:0,w:1,h:.68}}};
@@ -389,6 +396,8 @@ const PANSUM_I18N = {
     dl_vidq_lbl: "VIDEO RESOLUTION / QUALITY",
     dl_audq_lbl: "AUDIO BITRATE / QUALITY (MP3)",
     dl_start_text: "⬇ Download Now",
+    sample_stream_btn: "Try Sample Stream (90s 1080p)",
+    bg_lbl: "Theme:",
     substep_1: "Bring video",
     substep_2: "Format",
     substep_3: "Framing",
@@ -603,6 +612,8 @@ const PANSUM_I18N = {
     dl_vidq_lbl: "वीडियो रेजोल्यूशन / क्वालिटी",
     dl_audq_lbl: "ऑडियो बिटरेट / क्वालिटी (MP3)",
     dl_start_text: "⬇ अभी डाउनलोड करें",
+    sample_stream_btn: "सैंपल गेमिंग वीडियो चलाएँ (90s 1080p)",
+    bg_lbl: "थीम / बैकग्राउंड:",
     substep_1: "वीडियो लाएँ",
     substep_2: "फॉर्मेट चुनें",
     substep_3: "फ्रेमिंग",
@@ -843,6 +854,8 @@ function setPansumLanguage(lang) {
   setT('i18n-dl-vidq-lbl', t.dl_vidq_lbl);
   setT('i18n-dl-audq-lbl', t.dl_audq_lbl);
   setT('i18n-dl-start-text', t.dl_start_text);
+  setT('i18n-sample-stream-btn', t.sample_stream_btn);
+  setT('i18n-bg-lbl', t.bg_lbl);
 
   // Sub-steps Navigation
   setT('i18n-substep-1', t.substep_1);
@@ -1073,16 +1086,47 @@ document.addEventListener('DOMContentLoaded', () => {
   if (donBarBtn && donDialog) donBarBtn.onclick = () => donDialog.showModal();
   if (donClose && donDialog) donClose.onclick = () => donDialog.close();
 
-  // 21st.dev Spotlight Mouse Tracking on Cards & Panels
-  document.querySelectorAll('.panel, .choice, .caption-choice, header').forEach(el => {
-    el.addEventListener('mousemove', e => {
-      const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      el.style.setProperty('--mouse-x', `${x}px`);
-      el.style.setProperty('--mouse-y', `${y}px`);
-    });
-  });
+  // Background Theme Switcher
+  const savedTheme = localStorage.getItem('pansum_bg_theme') || 'plain-slate';
+  document.body.className = 'theme-' + savedTheme;
+
+  const bgSelect = document.getElementById('bg-theme-select');
+  const bgSelectStudio = document.getElementById('bg-theme-select-studio');
+
+  function applyTheme(theme) {
+    document.body.className = 'theme-' + theme;
+    localStorage.setItem('pansum_bg_theme', theme);
+    if (bgSelect) bgSelect.value = theme;
+    if (bgSelectStudio) bgSelectStudio.value = theme;
+  }
+
+  if (bgSelect) {
+    bgSelect.value = savedTheme;
+    bgSelect.onchange = () => applyTheme(bgSelect.value);
+  }
+  if (bgSelectStudio) {
+    bgSelectStudio.value = savedTheme;
+    bgSelectStudio.onchange = () => applyTheme(bgSelectStudio.value);
+  }
+
+  // Sample Stream Button
+  const sampleBtn = document.getElementById('load-sample-stream');
+  if (sampleBtn) {
+    sampleBtn.onclick = () => {
+      setSource({ id: '2e766f31dc71458c94ca728797a3890c', w: 1920, h: 1080, duration: 90 });
+      setRange(0, 30);
+      const flowBox = document.getElementById('clip-flow-status');
+      if (flowBox) {
+        flowBox.style.display = 'block';
+        document.getElementById('clip-flow-text').textContent = '✓ Sample Gaming Stream loaded! Ready to create clips in 11 layouts.';
+        document.getElementById('clip-flow-bar').style.width = '100%';
+        document.getElementById('clip-flow-pct').textContent = '100%';
+      }
+      status('Sample gaming video (1080p 90s) loaded! Pick framing or click "⚡ Make clips".');
+      const st3 = document.getElementById('step-03');
+      if (st3) st3.scrollIntoView({ behavior: 'smooth' });
+    };
+  }
 
   initDownloader();
 });

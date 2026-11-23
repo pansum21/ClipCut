@@ -55,61 +55,90 @@
   display: none !important;
 }
 
-/* --- Clean Canvas with Soft Ambient Radiant Mesh --- */
+/* --- Clean Canvas - Default Plain & Soothing (No Background Glare) --- */
 html, body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background-color: var(--bg-canvas) !important;
-  background-image: 
-    radial-gradient(circle at 10% 8%, rgba(124, 58, 237, 0.12) 0%, transparent 40%),
-    radial-gradient(circle at 90% 12%, rgba(2, 132, 199, 0.14) 0%, transparent 40%),
-    radial-gradient(circle at 50% 35%, rgba(219, 39, 119, 0.08) 0%, transparent 50%),
-    radial-gradient(circle at 15% 75%, rgba(5, 150, 105, 0.1) 0%, transparent 40%),
-    radial-gradient(circle at 85% 80%, rgba(217, 119, 6, 0.1) 0%, transparent 45%),
-    linear-gradient(160deg, #f1f3f9 0%, #f6f7fc 40%, #edf2f9 100%) !important;
-  background-attachment: fixed !important;
-  color: var(--text-main) !important;
+  background-color: #f8fafc !important;
+  background-image: none !important;
+  color: #0f172a !important;
   font-family: var(--font-main);
   font-size: 14px;
   line-height: 1.5;
   overflow-x: hidden;
 }
 
-/* Floating colorful ambient light orbs */
+/* Eliminate glowing background reflections and floating orbs */
 body::before, body::after {
-  content: "";
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(80px);
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.55;
-  animation: floatLightAurora 22s infinite ease-in-out alternate;
+  display: none !important;
 }
 
-body::before {
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(124, 58, 237, 0.2) 0%, rgba(2, 132, 199, 0.15) 50%, transparent 75%);
-  top: -80px;
-  right: -40px;
+/* Background Theme Presets */
+body.theme-plain-slate {
+  background-color: #f8fafc !important;
+  background-image: none !important;
+  color: #0f172a !important;
+}
+body.theme-pure-white {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #0f172a !important;
+}
+body.theme-pure-white aside {
+  background: #f8fafc !important;
+  border-right-color: #e2e8f0 !important;
+}
+body.theme-warm-neutral {
+  background-color: #fafaf9 !important;
+  background-image: none !important;
+  color: #1c1917 !important;
+}
+body.theme-warm-neutral .panel,
+body.theme-warm-neutral .clip-card,
+body.theme-warm-neutral .mk,
+body.theme-warm-neutral aside {
+  background: #ffffff !important;
+  border-color: #e7e5e4 !important;
 }
 
-body::after {
-  width: 550px;
-  height: 550px;
-  background: radial-gradient(circle, rgba(219, 39, 119, 0.18) 0%, rgba(217, 119, 6, 0.14) 50%, transparent 75%);
-  bottom: -100px;
-  left: 20px;
-  animation-duration: 26s;
-  animation-delay: -6s;
+body.theme-matte-dark {
+  background-color: #090d16 !important;
+  background-image: none !important;
+  color: #e2e8f0 !important;
 }
-
-@keyframes floatLightAurora {
-  0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-  50% { transform: translate(-45px, 55px) scale(1.12) rotate(25deg); }
-  100% { transform: translate(55px, -35px) scale(0.96) rotate(50deg); }
+body.theme-matte-dark .panel,
+body.theme-matte-dark .clip-card,
+body.theme-matte-dark .mk,
+body.theme-matte-dark aside {
+  background: #111827 !important;
+  border-color: #1f2937 !important;
+  color: #e5e7eb !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+}
+body.theme-matte-dark h1,
+body.theme-matte-dark h2,
+body.theme-matte-dark h3,
+body.theme-matte-dark b,
+body.theme-matte-dark .brand {
+  color: #f9fafb !important;
+}
+body.theme-matte-dark .muted,
+body.theme-matte-dark small {
+  color: #94a3b8 !important;
+}
+body.theme-matte-dark input[type="text"],
+body.theme-matte-dark input[type="url"],
+body.theme-matte-dark select {
+  background: #1f2937 !important;
+  border-color: #374151 !important;
+  color: #f9fafb !important;
+}
+body.theme-matte-dark .choice,
+body.theme-matte-dark .caption-choice {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
 }
 
 /* ==========================================================================
@@ -1382,26 +1411,41 @@ footer span {
 }
 
 /* ==========================================================================
-   MY CLIPS LIBRARY GRID & CAPSULE BUTTONS
+   MY CLIPS LIBRARY GRID (DIVIDED INTO 3 PARTS) & CAPSULE BUTTONS
    ========================================================================== */
 .library-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 400px));
-  gap: 28px;
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 20px !important;
   margin-top: 24px;
   align-items: start;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 1100px) {
+  .library-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .library-grid {
+    grid-template-columns: 1fr !important;
+  }
 }
 
 .clip-card {
   background: #ffffff;
   border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 20px;
-  padding: 18px;
-  box-shadow: 0 4px 20px rgba(124, 58, 237, 0.05);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 420px;
+  width: 100% !important;
+  max-width: 100% !important;
   box-sizing: border-box;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1413,10 +1457,118 @@ footer span {
 
 .clip-card video {
   width: 100%;
-  max-height: 420px;
-  border-radius: 14px;
+  max-height: 340px;
+  border-radius: 12px;
   background: #0b0912;
   object-fit: contain;
+}
+
+/* ==========================================================================
+   MAKE CLIPS 4-COLUMN GRID (4-4 PARTS DIVISION)
+   ========================================================================== */
+.make-grid, #make-grid, #live-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 16px !important;
+  margin-top: 18px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 1200px) {
+  .make-grid, #make-grid, #live-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .make-grid, #make-grid, #live-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.mk {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  padding: 12px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mk:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
+}
+
+.mk video {
+  width: 100% !important;
+  aspect-ratio: 9/16 !important;
+  max-height: 280px !important;
+  object-fit: contain !important;
+  border-radius: 10px !important;
+  background: #0b0912 !important;
+}
+
+.mk b {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  line-height: 1.3 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+}
+
+.mk small {
+  font-size: 11px !important;
+  color: #64748b !important;
+}
+
+.mk a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 7px 12px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  background: linear-gradient(135deg, #7c3aed, #6d28d9) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25) !important;
+}
+
+.mk button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 6px 12px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  background: #faf5ff !important;
+  color: #7c3aed !important;
+  border: 1px solid #d8b4fe !important;
+  cursor: pointer !important;
+}
+
+.mk .viral {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  font-size: 10px !important;
+  padding: 4px 6px !important;
+  background: #f8fafc !important;
+  border-radius: 6px !important;
+  border: 1px solid #f1f5f9 !important;
 }
 
 .clip-card h3 {
