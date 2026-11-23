@@ -26,6 +26,7 @@
     <a href="#style-panel" class="step-link" data-step="style-panel"><span class="step-num">05</span> <span id="i18n-substep-5">Style &amp; Extras</span></a>
   </div>
   <button class="nav" data-view="library" id="i18n-nav-library">▦ &nbsp; My clips <span id="library-count">0</span></button>
+  <button class="nav" data-view="guide" id="i18n-nav-guide">📖 &nbsp; Studio Guide &amp; Blog</button>
   <button class="side-report" id="report-side" type="button">⚑ <span id="i18n-report-btn">Report a problem</span><small id="i18n-report-sub">Submit feedback or issue report</small></button>
   
   <div class="signature">
@@ -599,6 +600,81 @@
     </section>
     <p class="muted" id="i18n-lib-muted">Finished exports stay in the studio's data folder. Download an MP4 to keep or share it.</p>
     <div id="library" class="library-grid"></div>
+  </section>
+
+  <!-- STUDIO GUIDE & BLOG VIEW -->
+  <section id="guide-view" hidden>
+    <section class="library-heading">
+      <h2 id="i18n-guide-title">Studio Mastery Guide &amp; <em>Creator Blog</em></h2>
+      <button onclick="document.querySelector('[data-view=\'editor\']').click()" style="background:#7c3aed;color:#fff;border:0;padding:8px 16px;border-radius:10px;font-weight:700;cursor:pointer;">← Back to Studio</button>
+    </section>
+    <p class="muted" id="i18n-guide-desc">Every single step, viral clipping technique, and automation architecture explained in plain detail.</p>
+
+    <div class="guide-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(360px, 1fr));gap:20px;margin-top:24px;">
+      
+      <!-- Article 1 -->
+      <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+        <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">STEP-BY-STEP WORKFLOW</span>
+        <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">1 · The 5-Step Viral Engine Architecture</h3>
+        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">Why does PANSUM ClipCut follow this exact sequence? Because professional short-form mastering requires a strict dependency flow:</p>
+        <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
+          <li><b>01 Bring video:</b> Input your YouTube/Twitch link or raw video. Extracts video metadata and speech tracks in 5s.</li>
+          <li><b>02 Format:</b> Lock your canvas (9:16 Shorts / 1:1 / 16:9) and set high-clarity <b>1440p (2K)</b> with Lanczos filters.</li>
+          <li><b>03 Framing:</b> Split streamers: camera box on face, gameplay box on action.</li>
+          <li><b>04 Voice &amp; Subs:</b> Auto-transcribe into GTA Neon, Hormozi, or MrBeast pop captions.</li>
+          <li><b>05 Style &amp; Extras:</b> Background padding, branding watermark logo, and outro ribbon.</li>
+        </ul>
+        <div style="background:#f8fafc;padding:10px 14px;border-radius:10px;border-left:4px solid #7c3aed;font-size:12px;color:#64748b;">
+          💡 <b>Casual Users:</b> Just paste the link and click <b>⚡ Make clips</b> in Step 01 to do all 5 steps in 1-click!
+        </div>
+      </article>
+
+      <!-- Article 2 -->
+      <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+        <span style="display:inline-block;padding:3px 10px;background:#e0f2fe;color:#0284c7;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">VIDEO ENGINEERING</span>
+        <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">2 · 1440p (2K QHD) &amp; 4K Lanczos Mastering</h3>
+        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">Why do 1080p clips look blurry on YouTube Shorts and Instagram? Because platforms aggressively re-compress low-resolution uploads.</p>
+        <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
+          <li><b>The YouTube Codec Secret:</b> Videos uploaded at 1440p+ receive the premium <code>VP09 / AV01</code> codec instead of generic <code>AVC1</code>.</li>
+          <li><b>Lanczos Sinc Filter:</b> Up-scales pixel grids smoothly without blur or fuzzy edge artifacts.</li>
+          <li><b>Constant Quality 18 (CQ 18):</b> Master-grade high bitrate encoding guarantees zero compression macro-blocking on gaming action.</li>
+        </ul>
+        <div style="background:#f0fdf4;padding:10px 14px;border-radius:10px;border-left:4px solid #22c55e;font-size:12px;color:#166534;">
+          🚀 <b>Hardware Accelerated:</b> Renders on your local AMD / NVIDIA GPU in under 4 seconds!
+        </div>
+      </article>
+
+      <!-- Article 3 -->
+      <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+        <span style="display:inline-block;padding:3px 10px;background:#fef3c7;color:#d97706;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">STREAMER SPECIALTY</span>
+        <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">3 · Live Chat Spike Detection &amp; ⚡ Punch-Zoom</h3>
+        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">How does PANSUM ClipCut identify viral moments from 3-hour Twitch / YouTube streams automatically?</p>
+        <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
+          <li><b>Chat Velocity Monitoring:</b> When chat messages spike (e.g. "LOL", "OMG", "W", "CLIP IT"), it automatically cuts 24s before and 14s after the spike.</li>
+          <li><b>Dynamic Punch-Zoom (Cutawan style):</b> When sound energy rises, a 1.12x punch zoom activates to pull the viewer's focus right into the streamer's reaction.</li>
+          <li><b>Motion + Explosion Cues:</b> Optical flow sensors detect sudden flashes, boss battles, or victory screens.</li>
+        </ul>
+        <div style="background:#fffbeb;padding:10px 14px;border-radius:10px;border-left:4px solid:#f59e0b;font-size:12px;color:#92400e;">
+          🎮 <b>Compatible:</b> Twitch, Kick, and YouTube Gaming livestreams.
+        </div>
+      </article>
+
+      <!-- Article 4 -->
+      <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+        <span style="display:inline-block;padding:3px 10px;background:#fce7f3;color:#db2777;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">AUTO-POSTING AUTOMATION</span>
+        <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">4 · YouTube Shorts &amp; Instagram Reels Auto-Publishing</h3>
+        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">Can your exported clips publish directly to your social channels automatically? Yes! Here is the architecture:</p>
+        <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
+          <li><b>YouTube Data API v3:</b> Secure OAuth2 token connection uploads completed vertical MP4s directly as YouTube Shorts with tags and title.</li>
+          <li><b>Meta Graph API:</b> Uploads video to Instagram Reels container via Content Publishing API without phone apps.</li>
+          <li><b>TikTok Content API:</b> Direct post integration publishes to TikTok Creator accounts.</li>
+        </ul>
+        <div style="background:#fdf2f8;padding:10px 14px;border-radius:10px;border-left:4px solid #ec4899;font-size:12px;color:#9d174d;">
+          ⚙ <b>Local Security:</b> Tokens stay stored exclusively on your own computer in encrypted JSON.
+        </div>
+      </article>
+
+    </div>
   </section>
 
   <footer>

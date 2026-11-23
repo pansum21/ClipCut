@@ -65,7 +65,7 @@ function ratingMessage(result){return 'Saved · '+result.ratings+' different mom
 function appendVisualReview(parent,review){if(!review?.frames?.length)return;const details=document.createElement('details'),title=document.createElement('summary');title.textContent='AI frame observations';details.append(title);const grid=document.createElement('div');grid.className='vision-grid';review.frames.forEach((frame,index)=>{const figure=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');image.loading='lazy';if(/^\/vision\/frame\/[a-f0-9]{64}\/[012]$/.test(frame.image||''))image.src=frame.image;image.alt='Scene sample '+(index+1);caption.textContent=frame.description;figure.append(image,caption);grid.append(figure);});details.append(grid);parent.append(details);}
 function lazyVideo(v){if(lazyObserver){v.preload='none';lazyObserver.observe(v);}else v.preload='metadata';}
 async function refreshLibrary(){const clips=await request('/library');$('library-count').textContent=clips.length;const host=$('library');host.replaceChildren();if(!clips.length){const empty=document.createElement('div');empty.className='empty-library';empty.textContent='Your first clip belongs here. Export a moment to start your library.';host.append(empty);}for(const clip of clips){const card=document.createElement('article');card.className='clip-card';const video=document.createElement('video');video.src='/media/'+clip.id;video.controls=true;lazyVideo(video);const title=document.createElement('h3');title.textContent=clip.title;const meta=document.createElement('p');meta.textContent=(clip.meta.duration||0).toFixed(1)+' seconds · '+(clip.settings.layout||'stack')+' · '+new Date(clip.created*1000).toLocaleDateString();const links=document.createElement('div');links.className='card-links';const download=document.createElement('a');download.href='/media/'+clip.id;download.download='pansum-clipcut-'+clip.id+'.mp4';download.textContent='↓ MP4';links.append(download);if(clip.srt){const sub=document.createElement('a');sub.href='/text/'+clip.id+'/srt';sub.textContent='↓ SRT';links.append(sub);}const edit=document.createElement('button');edit.textContent='Edit clip';edit.onclick=()=>openSavedClip(clip.id).catch(e=>status(e.message));links.append(edit);card.append(video,title,meta,links);appendVisualReview(card,clip.settings.visual_review);if(clip.settings.features)liveStars(card,clip.id);host.append(card);}}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));$('editor-view').hidden=b.dataset.view!=='editor';$('library-view').hidden=b.dataset.view!=='library';if($('editor-sub-steps'))$('editor-sub-steps').hidden=b.dataset.view!=='editor';if(b.dataset.view==='library')refreshLibrary().catch(e=>status(e.message));});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));$('editor-view').hidden=b.dataset.view!=='editor';$('library-view').hidden=b.dataset.view!=='library';if($('guide-view'))$('guide-view').hidden=b.dataset.view!=='guide';if($('editor-sub-steps'))$('editor-sub-steps').hidden=b.dataset.view!=='editor';if(b.dataset.view==='library')refreshLibrary().catch(e=>status(e.message));});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
 document.querySelectorAll('.step-link').forEach(link=>{link.onclick=(e)=>{e.preventDefault();const edBtn=document.querySelector('[data-view="editor"]');if(edBtn&&!edBtn.classList.contains('active'))edBtn.click();const targetId=link.dataset.step;const targetEl=document.getElementById(targetId);if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.step-link').forEach(x=>x.classList.toggle('active',x===link));}};});
 window.addEventListener('scroll',()=>{const steps=['step-01','step-02','step-03','step-04','style-panel'];const cur=steps.find(id=>{const el=document.getElementById(id);if(!el)return false;const r=el.getBoundingClientRect();return r.top<=240&&r.bottom>240;});if(cur){document.querySelectorAll('.step-link').forEach(l=>l.classList.toggle('active',l.dataset.step===cur));}},{passive:true});
 request('/highlights').then(showHighlights).catch(e=>status(e.message));refreshLibrary().catch(e=>status(e.message));
@@ -374,6 +374,7 @@ const PANSUM_I18N = {
     nav_ws: "WORKSPACE",
     nav_editor: "◫ &nbsp; Create clips",
     nav_library: "▦ &nbsp; My clips",
+    nav_guide: "📖 &nbsp; Studio Guide & Blog",
     substep_1: "Bring video",
     substep_2: "Format",
     substep_3: "Framing",
@@ -573,6 +574,7 @@ const PANSUM_I18N = {
     nav_ws: "कार्यक्षेत्र",
     nav_editor: "◫ &nbsp; क्लिप्स बनाएँ",
     nav_library: "▦ &nbsp; मेरी क्लिप्स",
+    nav_guide: "📖 &nbsp; स्टूडियो गाइड व ब्लॉग",
     substep_1: "वीडियो लाएँ",
     substep_2: "फॉर्मेट चुनें",
     substep_3: "फ्रेमिंग",
@@ -793,6 +795,7 @@ function setPansumLanguage(lang) {
   const libCountEl = document.getElementById('library-count');
   const countText = libCountEl ? libCountEl.outerHTML : '<span id="library-count">0</span>';
   setT('i18n-nav-library', t.nav_library + ' ' + countText, true);
+  setT('i18n-nav-guide', t.nav_guide, true);
   setT('i18n-report-btn', t.report_btn);
   setT('i18n-report-sub', t.report_sub);
   setT('i18n-sig-title', t.sig_title);
