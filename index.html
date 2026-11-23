@@ -17,8 +17,9 @@
     <div>PANSUM CLIPCUT<small id="i18n-brand-sub">AI VIRAL CLIP ENGINE</small></div>
   </a>
   <div class="nav-label" id="i18n-nav-ws">WORKSPACE</div>
-  <button class="nav active" data-view="editor" id="i18n-nav-editor">◫ &nbsp; Create clips</button>
-  <div class="sub-steps" id="editor-sub-steps">
+  <button class="nav active" data-view="home" id="i18n-nav-home">🏠 &nbsp; Home / Overview</button>
+  <button class="nav" data-view="editor" id="i18n-nav-editor">◫ &nbsp; Create clips</button>
+  <div class="sub-steps" id="editor-sub-steps" hidden>
     <a href="#step-01" class="step-link active" data-step="step-01"><span class="step-num">01</span> <span id="i18n-substep-1">Bring video</span></a>
     <a href="#step-02" class="step-link" data-step="step-02"><span class="step-num">02</span> <span id="i18n-substep-2">Format</span></a>
     <a href="#step-03" class="step-link" data-step="step-03"><span class="step-num">03</span> <span id="i18n-substep-3">Framing</span></a>
@@ -36,87 +37,122 @@
 </aside>
 
 <main>
-  <header>
-    <div class="header-top-bar">
-      <div class="lang-switch">
-        <button id="lang-en" type="button" class="active">EN</button>
-        <button id="lang-hi" type="button">हिंदी</button>
-      </div>
-    </div>
-    <div class="hero-center">
-      <div class="eyebrow" id="i18n-eyebrow">PANSUM AI CLIPCUT</div>
-      <h1 id="i18n-headline">Long video. <em>Big moments.</em></h1>
-      <p id="i18n-main-desc">Paste a link. Get captioned 9:16 clips in about two minutes. Free, local, open-source.</p>
-      <div class="social-capsules hero-capsules">
-        <a class="capsule gh" href="https://github.com/pansum21/PANSUM-ClipCut" target="_blank" rel="noopener">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:inline-block"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-          ★ Star on GitHub · pansum21
-        </a>
-        <a class="capsule ig" href="https://www.instagram.com/PANDEY_SUMIT21/" target="_blank" rel="noopener">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-          Follow @PANDEY_SUMIT21
-        </a>
-        <button class="capsule don" id="donate">♥ Support via UPI / Dodo</button>
-      </div>
-    </div>
-
-    <!-- Visual Motion Showcase Cards -->
-    <div class="showcase-slider">
-      <div class="showcase-card sc-split">
-        <div class="sc-badge">AUTO 9:16 SPLIT</div>
-        <div class="sc-icon">🎬</div>
-        <b id="i18n-sc-title-1">Facecam + Gameplay</b>
-        <p id="i18n-sc-desc-1">Auto-splits streamer facecam &amp; 16:9 gameplay into viral 9:16 vertical shorts.</p>
-      </div>
-      <div class="showcase-card sc-subtitles">
-        <div class="sc-badge">VIRAL SUBTITLES</div>
-        <div class="sc-icon">⚡</div>
-        <b id="i18n-sc-title-2">Dynamic Word Pop</b>
-        <p id="i18n-sc-desc-2">Animated word-by-word captions in GTA Neon, Hormozi, MrBeast &amp; Clean styles.</p>
-      </div>
-      <div class="showcase-card sc-ai">
-        <div class="sc-badge">SMART MOMENTS</div>
-        <div class="sc-icon">🤖</div>
-        <b id="i18n-sc-title-3">AI Highlight Detection</b>
-        <p id="i18n-sc-desc-3">Smart motion &amp; audio excitement analysis automatically picks the peak viral moments.</p>
-      </div>
-      <div class="showcase-card sc-privacy">
-        <div class="sc-badge">100% PRIVATE</div>
-        <div class="sc-icon">🔒</div>
-        <b id="i18n-sc-title-4">Local GPU Power</b>
-        <p id="i18n-sc-desc-4">Zero cloud fees, zero watermarks, complete privacy, unlimited 1080p/4K exports.</p>
-      </div>
-    </div>
-
-    <dialog id="donate-dialog">
-      <b id="i18n-modal-title" style="font-size:18px;color:#7c3aed;display:block;margin-bottom:6px;">Support PANSUM ClipCut Development ♥</b>
-      <p id="i18n-modal-desc" style="font-size:13px;color:#475569;margin-bottom:14px;">Scan with Google Pay, PhonePe, Paytm, or BHIM to donate in INR (0% fee), or use Dodo Payments globally.</p>
-      
-      <div style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-bottom:12px;box-shadow:0 4px 15px rgba(0,0,0,0.08);border:1px solid #e2e8f0;">
-        <img id="don-qr" src="/assets/pansum_upi_qr.jpg" alt="PANSUM UPI QR" style="width:210px;height:auto;display:block;border-radius:6px;">
-      </div>
-      
-      <div style="margin-bottom:12px;">
-        <div style="font-size:12px;color:#64748b;margin-bottom:6px;">UPI ID: <span id="upi-val" style="font-family:monospace;color:#7c3aed;font-weight:bold;font-size:13px;">pandeysumit21@sbi</span></div>
-        <div style="display:flex;gap:8px;justify-content:center;margin-top:6px;">
-          <button id="copy-upi-btn" type="button" style="background:#f1f5f9;border:1px solid #7c3aed;color:#7c3aed;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;">📋 Copy UPI ID</button>
-          <a id="pay-upi-link" href="upi://pay?pa=pandeysumit21@sbi&pn=SUMIT%20KUMAR%20PANDEY&cu=INR" style="background:#7c3aed;color:#fff;padding:6px 14px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:bold;display:inline-flex;align-items:center;">⚡ Pay via UPI App</a>
+  <!-- HOME / OVERVIEW VIEW -->
+  <section id="home-view">
+    <header>
+      <div class="header-top-bar">
+        <div class="lang-switch">
+          <button id="lang-en" type="button" class="active">EN</button>
+          <button id="lang-hi" type="button">हिंदी</button>
         </div>
       </div>
-      
-      <div style="border-top:1px solid #e2e8f0;padding-top:12px;margin-top:10px;">
-        <div id="i18n-modal-dodo-label" style="font-size:11px;color:#64748b;margin-bottom:6px;">International & Cards (Dodo Payments):</div>
-        <a id="don-dodo" href="https://dodo.pe/pansum-clipper" target="_blank" rel="noopener" style="display:block;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;padding:8px 16px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:13px;">🌐 Pay via Dodo Payments ($1 - $5+)</a>
+      <div class="hero-center">
+        <div class="eyebrow" id="i18n-eyebrow">PANSUM AI CLIPCUT</div>
+        <h1 id="i18n-headline">Long video. <em>Big moments.</em></h1>
+        <p id="i18n-main-desc">Paste a link. Get captioned 9:16 clips in about two minutes. Free, local, open-source.</p>
+        
+        <div class="home-cta-wrap" style="text-align:center;margin:24px 0 16px;">
+          <button class="hero-cta-btn" id="hero-create-btn" type="button" onclick="document.querySelector('[data-view=\'editor\']').click()">
+            <span id="i18n-hero-cta-title">⚡ Launch Studio · Create clips</span>
+            <small id="i18n-hero-cta-sub">Upload video or paste YouTube / Twitch link →</small>
+          </button>
+        </div>
+
+        <div class="social-capsules hero-capsules">
+          <a class="capsule gh" href="https://github.com/pansum21/PANSUM-ClipCut" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:inline-block"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            ★ Star on GitHub · pansum21
+          </a>
+          <a class="capsule ig" href="https://www.instagram.com/PANDEY_SUMIT21/" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+            Follow @PANDEY_SUMIT21
+          </a>
+          <button class="capsule don" id="donate">♥ Support via UPI / Dodo</button>
+        </div>
       </div>
-      
-      <p class="muted" id="i18n-modal-star-note" style="margin-top:12px;font-size:11px;">Cannot donate? A ⭐ on <a href="https://github.com/pansum21/PANSUM-ClipCut" target="_blank" rel="noopener" style="color:#7c3aed;font-weight:700;">GitHub</a> helps just as much. Thank you!</p>
-      <button id="don-close" type="button" style="margin-top:8px;background:#e2e8f0;color:#1e293b;border:none;padding:6px 20px;border-radius:6px;cursor:pointer;font-weight:600;">Close</button>
-    </dialog>
-  </header>
+
+      <!-- Visual Motion Showcase Cards -->
+      <div class="showcase-slider">
+        <div class="showcase-card sc-split">
+          <div class="sc-badge">AUTO 9:16 SPLIT</div>
+          <div class="sc-icon">🎬</div>
+          <b id="i18n-sc-title-1">Facecam + Gameplay</b>
+          <p id="i18n-sc-desc-1">Auto-splits streamer facecam &amp; 16:9 gameplay into viral 9:16 vertical shorts.</p>
+        </div>
+        <div class="showcase-card sc-subtitles">
+          <div class="sc-badge">VIRAL SUBTITLES</div>
+          <div class="sc-icon">⚡</div>
+          <b id="i18n-sc-title-2">Dynamic Word Pop</b>
+          <p id="i18n-sc-desc-2">Animated word-by-word captions in GTA Neon, Hormozi, MrBeast &amp; Clean styles.</p>
+        </div>
+        <div class="showcase-card sc-ai">
+          <div class="sc-badge">SMART MOMENTS</div>
+          <div class="sc-icon">🤖</div>
+          <b id="i18n-sc-title-3">AI Highlight Detection</b>
+          <p id="i18n-sc-desc-3">Smart motion &amp; audio excitement analysis automatically picks the peak viral moments.</p>
+        </div>
+        <div class="showcase-card sc-privacy">
+          <div class="sc-badge">100% PRIVATE</div>
+          <div class="sc-icon">🔒</div>
+          <b id="i18n-sc-title-4">Local GPU Power</b>
+          <p id="i18n-sc-desc-4">Zero cloud fees, zero watermarks, complete privacy, unlimited 1080p/4K exports.</p>
+        </div>
+      </div>
+
+      <dialog id="donate-dialog">
+        <b id="i18n-modal-title" style="font-size:18px;color:#7c3aed;display:block;margin-bottom:6px;">Support PANSUM ClipCut Development ♥</b>
+        <p id="i18n-modal-desc" style="font-size:13px;color:#475569;margin-bottom:14px;">Scan with Google Pay, PhonePe, Paytm, or BHIM to donate in INR (0% fee), or use Dodo Payments globally.</p>
+        
+        <div style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-bottom:12px;box-shadow:0 4px 15px rgba(0,0,0,0.08);border:1px solid #e2e8f0;">
+          <img id="don-qr" src="/assets/pansum_upi_qr.jpg" alt="PANSUM UPI QR" style="width:210px;height:auto;display:block;border-radius:6px;">
+        </div>
+        
+        <div style="margin-bottom:12px;">
+          <div style="font-size:12px;color:#64748b;margin-bottom:6px;">UPI ID: <span id="upi-val" style="font-family:monospace;color:#7c3aed;font-weight:bold;font-size:13px;">pandeysumit21@sbi</span></div>
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:6px;">
+            <button id="copy-upi-btn" type="button" style="background:#f1f5f9;border:1px solid #7c3aed;color:#7c3aed;padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold;">📋 Copy UPI ID</button>
+            <a id="pay-upi-link" href="upi://pay?pa=pandeysumit21@sbi&pn=SUMIT%20KUMAR%20PANDEY&cu=INR" style="background:#7c3aed;color:#fff;padding:6px 14px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:bold;display:inline-flex;align-items:center;">⚡ Pay via UPI App</a>
+          </div>
+        </div>
+        
+        <div style="border-top:1px solid #e2e8f0;padding-top:12px;margin-top:10px;">
+          <div id="i18n-modal-dodo-label" style="font-size:11px;color:#64748b;margin-bottom:6px;">International & Cards (Dodo Payments):</div>
+          <a id="don-dodo" href="https://dodo.pe/pansum-clipper" target="_blank" rel="noopener" style="display:block;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;padding:8px 16px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:13px;">🌐 Pay via Dodo Payments ($1 - $5+)</a>
+        </div>
+        
+        <p class="muted" id="i18n-modal-star-note" style="margin-top:12px;font-size:11px;">Cannot donate? A ⭐ on <a href="https://github.com/pansum21/PANSUM-ClipCut" target="_blank" rel="noopener" style="color:#7c3aed;font-weight:700;">GitHub</a> helps just as much. Thank you!</p>
+        <button id="don-close" type="button" style="margin-top:8px;background:#e2e8f0;color:#1e293b;border:none;padding:6px 20px;border-radius:6px;cursor:pointer;font-weight:600;">Close</button>
+      </dialog>
+    </header>
+
+    <!-- Detailed Home Overview Features -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:20px;margin:28px 0;">
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.02);">
+        <div style="font-size:24px;margin-bottom:8px;">⚡</div>
+        <h3 style="margin:0 0 8px;font-size:16px;color:#0f172a;">1-Click AI Virality Engine</h3>
+        <p style="margin:0;font-size:13px;line-height:1.6;color:#64748b;">Feed any long YouTube URL, Twitch VOD, or local MP4. Our local engine analyzes speech energy, camera movement, and audio peaks to find the top viral clips automatically.</p>
+      </div>
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.02);">
+        <div style="font-size:24px;margin-bottom:8px;">💎</div>
+        <h3 style="margin:0 0 8px;font-size:16px;color:#0f172a;">1440p (2K QHD) &amp; 4K Lanczos</h3>
+        <p style="margin:0;font-size:13px;line-height:1.6;color:#64748b;">Never post blurry clips again. Powered by Lanczos sinc filtering and CQ18 mastering, exports get prioritized for premium VP09 / AV01 delivery on YouTube Shorts and Instagram Reels.</p>
+      </div>
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.02);">
+        <div style="font-size:24px;margin-bottom:8px;">🎯</div>
+        <h3 style="margin:0 0 8px;font-size:16px;color:#0f172a;">⚡ Dynamic Punch-Zoom</h3>
+        <p style="margin:0;font-size:13px;line-height:1.6;color:#64748b;">Auto-zooms (1.12x) on high-energy moments and punchlines, pulling the viewer's gaze right into the action, inspired by top short-form editing styles.</p>
+      </div>
+    </div>
+  </section>
 
   <div class="readiness" id="readiness" role="status" aria-label="System check"></div>
 
-  <section id="editor-view">
+  <!-- STUDIO WORKSPACE (STEPS 01 TO 05) -->
+  <section id="editor-view" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding:12px 18px;background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;">
+      <button class="back-home-btn" id="back-home-btn" type="button" style="margin:0;" onclick="document.querySelector('[data-view=\'home\']').click()"><span id="i18n-back-overview">← Back to Overview</span></button>
+      <div style="font-size:12px;font-weight:700;color:#7c3aed;background:#f3e8ff;padding:4px 12px;border-radius:999px;border:1px solid #d8b4fe;">STUDIO WORKSPACE · 5-STEP ENGINE</div>
+    </div>
     <!-- STEP 01 -->
     <section class="panel import-panel" id="step-01">
       <div class="section-head">
@@ -673,6 +709,58 @@
           ⚙ <b>Local Security:</b> Tokens stay stored exclusively on your own computer in encrypted JSON.
         </div>
       </article>
+
+      <!-- Article 5 -->
+      <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+        <span style="display:inline-block;padding:3px 10px;background:#f3e8ff;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">CREATOR MASTERCLASS</span>
+        <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">5 · Streamer Split: Facecam &amp; Gameplay Alignment</h3>
+        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">How top Twitch &amp; Kick clippers maximize viewer engagement on split-screen gaming shorts:</p>
+        <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
+          <li><b>Facecam Framing:</b> In Step 03, draw the purple camera box snugly around the streamer's face and shoulders. Keep eyes in the upper third of the box.</li>
+          <li><b>Gameplay Box:</b> Draw the green action box around the crosshair, kill feed, or active game action.</li>
+          <li><b>Layout Choice:</b> Use <b>Face + gameplay</b> (camera above action) for high-reaction moments; use <b>Blurred fill</b> for panoramic cinematics.</li>
+          <li><b>Subtitle Clearance:</b> Adjust Caption Height so animated words sit right in the middle divider, never covering the streamer's mouth or the game's crosshairs.</li>
+        </ul>
+        <div style="background:#f5f3ff;padding:10px 14px;border-radius:10px;border-left:4px solid #8b5cf6;font-size:12px;color:#5b21b6;">
+          🎯 <b>Pro Tip:</b> Enable <b>⚡ Punch-Zoom</b> so funny screaming reactions get an automatic camera zoom!
+        </div>
+      </article>
+
+      <!-- Article 6 -->
+      <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+        <span style="display:inline-block;padding:3px 10px;background:#ecfdf5;color:#059669;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">ALGORITHM STRATEGY</span>
+        <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">6 · The 3-Second Rule: YouTube Shorts &amp; Reels Algorithm</h3>
+        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">Short-form algorithms (YouTube, Instagram, TikTok) decide whether a clip goes viral based on two metrics: <b>Viewed vs Swiped Away %</b> and <b>Average Percentage Viewed (APV)</b>.</p>
+        <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
+          <li><b>The Opening Hook (0:00–0:03):</b> Never start with silence. Use Step 04's "Opening hook" field to put an editorial question or bold claim right on screen.</li>
+          <li><b>Dynamic Pop Subtitles:</b> Over 75% of mobile viewers watch shorts without audio. High-contrast word pops (GTA Neon, MrBeast yellow) keep viewer eyes glued.</li>
+          <li><b>Looping Transitions:</b> End the clip on a cliffhanger or punchline that seamlessly flows back into the opening second to trigger 120%+ retention loops.</li>
+        </ul>
+        <div style="background:#ecfdf5;padding:10px 14px;border-radius:10px;border-left:4px solid #10b981;font-size:12px;color:#047857;">
+          📈 <b>Benchmark:</b> Aim for 70%+ View rate and 100%+ retention for viral feed distribution.
+        </div>
+      </article>
+
+    </div>
+
+    <!-- FAQ Section -->
+    <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:28px;margin-top:28px;box-shadow:0 4px 20px rgba(0,0,0,0.03);">
+      <h3 style="margin:0 0 16px;font-size:18px;color:#0f172a;">Frequently Asked Questions (FAQ) &amp; Quick Troubleshooting</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:20px;">
+        <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
+          <b style="display:block;margin-bottom:6px;color:#7c3aed;font-size:13px;">Q: Why does PANSUM ClipCut render faster than cloud tools?</b>
+          <p style="margin:0;font-size:12px;line-height:1.6;color:#64748b;">Because it renders directly on your computer's GPU hardware encoder (AMD AMF, NVIDIA NVENC, Intel QSV). No queuing, no cloud uploads, zero wait times.</p>
+        </div>
+        <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
+          <b style="display:block;margin-bottom:6px;color:#7c3aed;font-size:13px;">Q: Which subtitle language should I choose for Indian streams?</b>
+          <p style="margin:0;font-size:12px;line-height:1.6;color:#64748b;">Choose <b>Hinglish</b>! Our local transliteration engine converts Devanagari Hindi speech into readable Roman Hinglish text automatically.</p>
+        </div>
+        <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
+          <b style="display:block;margin-bottom:6px;color:#7c3aed;font-size:13px;">Q: What video formats and platforms are supported?</b>
+          <p style="margin:0;font-size:12px;line-height:1.6;color:#64748b;">Any YouTube video or live stream, Twitch channels and VODs, Kick streams, and local MP4, MOV, MKV, or WebM files.</p>
+        </div>
+      </div>
+    </div>
 
     </div>
   </section>
