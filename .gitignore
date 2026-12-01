@@ -11,6 +11,8 @@
 !app.js
 !style.css
 !vercel.json
+!api/
+!api/*.js
 !docs/
 !docs/*.jpg
 !docs/*.pdf

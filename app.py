@@ -703,17 +703,30 @@ def downloader_info(b: dict):
   with _yt({'skip_download': True}) as y:
    info = y.extract_info(url, download=False)
   dur = float(info.get('duration') or 0)
+  is_live = bool(info.get('is_live'))
   formats = info.get('formats') or []
   heights = sorted({int(f['height']) for f in formats if f.get('height') and f['height'] >= 240}, reverse=True)
+  embed_url = ''
+  ext_key = str(info.get('extractor_key') or '').lower()
+  vid_id = str(info.get('id') or '')
+  if 'youtube' in ext_key and vid_id:
+   embed_url = f'https://www.youtube.com/embed/{vid_id}?rel=0'
+  elif 'twitch' in ext_key and vid_id:
+   if vid_id.startswith('v') and vid_id[1:].isdigit():
+    embed_url = f'https://player.twitch.tv/?video={vid_id[1:]}&parent=127.0.0.1&autoplay=false'
+   else:
+    embed_url = f'https://player.twitch.tv/?channel={vid_id}&parent=127.0.0.1&autoplay=false'
   return {
    'ok': True,
    'title': info.get('title') or 'Untitled Video',
    'thumbnail': info.get('thumbnail') or '',
-   'duration': dur,
-   'duration_formatted': _format_dur(dur) if dur else '–',
+   'duration': 0 if is_live else dur,
+   'duration_formatted': '🔴 LIVE' if is_live else (_format_dur(dur) if dur else '–'),
+   'is_live': is_live,
    'uploader': info.get('uploader') or info.get('channel') or '',
    'view_count': info.get('view_count'),
    'resolutions': heights or [1080, 720, 480, 360],
+   'embed_url': embed_url,
    'url': url
   }
  except Exception as e:

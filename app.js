@@ -20,6 +20,7 @@ function updatePreviewCard(prefix, info) {
   if (!card) return;
   const thumb = document.getElementById(prefix + '-preview-thumb');
   const vid = document.getElementById(prefix + '-preview-vid');
+  const iframe = document.getElementById(prefix + '-preview-iframe');
   const dur = document.getElementById(prefix + '-preview-dur');
   const badge = document.getElementById(prefix + '-preview-badge');
   const title = document.getElementById(prefix + '-preview-title');
@@ -32,7 +33,8 @@ function updatePreviewCard(prefix, info) {
   if (info.loading) {
     if (thumb) { thumb.src = '/assets/clipcut_logo.png'; thumb.style.display = 'block'; }
     if (vid) { vid.style.display = 'none'; vid.pause(); }
-    if (dur) dur.textContent = '⏳ ...';
+    if (iframe) { iframe.style.display = 'none'; iframe.src = ''; }
+    if (dur) { dur.textContent = '⏳ ...'; dur.style.background = 'rgba(0,0,0,0.85)'; }
     if (badge) {
       badge.textContent = isHi ? '⏳ वीडियो लोड हो रहा है...' : '⏳ Loading Video Info...';
       badge.parentElement.style.background = '#fef3c7';
@@ -46,6 +48,7 @@ function updatePreviewCard(prefix, info) {
   }
 
   if (info.error) {
+    if (iframe) { iframe.style.display = 'none'; iframe.src = ''; }
     if (badge) {
       badge.textContent = isHi ? '⚠ लोड नहीं हो सका' : '⚠ Could not load info';
       badge.parentElement.style.background = '#fee2e2';
@@ -57,28 +60,31 @@ function updatePreviewCard(prefix, info) {
   }
 
   if (info.videoUrl) {
-    if (vid) {
-      vid.src = info.videoUrl;
-      vid.style.display = 'block';
-    }
+    if (vid) { vid.src = info.videoUrl; vid.style.display = 'block'; }
+    if (iframe) { iframe.style.display = 'none'; iframe.src = ''; }
     if (thumb) thumb.style.display = 'none';
+  } else if (info.embed_url) {
+    if (iframe) { iframe.src = info.embed_url; iframe.style.display = 'block'; }
+    if (thumb) thumb.style.display = 'none';
+    if (vid) { vid.style.display = 'none'; vid.pause(); }
   } else if (info.thumbnail) {
-    if (thumb) {
-      thumb.src = info.thumbnail;
-      thumb.style.display = 'block';
-    }
-    if (vid) {
-      vid.style.display = 'none';
-      vid.pause();
-    }
+    if (thumb) { thumb.src = info.thumbnail; thumb.style.display = 'block'; }
+    if (iframe) { iframe.style.display = 'none'; iframe.src = ''; }
+    if (vid) { vid.style.display = 'none'; vid.pause(); }
   }
 
-  if (dur) dur.textContent = info.duration_formatted || (info.duration ? fmt(info.duration) : '–:–');
+  if (dur) {
+    dur.textContent = info.is_live ? '🔴 LIVE' : (info.duration_formatted || (info.duration ? fmt(info.duration) : '–:–'));
+    dur.style.background = info.is_live ? '#dc2626' : 'rgba(0,0,0,0.85)';
+  }
   if (badge) {
-    badge.textContent = info.badge || (isHi ? 'वीडियो तैयार है' : 'Video Loaded & Ready');
-    badge.parentElement.style.background = '#dcfce7';
-    badge.parentElement.style.color = '#15803d';
-    badge.parentElement.style.borderColor = '#bbf7d0';
+    const defaultBadge = info.is_live
+      ? (isHi ? '🔴 लाइव स्ट्रीम प्रीव्यू तैयार है' : '🔴 Live Stream Preview Ready')
+      : (isHi ? 'वीडियो तैयार है' : 'Video Loaded & Ready');
+    badge.textContent = info.badge || defaultBadge;
+    badge.parentElement.style.background = info.is_live ? '#fee2e2' : '#dcfce7';
+    badge.parentElement.style.color = info.is_live ? '#b91c1c' : '#15803d';
+    badge.parentElement.style.borderColor = info.is_live ? '#fca5a5' : '#bbf7d0';
   }
   if (title) title.textContent = info.title || (isHi ? 'वीडियो फ़ाइल' : 'Untitled Video');
   if (author) author.textContent = info.uploader || info.author || (isHi ? 'सोर्स वीडियो' : 'Video Source');
@@ -91,9 +97,9 @@ function attachAutoFetch(inputId, prefix, onReadyCallback) {
   let timer = null;
   let lastVal = '';
 
-  const doFetch = async () => {
+  const doFetch = async (force = false) => {
     const val = input.value.trim();
-    if (!val || val === lastVal) return;
+    if (!val || (!force && val === lastVal)) return;
     if (!val.startsWith('http://') && !val.startsWith('https://')) return;
     lastVal = val;
     updatePreviewCard(prefix, { loading: true });
@@ -102,12 +108,16 @@ function attachAutoFetch(inputId, prefix, onReadyCallback) {
       const isHi = (localStorage.getItem('pansum_lang') === 'hi' || document.documentElement.lang === 'hi');
       updatePreviewCard(prefix, {
         thumbnail: info.thumbnail,
+        embed_url: info.embed_url,
+        is_live: info.is_live,
         duration: info.duration,
         duration_formatted: info.duration_formatted,
         title: info.title,
         uploader: info.uploader || 'Creator / Channel',
         view_count: info.view_count,
-        badge: isHi ? 'वीडियो लोड हो गई और तैयार है' : 'Video Loaded & Ready'
+        badge: info.is_live
+          ? (isHi ? '🔴 लाइव स्ट्रीम प्रीव्यू सक्रिय' : '🔴 Live Stream Preview Active')
+          : (isHi ? 'वीडियो लोड हो गई और तैयार है' : 'Video Loaded & Ready')
       });
       if (onReadyCallback) onReadyCallback(info);
     } catch (e) {
@@ -115,15 +125,16 @@ function attachAutoFetch(inputId, prefix, onReadyCallback) {
     }
   };
 
+  input._forcePreviewFetch = () => doFetch(true);
   input.addEventListener('input', () => {
     clearTimeout(timer);
-    timer = setTimeout(doFetch, 500);
+    timer = setTimeout(() => doFetch(false), 500);
   });
   input.addEventListener('paste', () => {
     clearTimeout(timer);
-    timer = setTimeout(doFetch, 100);
+    timer = setTimeout(() => doFetch(false), 100);
   });
-  input.addEventListener('change', doFetch);
+  input.addEventListener('change', () => doFetch(false));
 }
 $('range-go').onclick=()=>{const a=hms($('range-start').value),b=hms($('range-end').value);if(!(b>a)){$('range-text').textContent='End must be later than start (use h:mm:ss).';return;}$('link').onclick(null,{start:a,end:b});};
 $('link').onclick=async(_e,range)=>{
@@ -143,7 +154,7 @@ $('link').onclick=async(_e,range)=>{
    await sleep(700);
   }
  })();pendingImport=operation;
- try{await operation;}catch(e){$('link-status').textContent=e.message;status(e.message);if(flow){$('clip-flow-text').textContent='⚠ '+e.message;$('clip-flow-pct').textContent='Error';}}finally{if(token===importToken){pendingImport=null;$('link').disabled=false;}}
+ try{await operation;}catch(e){if(String(e.message).includes('STATIC_PREVIEW_MODE')){const uEl=$('url');if(uEl&&uEl._forcePreviewFetch)await uEl._forcePreviewFetch();const msg='Live Preview active! Connect or start local ClipCut Studio (http://127.0.0.1:8770) to import full frames & export MP4 clips.';$('link-status').textContent=msg;status(msg);if(flow){$('clip-flow-text').textContent='✓ '+msg;$('clip-flow-bar').style.width='100%';$('clip-flow-pct').textContent='Preview';}$('progress-wrap').hidden=true;}else{$('link-status').textContent=e.message;status(e.message);if(flow){$('clip-flow-text').textContent='⚠ '+e.message;$('clip-flow-pct').textContent='Error';}}}finally{if(token===importToken){pendingImport=null;$('link').disabled=false;}}
  if(token===importToken&&id&&$('auto-analyze').checked&&!$('analyze').disabled)await $('analyze').onclick();
 };
 const handleFileChange=async()=>{
@@ -1422,6 +1433,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (s3BtnPlayer) s3BtnPlayer.onclick = () => setS3ViewMode('player');
 
   attachAutoFetch('url', 'editor');
+  attachAutoFetch('live-url', 'live');
+  attachAutoFetch('ai-url', 'ai');
 
   initDownloader();
   initNormalClipCut();
@@ -1561,9 +1574,20 @@ function initDownloader() {
         if (progressBox) progressBox.style.display = 'none';
 
         const thumbEl = document.getElementById('dl-thumb');
-        if (thumbEl && info.thumbnail) thumbEl.src = info.thumbnail;
+        const embedEl = document.getElementById('dl-embed');
+        if (info.embed_url && embedEl) {
+          embedEl.src = info.embed_url;
+          embedEl.style.display = 'block';
+          if (thumbEl) thumbEl.style.display = 'none';
+        } else {
+          if (embedEl) { embedEl.style.display = 'none'; embedEl.src = ''; }
+          if (thumbEl && info.thumbnail) { thumbEl.src = info.thumbnail; thumbEl.style.display = 'block'; }
+        }
         const durEl = document.getElementById('dl-duration-badge');
-        if (durEl) durEl.textContent = info.duration_formatted || '–';
+        if (durEl) {
+          durEl.textContent = info.is_live ? '🔴 LIVE' : (info.duration_formatted || '–');
+          durEl.style.background = info.is_live ? '#dc2626' : 'rgba(0,0,0,0.85)';
+        }
         const titleEl = document.getElementById('dl-title');
         if (titleEl) titleEl.textContent = info.title || 'Untitled';
         const uploaderEl = document.getElementById('dl-uploader');
@@ -1799,6 +1823,12 @@ function initNormalClipCut() {
   attachAutoFetch('nc-url-input', 'nc', (info) => {
     // When URL info is loaded in Video ClipCut
     ncCurrentSourceId = null;
+    if (info && info.thumbnail) {
+      const mThumb = document.getElementById('nc-mock-thumb');
+      const mBg = document.getElementById('nc-mock-bg');
+      if (mThumb) mThumb.src = info.thumbnail;
+      if (mBg && !ncCustomBgDataUrl) mBg.style.backgroundImage = `url('${info.thumbnail}')`;
+    }
   });
 
   if (modeIntervalBtn && modeViralBtn) {

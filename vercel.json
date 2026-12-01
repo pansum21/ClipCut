@@ -3,5 +3,8 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "mkdir -p dist/assets && cp index.html mobile.html dist/ && cp style.css app.js extras.js transcripts.js vision.js report.js dist/assets/ && cp -r assets/* dist/assets/",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/downloader/info", "destination": "/api/info" }
+  ]
 }
