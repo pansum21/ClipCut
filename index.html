@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ClipCut Studio · AI Viral Clip Engine</title>
   <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
-  <link rel="stylesheet" href="/assets/style.css?v=20261201-clipcut-v2">
+  <link rel="stylesheet" href="/assets/style.css?v=20261201-clipcut-v3">
 </head>
 <body>
 
@@ -92,7 +92,7 @@
           <div class="sc-badge">VIRAL SUBTITLES</div>
           <div class="sc-icon">⚡</div>
           <b id="i18n-sc-title-2">Dynamic Word Pop</b>
-          <p id="i18n-sc-desc-2">Animated word-by-word captions in GTA Neon, Hormozi, MrBeast &amp; Clean styles.</p>
+          <p id="i18n-sc-desc-2">Animated word-by-word captions in GTA Glow, Hormozi, MrBeast &amp; Clean styles.</p>
         </div>
         <div class="showcase-card sc-ai">
           <div class="sc-badge">SMART MOMENTS</div>
@@ -171,7 +171,7 @@
             <li><b>01 Bring video:</b> Input your YouTube/Twitch link or raw video. Extracts video metadata and speech tracks in 5s.</li>
             <li><b>02 Format:</b> Lock your canvas (9:16 Shorts / 1:1 / 16:9) and set high-clarity <b>1440p (2K)</b> with Lanczos filters.</li>
             <li><b>03 Framing:</b> Split streamers: camera box on face, gameplay box on action.</li>
-            <li><b>04 Voice &amp; Subs:</b> Auto-transcribe into GTA Neon, Hormozi, or MrBeast pop captions.</li>
+            <li><b>04 Voice &amp; Subs:</b> Auto-transcribe into GTA Glow, Hormozi, or MrBeast pop captions.</li>
             <li><b>05 Style &amp; Extras:</b> Background padding, branding watermark logo, and outro ribbon.</li>
           </ul>
           <div style="background:#f8fafc;padding:10px 14px;border-radius:10px;border-left:4px solid #7c3aed;font-size:12px;color:#64748b;">
@@ -249,7 +249,6 @@
       <div class="section-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <h2><span class="step">01</span> <span id="i18n-step1-title">Bring your video</span></h2>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-          <button type="button" id="load-sample-stream" style="background:#f1f5f9;color:#334155;border:1.5px solid #cbd5e1;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">🎮 <span id="i18n-sample-stream-btn">Try Sample Stream (90s 1080p)</span></button>
           <label for="file" class="upload" id="i18n-upload-label">↑ Upload video</label>
           <input id="file" type="file" accept="video/*" hidden>
         </div>
@@ -490,8 +489,8 @@
             <option value="60">60 fps</option>
           </select>
         </label>
-        <label id="i18n-punchzoom-lbl" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#7c3aed;margin-top:24px;padding:6px 12px;background:#f3e8ff;border-radius:10px;border:1px solid #d8b4fe;">
-          <input type="checkbox" id="punch-zoom" style="accent-color:#7c3aed;width:18px;height:18px;cursor:pointer;">
+        <label id="i18n-punchzoom-lbl" class="check" style="display:inline-flex;flex-direction:row;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:#7c3aed;height:42px;box-sizing:border-box;padding:0 14px;background:#f3e8ff;border-radius:10px;border:1px solid #d8b4fe;margin:0;">
+          <input type="checkbox" id="punch-zoom" style="accent-color:#7c3aed;width:18px;height:18px;cursor:pointer;margin:0;">
           <span id="i18n-punchzoom-text">⚡ Punch-Zoom (Auto-Zoom on active moments)</span>
         </label>
       </div>
@@ -597,7 +596,7 @@
             <div class="range-row" style="margin:0;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;">
               <label id="i18n-start-lbl">Start / sec<input id="start" type="number" value="0" min="0" step=".1"></label>
               <label id="i18n-end-lbl">End / sec<input id="end" type="number" value="30" min="0" step=".1"></label>
-              <label id="height-control"><span id="i18n-facesize-lbl">Face size</span> <span id="height-value">32%</span><input id="top" type="range" min="20" max="50" value="32"></label>
+              <label id="height-control"><span style="display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px;"><span id="i18n-facesize-lbl">Face size</span><span id="height-value">32%</span></span><input id="top" type="range" min="20" max="50" value="32"></label>
             </div>
           </div>
 
@@ -628,7 +627,7 @@
         <label class="toggle"><input id="captions" type="checkbox" checked> <span id="i18n-burn-captions">Burn in subtitles</span></label>
       </div>
       <div class="caption-styles">
-        <button class="caption-choice active gta" data-style="gta"><span>THIS IS <strong>WILD</strong></span><b>GTA Neon</b><small id="i18n-cap-gta-s">Pink / cyan / electric lime</small></button>
+        <button class="caption-choice active gta" data-style="gta"><span>THIS IS <strong>WILD</strong></span><b>GTA Glow</b><small id="i18n-cap-gta-s">Pink / cyan / electric lime</small></button>
         <button class="caption-choice bold" data-style="bold"><span>THIS IS <strong>WILD</strong></span><b>Impact</b><small id="i18n-cap-impact-s">Bold active-word highlight</small></button>
         <button class="caption-choice hormozi" data-style="hormozi"><span>THIS IS <strong style="color:#00ffff">WILD</strong></span><b>Hormozi</b><small id="i18n-cap-hormozi-s">White + cyan pop, thick outline</small></button>
         <button class="caption-choice mrbeast" data-style="mrbeast"><span style="color:#ffff00">THIS IS <strong style="color:#ff6600">WILD</strong></span><b>MrBeast</b><small id="i18n-cap-mrbeast-s">Yellow + orange, huge outline</small></button>
@@ -652,12 +651,46 @@
               <option value="ml">Malayalam · മലയാളം</option>
               <option value="pa">Punjabi · ਪੰਜਾਬੀ</option>
               <option value="ne">Nepali · नेपाली</option>
+              <option value="si">Sinhala · සිංහල</option>
               <option value="ar">Arabic · العربية</option>
+              <option value="fa">Persian · فارسی</option>
+              <option value="he">Hebrew · עברית</option>
+              <option value="tr">Turkish · Türkçe</option>
               <option value="ru">Russian · Русский</option>
-              <option value="es">Spanish · Español</option>
-              <option value="fr">French · Français</option>
+              <option value="uk">Ukrainian · Українська</option>
+              <option value="pl">Polish · Polski</option>
+              <option value="cs">Czech · Čeština</option>
+              <option value="sk">Slovak · Slovenčina</option>
+              <option value="hu">Hungarian · Magyar</option>
+              <option value="ro">Romanian · Română</option>
+              <option value="bg">Bulgarian · Български</option>
+              <option value="sr">Serbian · Српски</option>
+              <option value="hr">Croatian · Hrvatski</option>
+              <option value="el">Greek · Ελληνικά</option>
               <option value="de">German · Deutsch</option>
+              <option value="fr">French · Français</option>
+              <option value="es">Spanish · Español</option>
+              <option value="pt">Portuguese · Português</option>
+              <option value="it">Italian · Italiano</option>
+              <option value="nl">Dutch · Nederlands</option>
+              <option value="ca">Catalan · Català</option>
+              <option value="sv">Swedish · Svenska</option>
+              <option value="da">Danish · Dansk</option>
+              <option value="no">Norwegian · Norsk</option>
+              <option value="fi">Finnish · Suomi</option>
+              <option value="is">Icelandic · Íslenska</option>
+              <option value="id">Indonesian · Bahasa Indonesia</option>
+              <option value="ms">Malay · Bahasa Melayu</option>
+              <option value="tl">Filipino · Tagalog</option>
+              <option value="vi">Vietnamese · Tiếng Việt</option>
+              <option value="th">Thai · ไทย</option>
+              <option value="zh">Chinese · 中文</option>
               <option value="ja">Japanese · 日本語</option>
+              <option value="ko">Korean · 한국어</option>
+              <option value="sw">Swahili · Kiswahili</option>
+              <option value="af">Afrikaans · Afrikaans</option>
+              <option value="am">Amharic · አማርኛ</option>
+              <option value="az">Azerbaijani · Azərbaycan</option>
             </optgroup>
           </select>
         </label>
@@ -920,11 +953,10 @@
       <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:20px;">
         <label style="display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:10px;">STEP 1 · SELECT SOURCE VIDEO</label>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
-          <input id="nc-url-input" type="url" placeholder="Paste YouTube, Twitch, Kick or public video link..." style="flex:1;min-width:280px;padding:12px 16px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;outline:none;font-size:14px;">
-          <label style="padding:12px 18px;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;cursor:pointer;font-weight:700;font-size:14px;color:#334155;display:flex;align-items:center;gap:6px;">
+          <input id="nc-url-input" type="url" placeholder="Paste YouTube, Twitch, Kick or public video link..." style="flex:1;min-width:280px;height:46px;box-sizing:border-box;padding:0 16px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;outline:none;font-size:14px;">
+          <label style="height:46px;box-sizing:border-box;padding:0 18px;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;cursor:pointer;font-weight:700;font-size:14px;color:#334155;display:inline-flex;flex-direction:row;align-items:center;gap:6px;margin:0;white-space:nowrap;">
             📁 Upload MP4 <input type="file" id="nc-file-input" accept="video/mp4,video/*" style="display:none;">
           </label>
-          <button id="nc-sample-btn" type="button" style="padding:12px 18px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;color:#166534;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">🎮 <span>Try Sample Video (90s 1080p)</span></button>
         </div>
         <div id="nc-source-badge" style="display:none;font-size:12px;font-weight:700;color:#047857;background:#d1fae5;padding:6px 12px;border-radius:8px;">✓ Source loaded: <span id="nc-source-name">2e766f31dc71458c94ca728797a3890c.mp4</span></div>
 
@@ -1105,7 +1137,7 @@
         <div id="nc-styles-wrap" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
           <button type="button" class="nc-style-pill active" data-style="hormozi" style="padding:10px 16px;border-radius:8px;border:2px solid #eab308;background:#fefce8;color:#a16207;font-weight:800;cursor:pointer;">⚡ Hormozi (Yellow + Black Stroke)</button>
           <button type="button" class="nc-style-pill" data-style="mrbeast" style="padding:10px 16px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;">💥 MrBeast (White + Orange Stroke)</button>
-          <button type="button" class="nc-style-pill" data-style="gta" style="padding:10px 16px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;">🎮 GTA Neon (Cyan Glow + Magenta)</button>
+          <button type="button" class="nc-style-pill" data-style="gta" style="padding:10px 16px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;">🎮 GTA Glow (Cyan Glow + Magenta)</button>
           <button type="button" class="nc-style-pill" data-style="bold" style="padding:10px 16px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;">🔥 Bold Green (Lime + Black Stroke)</button>
           <button type="button" class="nc-style-pill" data-style="clean" style="padding:10px 16px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;">✨ Clean Minimal (White + Soft Shadow)</button>
         </div>
@@ -1179,7 +1211,7 @@
           <li><b>01 Bring video:</b> Input your YouTube/Twitch link or raw video. Extracts video metadata and speech tracks in 5s.</li>
           <li><b>02 Format:</b> Lock your canvas (9:16 Shorts / 1:1 / 16:9) and set high-clarity <b>1440p (2K)</b> with Lanczos filters.</li>
           <li><b>03 Framing:</b> Split streamers: camera box on face, gameplay box on action.</li>
-          <li><b>04 Voice &amp; Subs:</b> Auto-transcribe into GTA Neon, Hormozi, or MrBeast pop captions.</li>
+          <li><b>04 Voice &amp; Subs:</b> Auto-transcribe into GTA Glow, Hormozi, or MrBeast pop captions.</li>
           <li><b>05 Style &amp; Extras:</b> Background padding, branding watermark logo, and outro ribbon.</li>
         </ul>
         <div style="background:#f8fafc;padding:10px 14px;border-radius:10px;border-left:4px solid #7c3aed;font-size:12px;color:#64748b;">
@@ -1255,7 +1287,7 @@
         <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">Short-form algorithms (YouTube, Instagram, TikTok) decide whether a clip goes viral based on two metrics: <b>Viewed vs Swiped Away %</b> and <b>Average Percentage Viewed (APV)</b>.</p>
         <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
           <li><b>The Opening Hook (0:00–0:03):</b> Never start with silence. Use Step 04's "Opening hook" field to put an editorial question or bold claim right on screen.</li>
-          <li><b>Dynamic Pop Subtitles:</b> Over 75% of mobile viewers watch shorts without audio. High-contrast word pops (GTA Neon, MrBeast yellow) keep viewer eyes glued.</li>
+          <li><b>Dynamic Pop Subtitles:</b> Over 75% of mobile viewers watch shorts without audio. High-contrast word pops (GTA Glow, MrBeast yellow) keep viewer eyes glued.</li>
           <li><b>Looping Transitions:</b> End the clip on a cliffhanger or punchline that seamlessly flows back into the opening second to trigger 120%+ retention loops.</li>
         </ul>
         <div style="background:#ecfdf5;padding:10px 14px;border-radius:10px;border-left:4px solid #10b981;font-size:12px;color:#047857;">
@@ -1292,8 +1324,8 @@
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261201-clipcut-v2"></script>
-<script src="/assets/extras.js?v=20261122-export-fix-v8"></script>
+<script src="/assets/app.js?v=20261201-clipcut-v3"></script>
+<script src="/assets/extras.js?v=20261201-clipcut-v3"></script>
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>
 <script src="/assets/report.js?v=20261123-clean-v1"></script>

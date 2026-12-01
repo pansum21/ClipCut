@@ -104,11 +104,11 @@ class FadeAndEncoderTests(unittest.TestCase):
 
     def test_encoder_order_lists_amd_and_intel(self):
         import encoders, os
-        os.environ['NEONCLIPPING_ENCODER'] = 'amf'
+        os.environ['CLIPCUT_ENCODER'] = 'amf'
         try:
             names = [e[1] for e in encoders.h264()]
         finally:
-            del os.environ['NEONCLIPPING_ENCODER']
+            del os.environ['CLIPCUT_ENCODER']
         self.assertEqual(names[-1], 'libx264')       # CPU always last, so a missing GPU never breaks export
 
 
@@ -128,7 +128,7 @@ class StdinAndWatchdogTests(unittest.TestCase):
             pass
         # run a harmless python child named like ffmpeg is not possible; check the wrapper directly instead
         orig = subprocess.Popen.__init__
-        self.assertTrue(getattr(orig, '_neon_patched', False))
+        self.assertTrue(getattr(orig, '_clipcut_patched', False))
         self.assertFalse(compat.patch_subprocess())     # idempotent
 
     def test_watchdog_flags_only_a_stuck_job_once(self):

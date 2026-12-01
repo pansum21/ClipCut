@@ -208,11 +208,11 @@ label.check, label.toggle {
   color: var(--text-sub);
 }
 
-/* Controls Rows (Perfect Alignment as in Original) */
+/* Controls Rows (Perfect Uniform Baseline & 42px Field Alignment) */
 .controls {
   display: flex;
   align-items: flex-end;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
   margin-top: 14px;
 }
@@ -221,6 +221,14 @@ label.check, label.toggle {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin: 0;
+}
+
+.controls input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
+.controls select {
+  height: 42px;
+  padding: 0 12px;
+  box-sizing: border-box;
 }
 
 .controls input[type="number"] {
@@ -228,8 +236,42 @@ label.check, label.toggle {
   text-align: center;
 }
 
+.controls input[type="color"] {
+  height: 42px;
+  width: 64px;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.controls input[type="range"] {
+  height: 42px;
+  width: 140px;
+}
+
 .controls select {
   min-width: 145px;
+}
+
+.controls > button,
+.controls > label.upload {
+  height: 42px;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.controls > label.check,
+.controls > label.toggle {
+  min-height: 42px;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
 }
 
 .controls > .muted {
@@ -987,6 +1029,7 @@ main > header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   margin-bottom: 20px;
   gap: 14px;
 }
@@ -1136,13 +1179,6 @@ h2 {
   margin-bottom: 0;
   flex-shrink: 0;
 }
-  background: #e2e8f0;
-  border-radius: 5px;
-  flex-direction: column;
-  gap: 3px;
-  padding: 4px;
-  margin-bottom: 6px;
-}
 
 .mini i {
   display: block;
@@ -1218,6 +1254,11 @@ h2 {
   border-radius: 16px;
   padding: 16px;
   text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
   transition: all 0.25s ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
@@ -1401,7 +1442,91 @@ canvas#preview {
   margin-top: 0;
 }
 
-body.theme-matte-dark .timing-controls-card {
+.range-row > label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.range-row input[type="number"] {
+  height: 42px;
+  width: 110px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.range-row input[type="range"] {
+  height: 42px;
+  width: 160px;
+}
+
+.copy-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 16px 0;
+  align-items: end;
+}
+
+@media (max-width: 760px) {
+  .copy-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.copy-grid > label > input {
+  width: 100%;
+  height: 42px;
+  box-sizing: border-box;
+}
+
+.caption-brand {
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  border-radius: 14px;
+}
+
+.caption-brand summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-heading);
+}
+
+.caption-brand .brand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  align-items: end;
+}
+
+.caption-brand .brand-grid input,
+.caption-brand .brand-grid select {
+  width: 100%;
+  height: 42px;
+  box-sizing: border-box;
+}
+
+.caption-brand .brand-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+textarea#post-caption {
+  width: 100%;
+  margin-top: 6px;
+  box-sizing: border-box;
+}
+
+body.theme-matte-dark .timing-controls-card,
+body.theme-matte-dark .caption-brand {
   background: #111827 !important;
   border-color: #374151 !important;
 }
@@ -1413,19 +1538,6 @@ body.theme-matte-dark .s3-view-switch {
 
 body.theme-matte-dark .s3-toggle-btn {
   color: #94a3b8 !important;
-}
-
-.copy-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin: 16px 0;
-}
-
-textarea#post-caption {
-  width: 100%;
-  margin-top: 6px;
-  box-sizing: border-box;
 }
 
 /* ==========================================================================
@@ -1444,6 +1556,7 @@ textarea#post-caption {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
   z-index: 50;
   gap: 16px;

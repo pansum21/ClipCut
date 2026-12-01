@@ -12,9 +12,9 @@ def stub_av():
     import sys, types
     stub = types.ModuleType('av')
     def _unavailable(*a, **k):
-        raise RuntimeError('PyAV is blocked or missing on this computer; NeonClipping decodes audio with FFmpeg instead.')
+        raise RuntimeError('PyAV is blocked or missing on this computer; ClipCut decodes audio with FFmpeg instead.')
     stub.open = _unavailable
-    stub.__neon_stub__ = True
+    stub.__clipcut_stub__ = True
     sys.modules['av'] = stub
     return stub
 
@@ -26,7 +26,7 @@ def patch_pyav():
         stub_av()
         return False
     original = getattr(av, 'open', None)
-    if original is None or getattr(original, '_neon_patched', False):
+    if original is None or getattr(original, '_clipcut_patched', False):
         return False
     def open_(*args, **kwargs):
         try:
@@ -36,7 +36,7 @@ def patch_pyav():
                 kwargs.pop('metadata_errors', None)
                 return original(*args, **kwargs)
             raise
-    open_._neon_patched = True
+    open_._clipcut_patched = True
     av.open = open_
     return True
 
@@ -59,7 +59,7 @@ def patch_subprocess():
     inherits that console's stdin can stall forever (the classic 'stuck at 12%'). Give them an empty stdin unless one is set."""
     import os, subprocess
     original = subprocess.Popen.__init__
-    if getattr(original, '_neon_patched', False):
+    if getattr(original, '_clipcut_patched', False):
         return False
     def init(self, args, *a, **kw):
         try:
@@ -70,7 +70,7 @@ def patch_subprocess():
         except Exception:       # noqa: BLE001 - never break process creation
             pass
         original(self, args, *a, **kw)
-    init._neon_patched = True
+    init._clipcut_patched = True
     subprocess.Popen.__init__ = init
     return True
 

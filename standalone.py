@@ -24,7 +24,7 @@ def source_format(h):
     if h>1080:return f'bv*[height<={h}]+ba/b[height<={h}]/b'
     return f'bv*[height<={h}][vcodec^=avc1]+ba[ext=m4a]/bv*[height<={h}]+ba/b[height<={h}]/b'
 def quality_label(h):return '4K' if h>=2160 else f'{h}p'
-LONG_SECONDS=int(__import__('os').environ.get('NEONCLIPPING_LONG_SECONDS','7200'))   # a source longer than 2 h is never downloaded whole: the user picks the part (a 24 h stream is ~46 GB at 1080p)
+LONG_SECONDS=int(__import__('os').environ.get('CLIPCUT_LONG_SECONDS','7200'))   # a source longer than 2 h is never downloaded whole: the user picks the part (a 24 h stream is ~46 GB at 1080p)
 MAX_RANGE=7200      # longest part that can be imported at once
 class TooLong(RuntimeError):
     def __init__(self,duration,title=''):
@@ -139,7 +139,7 @@ def attach(app,DATA,state,probe):
             return url,None
         id=str(body.get('id',''));return '',source_path(id)
 
-    app.neon={'download':download,'save':save,'new_source':new_source}
+    app.clipcut={'download':download,'save':save,'new_source':new_source}
 
     @app.get('/healthz')
     def health():

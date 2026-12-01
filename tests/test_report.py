@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-os.environ['NEONCLIPPING_NO_AUTOUPDATE'] = '1'
+os.environ['CLIPCUT_NO_AUTOUPDATE'] = '1'
 import report
 
 _tmp = tempfile.TemporaryDirectory()
@@ -87,13 +87,13 @@ class Diagnostics(unittest.TestCase):
         self.assertIn('yt_dlp:', text)
         self.assertNotIn('Meena', text)
         self.assertNotIn('QWERTY12345', text)
-        self.assertTrue(text.startswith('NeonClipping diagnostics'))
+        self.assertTrue(text.startswith('ClipCut diagnostics'))
 
     def test_issue_url_fits_in_a_link(self):
         for _ in range(20):
             report.log_error('s', 'y' * 600)
         url = report.issue_url('note ' * 200)
-        self.assertTrue(url.startswith('https://github.com/iamajmeena/neonclipping/issues/new?'))
+        self.assertTrue(url.startswith('https://github.com/pansum21/ClipCut/issues/new?'))
         self.assertLess(len(url), 8000)
 
 
@@ -122,7 +122,7 @@ class Send(unittest.TestCase):
         self.url = f'http://127.0.0.1:{self.srv.server_port}/'
 
     def test_not_configured_sends_nothing(self):
-        with mock.patch.dict(os.environ, {'NEONCLIPPING_REPORT_URL': ''}), mock.patch.object(report, 'DEFAULT_REPORT_URL', ''):
+        with mock.patch.dict(os.environ, {'CLIPCUT_REPORT_URL': ''}), mock.patch.object(report, 'DEFAULT_REPORT_URL', ''):
             ok, msg = report.send('hi')
         self.assertFalse(ok)
         self.assertIn('not set up', msg)
@@ -130,23 +130,23 @@ class Send(unittest.TestCase):
 
     def test_sends_only_the_shown_text(self):
         report.log_error('Downloading', "Sign in to confirm you're not a bot")
-        with mock.patch.dict(os.environ, {'NEONCLIPPING_REPORT_URL': self.url}):
+        with mock.patch.dict(os.environ, {'CLIPCUT_REPORT_URL': self.url}):
             ok, msg = report.send('please help https://youtu.be/ZZZZZZZZZZZ')
         self.assertTrue(ok, msg)
         body = Collector.got[0]
-        self.assertTrue(body['text'].startswith('NeonClipping diagnostics'))
+        self.assertTrue(body['text'].startswith('ClipCut diagnostics'))
         self.assertNotIn('ZZZZZZZZZZZ', json.dumps(body))
         self.assertEqual(set(body), {'text', 'sent', 'kinds'})
         self.assertIn('youtube-bot-check', body['kinds'])
 
     def test_collector_error_is_reported(self):
         Collector.code = 500
-        with mock.patch.dict(os.environ, {'NEONCLIPPING_REPORT_URL': self.url}):
+        with mock.patch.dict(os.environ, {'CLIPCUT_REPORT_URL': self.url}):
             ok, _ = report.send('')
         self.assertFalse(ok)
 
     def test_only_https_or_localhost_urls_are_used(self):
-        with mock.patch.dict(os.environ, {'NEONCLIPPING_REPORT_URL': 'http://example.com/x'}), mock.patch.object(report, 'DEFAULT_REPORT_URL', ''):
+        with mock.patch.dict(os.environ, {'CLIPCUT_REPORT_URL': 'http://example.com/x'}), mock.patch.object(report, 'DEFAULT_REPORT_URL', ''):
             self.assertEqual(report.report_url(), '')
 
 
@@ -155,10 +155,10 @@ class Endpoints(unittest.TestCase):
     def setUpClass(cls):
         try:
             from fastapi.testclient import TestClient
-            import app as neon_app
+            import app as clipcut_app
         except Exception as e:                      # noqa: BLE001
             raise unittest.SkipTest('TestClient unavailable: ' + str(e))
-        cls.c = TestClient(neon_app.app, client=('127.0.0.1', 50000))
+        cls.c = TestClient(clipcut_app.app, client=('127.0.0.1', 50000))
 
     def test_info_and_download(self):
         j = self.c.get('/report/info').json()
@@ -167,7 +167,7 @@ class Endpoints(unittest.TestCase):
         self.assertFalse(j['can_send'] and not report.report_url())
         r = self.c.get('/report/download')
         self.assertIn('attachment', r.headers['content-disposition'])
-        self.assertTrue(r.text.startswith('NeonClipping diagnostics'))
+        self.assertTrue(r.text.startswith('ClipCut diagnostics'))
 
     def test_send_requires_explicit_consent(self):
         self.assertEqual(self.c.post('/report/send', json={}).status_code, 400)

@@ -1,21 +1,21 @@
 from pathlib import Path
 
-REPO = 'pansum21/PANSUMClipping'
+REPO = 'pansum21/ClipCut'
 
 def current(root):
-    return 'pansum-v1.0.0'
+    return 'clipcut-v1.0.0'
 
 def is_checkout(root):
     return True
 
 def latest(force=False):
-    return 'pansum-v1.0.0'
+    return 'clipcut-v1.0.0'
 
 def status(root, busy=False):
     return {
         'available': False,
-        'current': 'pansum-v1.0.0',
-        'latest': 'pansum-v1.0.0',
+        'current': 'clipcut-v1.0.0',
+        'latest': 'clipcut-v1.0.0',
         'is_checkout': True,
         'stage': '',
         'error': '',
@@ -24,7 +24,7 @@ def status(root, busy=False):
     }
 
 def apply(root, busy_fn):
-    return {'ok': True, 'message': 'PANSUMClipping is already on the latest version.'}
+    return {'ok': True, 'message': 'ClipCut Studio is already on the latest version.'}
 
 def restart(root):
     pass

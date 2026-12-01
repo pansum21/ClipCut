@@ -22,7 +22,7 @@ import hooks
 import curation
 import facecam_detect
 ROOT=Path(__file__).resolve().parent
-DATA=Path(os.environ.get('NEONCLIPPING_DATA_DIR',str(ROOT/'data'))).resolve();DATA.mkdir(parents=True,exist_ok=True)
+DATA=Path(os.environ.get('CLIPCUT_DATA_DIR',str(ROOT/'data'))).resolve();DATA.mkdir(parents=True,exist_ok=True)
 app=FastAPI()
 state={}
 import watchdog;watchdog.start(state,report.log_error)      # flags a job that has not moved for 15 minutes and logs where it waits
@@ -90,7 +90,7 @@ def text_file(id:str,kind:str):
  if not id.isalnum() or kind not in ('srt','ass','vtt'):raise HTTPException(404)
  p=DATA/(id+'.'+kind)
  if not p.exists():raise HTTPException(404)
- return FileResponse(p,filename='neonclipping-'+id+'.'+kind)
+ return FileResponse(p,filename='clipcut-'+id+'.'+kind)
 @app.get('/library')
 def library():
  records=[]
@@ -100,7 +100,7 @@ def library():
   try:
    j=json.loads(f.read_text());result=j.get('result',{})
    if result.get('status')=='done' and not j.get('superseded_by') and (DATA/(f.stem+'.mp4')).exists():
-    records.append({'id':f.stem,'title':j.get('settings',{}).get('title') or 'NeonClipping clip','created':f.stat().st_mtime,'meta':result.get('meta',{}),'settings':j.get('settings',{}),'srt':bool(result.get('srt')) and (DATA/(f.stem+'.srt')).exists(),**app.reedit_metadata(f.stem,j,groups)})
+    records.append({'id':f.stem,'title':j.get('settings',{}).get('title') or 'ClipCut clip','created':f.stat().st_mtime,'meta':result.get('meta',{}),'settings':j.get('settings',{}),'srt':bool(result.get('srt')) and (DATA/(f.stem+'.srt')).exists(),**app.reedit_metadata(f.stem,j,groups)})
   except (ValueError,OSError):pass
  return sorted(records,key=lambda j:j['created'],reverse=True)
 
@@ -203,7 +203,7 @@ def export(b:dict):
    state[job]=finished
   except Exception as e:state[job]={'status':'error','error':str(e)}
  threading.Thread(target=work,daemon=True).start();return {'job':job}
-try:LIVE_AUTO_HOURS=max(.25,float(os.environ.get('NEONCLIPPING_LIVE_AUTO_HOURS','3')))   # unattended creator-watch sessions stop after this many hours
+try:LIVE_AUTO_HOURS=max(.25,float(os.environ.get('CLIPCUT_LIVE_AUTO_HOURS','3')))   # unattended creator-watch sessions stop after this many hours
 except ValueError:LIVE_AUTO_HOURS=3.0
 PAD=4.0         # seconds fetched before a section: yt-dlp cuts on a keyframe, export trims exactly
 FAST_OVER=600   # seconds: longer videos go audio-first, short ones are downloaded whole
@@ -251,7 +251,7 @@ def ai_found(moments,yt_words,duration):
 def make(b:dict):
  """One click. Short video: download, smart highlights, export. Long video (PeakCut-style): download AUDIO only, pick moments from
  audio + transcript, then fetch just those video sections. Clips stream into state[job]['clips']."""
- url,src0=app.neon['new_source'](b);save=app.neon['save']
+ url,src0=app.clipcut['new_source'](b);save=app.clipcut['save']
  try:
   count=max(1,min(12,int(b.get('count',4))));raw_max=float(b.get('max_len',b.get('length',60)));raw_min=float(b.get('min_len',30))
   if not (math.isfinite(raw_max) and math.isfinite(raw_min)):raise ValueError()
@@ -387,7 +387,7 @@ def make(b:dict):
     pool=ThreadPoolExecutor(max_workers=3);sections=[pool.submit(section,i,c) for i,c in enumerate(found)]
    else:
     if url:
-     save(job,{'stage':'Downloading source ('+quality_label(src_h)+')','progress':.02});sid,p=app.neon['download'](url,job,src_h)
+     save(job,{'stage':'Downloading source ('+quality_label(src_h)+')','progress':.02});sid,p=app.clipcut['download'](url,job,src_h)
     else:sid,p=src0.stem,src0
     meta=probe(p);duration=meta['duration'];save(job,{'source_id':sid,'meta':meta,'stage':'Finding moments','progress':.1})
     found,engine=ai_found(moments,yt_words,duration) if moments else find(p,duration,count,max_len,lambda f,m:save(job,{'stage':m,'progress':.1+.5*f}),language,DATA,min_len,True,yt_words,mode=='deep',W,False,profile,focus_brief,include_phrases,exclude_phrases)
@@ -609,7 +609,7 @@ def report_info(note:str=''):
 @app.get('/report/download')
 def report_download(note:str=''):
  from fastapi.responses import PlainTextResponse
- return PlainTextResponse(report.diagnostics(note,errors=40),headers={'Content-Disposition':'attachment; filename="neonclipping-diagnostics.txt"'})
+ return PlainTextResponse(report.diagnostics(note,errors=40),headers={'Content-Disposition':'attachment; filename="clipcut-diagnostics.txt"'})
 @app.post('/report/send')
 def report_send(b:dict):
  if b.get('consent') is not True:raise HTTPException(400,'Tick the box to allow sending first.')
@@ -621,16 +621,16 @@ def report_log(b:dict):
  report.log_error(str(b.get('stage') or 'page')[:80],str(b.get('error') or '')[:700]);return {'ok':True}
 @app.get('/readiness')
 def readiness():
- """One-line health of everything NeonClipping needs, each with a plain fix, shown at the top of the page."""
+ """One-line health of everything ClipCut needs, each with a plain fix, shown at the top of the page."""
  import compat,ytdl,encoders,smart
  items=[]
  def add(key,label,ok,detail,fix=''):items.append({'key':key,'label':label,'ok':bool(ok),'detail':detail,'fix':fix})
- add('ffmpeg','FFmpeg',compat.ffmpeg_ready(),'found' if compat.ffmpeg_ready() else 'not found','Run NeonClipping-Setup.bat again, or install it with: winget install Gyan.FFmpeg')
+ add('ffmpeg','FFmpeg',compat.ffmpeg_ready(),'found' if compat.ffmpeg_ready() else 'not found','Run ClipCut-Setup.bat again, or install it with: winget install Gyan.FFmpeg')
  try:enc=encoders.describe()
  except Exception:enc='libx264'
  add('encoder','Encoder',True,{'h264_nvenc':'NVIDIA GPU','h264_amf':'AMD GPU','h264_qsv':'Intel GPU','h264_videotoolbox':'Apple GPU'}.get(enc,'CPU'))
  runtimes=sorted(ytdl.js_runtimes())
- add('youtube','YouTube',bool(runtimes),'JS runtime: '+', '.join(runtimes) if runtimes else 'no JS runtime','Install Deno (winget install DenoLand.Deno) so YouTube shows every quality, then restart NeonClipping.')
+ add('youtube','YouTube',bool(runtimes),'JS runtime: '+', '.join(runtimes) if runtimes else 'no JS runtime','Install Deno (winget install DenoLand.Deno) so YouTube shows every quality, then restart ClipCut.')
  model=smart._model(False)
  add('ai','AI model',bool(model),(model[6:]+' (cloud)') if model and model.startswith('cloud:') else (model or 'Ollama not running (optional)'),'Optional: install Ollama and run: ollama pull llama3.2:3b for smarter titles and moment picking.')
  try:free=shutil.disk_usage(DATA).free/1024**3
@@ -934,7 +934,7 @@ def normal_clipcut_start(b: dict):
    nonlocal sid, src_path
    if url:
     state[parent_job].update(stage='Downloading source video...', progress=0.1)
-    sid, src_path = app.neon['download'](url, parent_job, 1080)
+    sid, src_path = app.clipcut['download'](url, parent_job, 1080)
 
    meta = probe(src_path)
    dur = meta['duration']
@@ -1063,7 +1063,7 @@ def normal_clipcut_start(b: dict):
  threading.Thread(target=normal_worker, daemon=True).start()
  return {'job': parent_job}
 from reedit import attach as attach_reedit
-attach_reedit(app,DATA,state,probe,export,app.neon['save'])
+attach_reedit(app,DATA,state,probe,export,app.clipcut['save'])
 
 import bundles
 bundles.attach(app,DATA)
@@ -1089,7 +1089,7 @@ import creators
 creators.attach(app,DATA,LIVE,lambda target,opts,cid:start_live(target,opts,cid))
 
 if __name__=='__main__':
- lan=os.environ.get('NEONCLIPPING_LAN')=='1'      # phone remote: listen on the home network (PIN required, see phone.py); default is this PC only
+ lan=os.environ.get('CLIPCUT_LAN')=='1'      # phone remote: listen on the home network (PIN required, see phone.py); default is this PC only
  if lan:
-  import phone as _ph;print('Phone access ON. Open one of these on your phone (same Wi-Fi):',', '.join(f"http://{ip}:{os.environ.get('NEONCLIPPING_PORT','8770')}/m" for ip in _ph.lan_ips()) or '(no Wi-Fi address found)')
- uvicorn.run(app,host='0.0.0.0' if lan else '127.0.0.1',port=int(os.environ.get('NEONCLIPPING_PORT','8770')))
+  import phone as _ph;print('Phone access ON. Open one of these on your phone (same Wi-Fi):',', '.join(f"http://{ip}:{os.environ.get('CLIPCUT_PORT','8770')}/m" for ip in _ph.lan_ips()) or '(no Wi-Fi address found)')
+ uvicorn.run(app,host='0.0.0.0' if lan else '127.0.0.1',port=int(os.environ.get('CLIPCUT_PORT','8770')))

@@ -1,6 +1,6 @@
 # Native layout and saved-edit update — 19 November 2026
 
-NeonClipping keeps its own neon interface and independent engine. Competitor reference applications are not required, started or linked by the product.
+ClipCut keeps its own modern gradient interface and independent engine. Competitor reference applications are not required, started or linked by the product.
 
 ## Shipped changes
 

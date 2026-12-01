@@ -30,7 +30,7 @@ __pycache__/
 !docs/*.md
 !install.ps1
 !install.sh
-!NeonClipping-Setup.bat
+!ClipCut-Setup.bat
 !docs/.nojekyll
 !docs/*.mp4
 
@@ -61,4 +61,4 @@ __pycache__/
 
 !assets/
 !assets/*
-!PansumClipping-Setup.bat
+!ClipCut-Setup.bat

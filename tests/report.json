@@ -106,7 +106,7 @@
  },
  {
   "group": "installer",
-  "name": "installed copy starts via Start-NeonClipping.bat on port 8791",
+  "name": "installed copy starts via Start-ClipCut.bat on port 8791",
   "ok": true,
   "evidence": "/healthz, /library, / (12 KB), /layouts (11) all OK; stopped cleanly",
   "sec": 0
@@ -1198,63 +1198,63 @@
  },
  {
   "group": "site",
-  "name": "https://iamajmeena.github.io/neonclipping/ loads",
+  "name": "https://clipcut-ochre.vercel.app/ loads",
   "ok": true,
   "evidence": "200 19525 bytes",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "https://iamajmeena.github.io/neonclipping/ has title, download button, demo video",
+  "name": "https://clipcut-ochre.vercel.app/ has title, download button, demo video",
   "ok": true,
   "evidence": "",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "link https://github.com/iamajmeena/neonclipping",
+  "name": "link https://github.com/pansum21/ClipCut",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "link https://github.com/iamajmeena/neonclipping/releases/latest/download/NeonClipping-Setup.bat",
+  "name": "link https://github.com/pansum21/ClipCut/releases/latest/download/ClipCut-Setup.bat",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "link https://iamajmeena.github.io/neonclipping/NEONCLIPPING-AGENT-SETUP-PROMPT.txt",
+  "name": "link https://clipcut-ochre.vercel.app/CLIPCUT-AGENT-SETUP-PROMPT.txt",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "link https://iamajmeena.github.io/neonclipping/NeonClipping-Guide-EN-HI.pdf",
+  "name": "link https://clipcut-ochre.vercel.app/ClipCut-Guide-EN-HI.pdf",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "link https://iamajmeena.github.io/neonclipping/demo-poster.jpg",
+  "name": "link https://clipcut-ochre.vercel.app/demo-poster.jpg",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "link https://iamajmeena.github.io/neonclipping/demo.mp4",
+  "name": "link https://clipcut-ochre.vercel.app/demo.mp4",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "link https://iamajmeena.github.io/neonclipping/neonclipping-ui.jpg",
+  "name": "link https://clipcut-ochre.vercel.app/clipcut-ui.jpg",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
@@ -1268,21 +1268,21 @@
  },
  {
   "group": "site",
-  "name": "https://iamajmeena.github.io/neonclipping/ no leftover github.io / edtrust names",
+  "name": "https://clipcut-ochre.vercel.app/ no leftover github.io / edtrust names",
   "ok": true,
   "evidence": "",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "https://editorsgurukul.com/neonclipping/ loads",
+  "name": "https://editorsgurukul.com/clipcut/ loads",
   "ok": true,
   "evidence": "200 19960 bytes",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "https://editorsgurukul.com/neonclipping/ has title, download button, demo video",
+  "name": "https://editorsgurukul.com/clipcut/ has title, download button, demo video",
   "ok": true,
   "evidence": "",
   "sec": 0.0
@@ -1296,49 +1296,49 @@
  },
  {
   "group": "site",
-  "name": "link https://editorsgurukul.com/neonclipping/NEONCLIPPING-AGENT-SETUP-PROMPT.txt",
+  "name": "link https://editorsgurukul.com/clipcut/CLIPCUT-AGENT-SETUP-PROMPT.txt",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "link https://editorsgurukul.com/neonclipping/NeonClipping-Guide-EN-HI.pdf",
+  "name": "link https://editorsgurukul.com/clipcut/ClipCut-Guide-EN-HI.pdf",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "link https://editorsgurukul.com/neonclipping/demo-poster.jpg",
+  "name": "link https://editorsgurukul.com/clipcut/demo-poster.jpg",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "link https://editorsgurukul.com/neonclipping/demo.mp4",
+  "name": "link https://editorsgurukul.com/clipcut/demo.mp4",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "link https://editorsgurukul.com/neonclipping/neonclipping-ui.jpg",
+  "name": "link https://editorsgurukul.com/clipcut/clipcut-ui.jpg",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "link https://github.com/iamajmeena/neonclipping",
+  "name": "link https://github.com/pansum21/ClipCut",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "link https://github.com/iamajmeena/neonclipping/releases/latest/download/NeonClipping-Setup.bat",
+  "name": "link https://github.com/pansum21/ClipCut/releases/latest/download/ClipCut-Setup.bat",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
@@ -1359,7 +1359,7 @@
  },
  {
   "group": "site",
-  "name": "https://editorsgurukul.com/neonclipping/ no leftover github.io / edtrust names",
+  "name": "https://editorsgurukul.com/clipcut/ no leftover github.io / edtrust names",
   "ok": true,
   "evidence": "",
   "sec": 0.0
@@ -1373,37 +1373,37 @@
  },
  {
   "group": "site",
-  "name": "release asset NeonClipping-Setup.bat",
+  "name": "release asset ClipCut-Setup.bat",
   "ok": true,
-  "evidence": "['NEONCLIPPING-AGENT-SETUP-PROMPT.txt', 'NeonClipping-Guide-EN-HI.pdf', 'NeonClipping-Setup.bat', 'install.ps1', 'install.sh']",
+  "evidence": "['CLIPCUT-AGENT-SETUP-PROMPT.txt', 'ClipCut-Guide-EN-HI.pdf', 'ClipCut-Setup.bat', 'install.ps1', 'install.sh']",
   "sec": 0.0
  },
  {
   "group": "site",
   "name": "release asset install.ps1",
   "ok": true,
-  "evidence": "['NEONCLIPPING-AGENT-SETUP-PROMPT.txt', 'NeonClipping-Guide-EN-HI.pdf', 'NeonClipping-Setup.bat', 'install.ps1', 'install.sh']",
+  "evidence": "['CLIPCUT-AGENT-SETUP-PROMPT.txt', 'ClipCut-Guide-EN-HI.pdf', 'ClipCut-Setup.bat', 'install.ps1', 'install.sh']",
   "sec": 0.0
  },
  {
   "group": "site",
   "name": "release asset install.sh",
   "ok": true,
-  "evidence": "['NEONCLIPPING-AGENT-SETUP-PROMPT.txt', 'NeonClipping-Guide-EN-HI.pdf', 'NeonClipping-Setup.bat', 'install.ps1', 'install.sh']",
+  "evidence": "['CLIPCUT-AGENT-SETUP-PROMPT.txt', 'ClipCut-Guide-EN-HI.pdf', 'ClipCut-Setup.bat', 'install.ps1', 'install.sh']",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "release asset NeonClipping-Guide-EN-HI.pdf",
+  "name": "release asset ClipCut-Guide-EN-HI.pdf",
   "ok": true,
-  "evidence": "['NEONCLIPPING-AGENT-SETUP-PROMPT.txt', 'NeonClipping-Guide-EN-HI.pdf', 'NeonClipping-Setup.bat', 'install.ps1', 'install.sh']",
+  "evidence": "['CLIPCUT-AGENT-SETUP-PROMPT.txt', 'ClipCut-Guide-EN-HI.pdf', 'ClipCut-Setup.bat', 'install.ps1', 'install.sh']",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "release asset NEONCLIPPING-AGENT-SETUP-PROMPT.txt",
+  "name": "release asset CLIPCUT-AGENT-SETUP-PROMPT.txt",
   "ok": true,
-  "evidence": "['NEONCLIPPING-AGENT-SETUP-PROMPT.txt', 'NeonClipping-Guide-EN-HI.pdf', 'NeonClipping-Setup.bat', 'install.ps1', 'install.sh']",
+  "evidence": "['CLIPCUT-AGENT-SETUP-PROMPT.txt', 'ClipCut-Guide-EN-HI.pdf', 'ClipCut-Setup.bat', 'install.ps1', 'install.sh']",
   "sec": 0.0
  },
  {
@@ -1443,28 +1443,28 @@
  },
  {
   "group": "site",
-  "name": "https://editorsgurukul.com/free-resources lists NeonClipping",
+  "name": "https://editorsgurukul.com/free-resources lists ClipCut",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "https://editorsgurukul.com/free-websites/ lists NeonClipping",
+  "name": "https://editorsgurukul.com/free-websites/ lists ClipCut",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "https://editorsgurukul.com/free-websites/neonclipping/ lists NeonClipping",
+  "name": "https://editorsgurukul.com/free-websites/clipcut/ lists ClipCut",
   "ok": true,
   "evidence": "200",
   "sec": 0.0
  },
  {
   "group": "site",
-  "name": "sitemap lists /neonclipping/",
+  "name": "sitemap lists /clipcut/",
   "ok": true,
   "evidence": "",
   "sec": 0.0
@@ -1968,7 +1968,7 @@
  },
  {
   "group": "installer",
-  "name": "installer writes Start-NeonClipping-Phone.bat (sets NEONCLIPPING_LAN=1) and a second shortcut; still ASCII and parses",
+  "name": "installer writes Start-ClipCut-Phone.bat (sets CLIPCUT_LAN=1) and a second shortcut; still ASCII and parses",
   "ok": true,
   "evidence": "real install into a scratch folder, exit 0",
   "sec": 0

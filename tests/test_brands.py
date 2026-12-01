@@ -18,11 +18,11 @@ class CaptionBrands(unittest.TestCase):
             # Both methods share a path, so select them explicitly.
             save=next(r.endpoint for r in app.routes if r.path=='/brands' and 'POST' in r.methods)
             get=next(r.endpoint for r in app.routes if r.path=='/brands' and 'GET' in r.methods)
-            save({'name':'GTA Neon','settings':{'caption_font':'Impact','caption_color':'#12ab34','caption_size':90}})
+            save({'name':'GTA Glow','settings':{'caption_font':'Impact','caption_color':'#12ab34','caption_size':90}})
             self.assertEqual(list(data.glob('*.json')),[])
             second=FastAPI();brands.attach(second,data)
             restored=next(r.endpoint for r in second.routes if r.path=='/brands' and 'GET' in r.methods)()
-            self.assertEqual(restored['profiles']['GTA Neon']['caption_color'],'#12AB34')
+            self.assertEqual(restored['profiles']['GTA Glow']['caption_color'],'#12AB34')
             with self.assertRaises(HTTPException):save({'name':'','settings':{'caption_size':90}})
 
     def test_one_word_groups_and_rendered_ass_settings(self):

@@ -5,7 +5,7 @@
       <stop offset="50%" stop-color="#ec4899" />
       <stop offset="100%" stop-color="#0284c7" />
     </linearGradient>
-    <linearGradient id="neonGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="clipcutGlow" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#00f6ff" />
       <stop offset="100%" stop-color="#ff2a8d" />
     </linearGradient>
@@ -28,6 +28,6 @@
   <!-- Play Triangle Cut in the loop -->
   <polygon points="46,36 58,43 46,50" fill="#ffffff" />
   
-  <!-- Neon Viral Sparkle Accent -->
-  <path d="M 72 20 Q 72 28, 80 28 Q 72 28, 72 36 Q 72 28, 64 28 Q 72 28, 72 20 Z" fill="url(#neonGlow)" />
+  <!-- ClipCut Viral Sparkle Accent -->
+  <path d="M 72 20 Q 72 28, 80 28 Q 72 28, 72 36 Q 72 28, 64 28 Q 72 28, 72 20 Z" fill="url(#clipcutGlow)" />
 </svg>

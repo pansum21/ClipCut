@@ -1,4 +1,4 @@
-"""NeonClipping end-to-end test matrix. Runs against the live server (default http://127.0.0.1:8770).
+"""ClipCut end-to-end test matrix. Runs against the live server (default http://127.0.0.1:8770).
 
     python tests/e2e.py static export edit feedback creators   # pick groups, or no argument = all light groups
     python tests/e2e.py make                                   # heavy: real downloads + transcription
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data'
 OUT = Path(__file__).resolve().parent / 'out'
 OUT.mkdir(exist_ok=True)
-BASE = os.environ.get('NEONCLIPPING_URL', 'http://127.0.0.1:8770')
+BASE = os.environ.get('CLIPCUT_URL', 'http://127.0.0.1:8770')
 REPORT = Path(__file__).resolve().parent / 'report.json'
 
 
@@ -295,11 +295,11 @@ def g_feedback():
     global BASE
     g = 'feedback'
     previous_base=BASE
-    with tempfile.TemporaryDirectory(prefix='neon-feedback-') as directory:
+    with tempfile.TemporaryDirectory(prefix='clipcut-feedback-') as directory:
         data=Path(directory)
         with socket.socket() as reservation:
             reservation.bind(('127.0.0.1',0));port=reservation.getsockname()[1]
-        env=dict(os.environ,NEONCLIPPING_DATA_DIR=str(data),NEONCLIPPING_PORT=str(port))
+        env=dict(os.environ,CLIPCUT_DATA_DIR=str(data),CLIPCUT_PORT=str(port))
         with (data/'server.log').open('w') as log:
             proc=subprocess.Popen([sys.executable,str(ROOT/'app.py')],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             try:

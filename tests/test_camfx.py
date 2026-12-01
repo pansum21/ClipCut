@@ -80,7 +80,7 @@ class Round3Tests(unittest.TestCase):
 
     def test_blocked_pyav_gets_a_stub(self):
         import sys, subprocess
-        code = "import sys; sys.modules['av']=None; import compat; m=sys.modules['av']; print(getattr(m,'__neon_stub__',False))"
+        code = "import sys; sys.modules['av']=None; import compat; m=sys.modules['av']; print(getattr(m,'__clipcut_stub__',False))"
         r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, cwd=str(Path(__file__).resolve().parents[1]))
         self.assertEqual(r.stdout.strip().splitlines()[-1], 'True')
 

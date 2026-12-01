@@ -1,11 +1,11 @@
-# NeonClipping one-click installer for Windows (PowerShell 5.1+, no admin needed).
-# What it does: checks your PC, installs what is missing (Python, FFmpeg), downloads NeonClipping, builds a private
+# ClipCut one-click installer for Windows (PowerShell 5.1+, no admin needed).
+# What it does: checks your PC, installs what is missing (Python, FFmpeg), downloads ClipCut, builds a private
 # Python environment, makes a desktop shortcut, starts the app and opens it in your browser.
-# Everything lands in one folder (default: %LOCALAPPDATA%\NeonClipping). Delete that folder to uninstall.
+# Everything lands in one folder (default: %LOCALAPPDATA%\ClipCut). Delete that folder to uninstall.
 # Plain text on purpose: you can read every line before you run it.
 param(
-    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'NeonClipping'),
-    [string]$ZipUrl = 'https://github.com/iamajmeena/neonclipping/archive/refs/heads/main.zip',
+    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'ClipCut'),
+    [string]$ZipUrl = 'https://github.com/pansum21/ClipCut/archive/refs/heads/main.zip',
     [string]$SourceDir = '',          # developers: copy the app from a local folder instead of downloading
     [switch]$NoStart,                 # install only, do not start the app
     [switch]$Yes,                     # answer "yes" to the optional questions (GPU libraries, Ollama)
@@ -57,8 +57,8 @@ $log = Join-Path $InstallDir 'install.log'
 try { Start-Transcript -Path $log -Append | Out-Null } catch {}
 
 Write-Host ""
-Write-Host "  NEONCLIPPING SETUP" -ForegroundColor Magenta
-Write-Host "  Paste a link, get captioned 9:16 clips. Free, local, open-source. By Ajay K Meena"
+Write-Host "  CLIPCUT SETUP" -ForegroundColor Magenta
+Write-Host "  Paste a link, get captioned 9:16 clips. Free, local, open-source. By Sumit Pandey"
 Write-Host "  Install folder: $InstallDir"
 
 try {
@@ -128,15 +128,15 @@ try {
     }
 
     # ---- 3. the app
-    Step "Step 4/6 - NeonClipping app laa raha hoon"
+    Step "Step 4/6 - ClipCut app laa raha hoon"
     $app = Join-Path $InstallDir 'app'
     New-Item -ItemType Directory -Force -Path $app | Out-Null
     if ($SourceDir) {
         Get-ChildItem $SourceDir -Force | Where-Object { $_.Name -notin @('.venv', 'data', '__pycache__', '.git') } | ForEach-Object { Copy-Item $_.FullName $app -Recurse -Force }
     } else {
-        $zip = Join-Path $env:TEMP 'neonclipping-main.zip'
+        $zip = Join-Path $env:TEMP 'clipcut-main.zip'
         Download $ZipUrl $zip
-        $tmp = Join-Path $env:TEMP 'neonclipping-unpack'
+        $tmp = Join-Path $env:TEMP 'clipcut-unpack'
         if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
         Expand-Archive -Path $zip -DestinationPath $tmp -Force
         $root = Get-ChildItem $tmp -Directory | Select-Object -First 1
@@ -145,10 +145,10 @@ try {
     }
     if (-not (Test-Path (Join-Path $app 'app.py'))) { throw "App files nahi mile (app.py missing). Internet check karo." }
     try {
-        $sha = (Invoke-WebRequest -UseBasicParsing -Uri 'https://api.github.com/repos/iamajmeena/neonclipping/commits/main' -Headers @{ Accept = 'application/vnd.github.sha'; 'User-Agent' = 'NeonClipping-installer' } -TimeoutSec 10).Content
+        $sha = (Invoke-WebRequest -UseBasicParsing -Uri 'https://api.github.com/repos/pansum21/ClipCut/commits/main' -Headers @{ Accept = 'application/vnd.github.sha'; 'User-Agent' = 'ClipCut-installer' } -TimeoutSec 10).Content
         if ($sha -is [byte[]]) { $sha = [Text.Encoding]::ASCII.GetString($sha) }
         $sha = ([string]$sha).Trim()
-        if ($sha.Length -eq 40) { Set-Content -Path (Join-Path $app '.neon_version') -Value $sha -Encoding ASCII -NoNewline }
+        if ($sha.Length -eq 40) { Set-Content -Path (Join-Path $app '.clipcut_version') -Value $sha -Encoding ASCII -NoNewline }
     } catch {}
     Ok "App files: $app"
 
@@ -198,41 +198,41 @@ try {
 
     # ---- start script + desktop shortcut
     Step "Step 6/6 - Shortcut aur start"
-    $startBat = Join-Path $InstallDir 'Start-NeonClipping.bat'
+    $startBat = Join-Path $InstallDir 'Start-ClipCut.bat'
     $pathLine = if ($ffbin) { "set `"PATH=$ffbin;%PATH%`"" } else { 'rem FFmpeg already on PATH' }
     $bat = @(
         '@echo off',
-        'title NeonClipping (band karne ke liye ye window band karo)',
-        'if not defined NEONCLIPPING_PORT set NEONCLIPPING_PORT=8770',
+        'title ClipCut (band karne ke liye ye window band karo)',
+        'if not defined CLIPCUT_PORT set CLIPCUT_PORT=8770',
         $pathLine,
-        'powershell -NoProfile -Command "try{Invoke-WebRequest -UseBasicParsing http://127.0.0.1:%NEONCLIPPING_PORT%/healthz -TimeoutSec 2 | Out-Null; exit 0}catch{exit 1}"',
+        'powershell -NoProfile -Command "try{Invoke-WebRequest -UseBasicParsing http://127.0.0.1:%CLIPCUT_PORT%/healthz -TimeoutSec 2 | Out-Null; exit 0}catch{exit 1}"',
         'if %errorlevel%==0 (',
-        '  start "" http://127.0.0.1:%NEONCLIPPING_PORT%',
+        '  start "" http://127.0.0.1:%CLIPCUT_PORT%',
         '  exit /b 0',
         ')',
         "cd /d `"$app`"",
-        'start "" /min powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 90;$i++){try{Invoke-WebRequest -UseBasicParsing http://127.0.0.1:$env:NEONCLIPPING_PORT/healthz -TimeoutSec 2 | Out-Null; Start-Process http://127.0.0.1:$env:NEONCLIPPING_PORT; break}catch{Start-Sleep 1}}"',
+        'start "" /min powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 90;$i++){try{Invoke-WebRequest -UseBasicParsing http://127.0.0.1:$env:CLIPCUT_PORT/healthz -TimeoutSec 2 | Out-Null; Start-Process http://127.0.0.1:$env:CLIPCUT_PORT; break}catch{Start-Sleep 1}}"',
         "`"$venvPy`" app.py"
     )
     Set-Content -Path $startBat -Value $bat -Encoding ASCII
     # same start script with the phone remote switched on (listens on the home network, PIN required; see README)
-    $phoneBat = Join-Path $InstallDir 'Start-NeonClipping-Phone.bat'
-    Set-Content -Path $phoneBat -Value (@($bat[0], $bat[1], 'set NEONCLIPPING_LAN=1') + $bat[2..($bat.Count - 1)]) -Encoding ASCII
+    $phoneBat = Join-Path $InstallDir 'Start-ClipCut-Phone.bat'
+    Set-Content -Path $phoneBat -Value (@($bat[0], $bat[1], 'set CLIPCUT_LAN=1') + $bat[2..($bat.Count - 1)]) -Encoding ASCII
     if (-not $NoShortcut) { try {
         $desk = [Environment]::GetFolderPath('Desktop')
-        $sh = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desk 'NeonClipping.lnk'))
-        $sh.TargetPath = $startBat; $sh.WorkingDirectory = $InstallDir; $sh.Description = 'NeonClipping - captioned 9:16 clips'; $sh.Save()
-        $sh2 = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desk 'NeonClipping (phone access).lnk'))
-        $sh2.TargetPath = $phoneBat; $sh2.WorkingDirectory = $InstallDir; $sh2.Description = 'NeonClipping with phone remote (same Wi-Fi, PIN)'; $sh2.Save()
-        Ok "Desktop pe 'NeonClipping' shortcut ban gaya."
-        Ok "Desktop pe 'NeonClipping (phone access)' shortcut bhi ban gaya: phone se live clipping control karne ke liye."
+        $sh = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desk 'ClipCut.lnk'))
+        $sh.TargetPath = $startBat; $sh.WorkingDirectory = $InstallDir; $sh.Description = 'ClipCut - captioned 9:16 clips'; $sh.Save()
+        $sh2 = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desk 'ClipCut (phone access).lnk'))
+        $sh2.TargetPath = $phoneBat; $sh2.WorkingDirectory = $InstallDir; $sh2.Description = 'ClipCut with phone remote (same Wi-Fi, PIN)'; $sh2.Save()
+        Ok "Desktop pe 'ClipCut' shortcut ban gaya."
+        Ok "Desktop pe 'ClipCut (phone access)' shortcut bhi ban gaya: phone se live clipping control karne ke liye."
     } catch { Warn "Desktop shortcut nahi ban paya. Start file: $startBat" } }
 
     Stop-Transcript | Out-Null
     Write-Host ""
     Write-Host "  SETUP COMPLETE" -ForegroundColor Green
     if ($NoShortcut) { Write-Host "  Agli baar: $startBat pe double-click karo, browser mein khul jayega (http://127.0.0.1:8770)." }
-    else { Write-Host "  Agli baar: Desktop pe 'NeonClipping' pe double-click karo, browser mein khul jayega (http://127.0.0.1:8770)." }
+    else { Write-Host "  Agli baar: Desktop pe 'ClipCut' pe double-click karo, browser mein khul jayega (http://127.0.0.1:8770)." }
     Write-Host "  Use: 1) video link paste karo  2) 'Make clips' dabao  3) clip dekho aur 'Download MP4' dabao."
     Write-Host $(if ($NoShortcut) { "  Uninstall: $InstallDir folder delete kar do." } else { "  Uninstall: $InstallDir folder aur Desktop shortcut delete kar do." })
     if (-not $NoStart) {
@@ -247,6 +247,6 @@ try {
     Write-Host "  SETUP FAIL HUA" -ForegroundColor Red
     Write-Host "  Wajah: $($_.Exception.Message)" -ForegroundColor Red
     Write-Host "  Log file: $log"
-    Write-Host "  Madad: ye log aur error kisi AI agent (Claude/ChatGPT) ko dikhao, ya GitHub pe issue kholo: github.com/iamajmeena/neonclipping"
+    Write-Host "  Madad: ye log aur error kisi AI agent (Claude/ChatGPT) ko dikhao, ya GitHub pe issue kholo: github.com/pansum21/ClipCut"
     exit 1
 }

@@ -400,7 +400,7 @@ html_content = '''<!doctype html>
         <label class="toggle"><input id="captions" type="checkbox" checked> <span id="i18n-burn-captions">Burn in subtitles</span></label>
       </div>
       <div class="caption-styles">
-        <button class="caption-choice active gta" data-style="gta"><span>THIS IS <strong>WILD</strong></span><b>GTA Neon</b><small id="i18n-cap-gta-s">Pink / cyan / electric lime</small></button>
+        <button class="caption-choice active gta" data-style="gta"><span>THIS IS <strong>WILD</strong></span><b>GTA Glow</b><small id="i18n-cap-gta-s">Pink / cyan / electric lime</small></button>
         <button class="caption-choice bold" data-style="bold"><span>THIS IS <strong>WILD</strong></span><b>Impact</b><small id="i18n-cap-impact-s">Bold active-word highlight</small></button>
         <button class="caption-choice hormozi" data-style="hormozi"><span>THIS IS <strong style="color:#00ffff">WILD</strong></span><b>Hormozi</b><small id="i18n-cap-hormozi-s">White + cyan pop, thick outline</small></button>
         <button class="caption-choice mrbeast" data-style="mrbeast"><span style="color:#ffff00">THIS IS <strong style="color:#ff6600">WILD</strong></span><b>MrBeast</b><small id="i18n-cap-mrbeast-s">Yellow + orange, huge outline</small></button>

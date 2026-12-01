@@ -285,9 +285,9 @@ let preset=null;
 function applyPreset(k,save=true){preset=k;document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('on',b.dataset.preset===k));
  if(k==='none'){$('preset-note').textContent='Blurred full frame, no separate facecam.';document.querySelector('[data-layout=blur]')?.click();}
  else{rectEdited=true;rect={cam:{...PRESETS[k].cam},game:{...PRESETS[k].game}};$('preset-note').textContent='Preset set. Fine-tune by drawing in step 03 if your cam sits a bit differently.';document.querySelector('[data-layout=stack]')?.click();}
- if(save)try{localStorage.setItem('neonclipping-preset',k);}catch(e){}}
+ if(save)try{localStorage.setItem('clipcut-preset',k);}catch(e){}}
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
-try{const k=localStorage.getItem('neonclipping-preset');if(k)applyPreset(k,false);}catch(e){}
+try{const k=localStorage.getItem('clipcut-preset');if(k)applyPreset(k,false);}catch(e){}
 
 // Make clips uses what the user set up: preset or drawn boxes -> that layout; else the layout they clicked; else blurred full frame.
 function makeLayout(){return (layoutClicked||rectEdited)?layout:'blur';}
@@ -356,7 +356,7 @@ async function openSavedClip(file){
 function swapEditedCards(edited){
  for(const e of edited||[]){const olds=[e.previous,...(e.was||[])];const card=[...document.querySelectorAll('.mk')].find(x=>olds.includes(x.dataset.file));if(!card)continue;
   card.dataset.file=e.file;const v=card.querySelector('video');if(v){v.src='/media/'+e.file;v.load();}
-  const dl=card.querySelector('a[download]');if(dl){dl.href='/media/'+e.file;dl.download='neonclipping-'+e.file+'.mp4';}
+  const dl=card.querySelector('a[download]');if(dl){dl.href='/media/'+e.file;dl.download='clipcut-'+e.file+'.mp4';}
   const t=card.querySelector('b');if(t&&e.title&&!t.parentElement.classList.contains('viral'))t.textContent=e.title;}
 }
 async function applySavedEdit(scope){
@@ -419,7 +419,7 @@ function liveCard(c){const d=document.createElement('div');d.className='mk';d.da
  const t=document.createElement('b');t.textContent=c.title;
  const ax=c.axes||{},f=v=>v==null?'–':v;const vb=document.createElement('div');vb.className='viral';vb.innerHTML='<b>🔥 Viral '+(c.viral??'–')+'</b><span>Chat '+f(ax.chat)+'</span><span>Energy '+f(ax.energy)+'</span><span>Words '+f(ax.words)+'</span><span>AI '+f(ax.ai)+'</span>';
  const m=document.createElement('small');m.textContent=(c.why||'')+(c.hook?' · "'+c.hook+'"':'');
- const a=document.createElement('a');a.href='/media/'+c.file;a.download='neonclipping-live-'+c.file+'.mp4';a.textContent='Download MP4';
+ const a=document.createElement('a');a.href='/media/'+c.file;a.download='clipcut-live-'+c.file+'.mp4';a.textContent='Download MP4';
  const edit=document.createElement('button');edit.textContent='Edit clip';edit.onclick=()=>openSavedClip(d.dataset.file).catch(e=>status(e.message));
  d.append(vid,t,vb,m,a,edit);liveStars(d,c.file);return d;}
 function liveStatus(s){const mm=String(Math.floor((s.elapsed||0)/60)).padStart(2,'0')+':'+String((s.elapsed||0)%60).padStart(2,'0');
@@ -440,7 +440,7 @@ $('live-stop').onclick=async()=>{if(!liveId)return;try{await request('/live/'+li
 // Re-attach to a live session that is already running (after a page reload) so Stop always works.
 (async()=>{try{const r=await request('/live-active');if(r.live){liveId=r.live;$('live-box').hidden=false;$('live-start').disabled=true;liveTimer=setInterval(livePoll,2000);livePoll();}}catch(e){}})();
 
-// ---- Creators: a list of streamers that NeonClipping watches and clips automatically when they go live.
+// ---- Creators: a list of streamers that ClipCut watches and clips automatically when they go live.
 const creatorOpts=()=>({layout:makeLayout(),aspect:$('aspect').value,resolution:Number($('resolution').value),fps:Number($('fps').value),cam:rect.cam,game:rect.game,top:Number($('top').value)/100,caption_style:style,language:$('language').value});
 let creatorSig='';const creatorFeedOpen=new Set();
 function attachLive(id){if(liveId===id)return;liveId=id;liveShown.clear();$('live-grid').replaceChildren();$('live-box').hidden=false;$('live-start').disabled=true;clearInterval(liveTimer);liveTimer=setInterval(livePoll,2000);livePoll();}
@@ -448,7 +448,7 @@ function agoText(t){if(!t)return 'never';const m=Math.round((Date.now()/1000-t)/
 function miniCard(clip){const d=document.createElement('div');d.className='mk';d.dataset.file=clip.id;
  const v=document.createElement('video');v.src='/media/'+clip.id;v.controls=true;lazyVideo(v);
  const t=document.createElement('b');t.textContent=clip.title;const m=document.createElement('small');m.textContent=(clip.meta.duration||0).toFixed(0)+' s · '+new Date(clip.created*1000).toLocaleString();
- const a=document.createElement('a');a.href='/media/'+clip.id;a.download='neonclipping-'+clip.id+'.mp4';a.textContent='Download MP4';
+ const a=document.createElement('a');a.href='/media/'+clip.id;a.download='clipcut-'+clip.id+'.mp4';a.textContent='Download MP4';
  const e=document.createElement('button');e.textContent='Edit clip';e.onclick=()=>openSavedClip(d.dataset.file).catch(x=>status(x.message));
  d.append(v,t,m,a,e);return d;}
 async function fillCreatorFeed(id,grid){const lib=await request('/library');grid.replaceChildren();const mine=lib.filter(c=>(c.settings||{}).creator===id);
@@ -468,7 +468,7 @@ async function loadCreators(force){
  const act=await request('/live-active').catch(()=>({}));if(act.live&&!liveId)attachLive(act.live);
  if(!force&&sig===creatorSig)return;creatorSig=sig;
  const host=$('creator-list');host.replaceChildren();
- if(!r.creators.length){const p=document.createElement('p');p.className='muted';p.textContent='No creators yet. Add a streamer above and NeonClipping will clip them whenever they go live.';host.append(p);return;}
+ if(!r.creators.length){const p=document.createElement('p');p.className='muted';p.textContent='No creators yet. Add a streamer above and ClipCut will clip them whenever they go live.';host.append(p);return;}
  for(const c of r.creators){
   const row=document.createElement('div');row.className='creator-row';
   const top=document.createElement('div');top.className='creator-top';
@@ -506,7 +506,7 @@ for(const key of ['aspect','resolution'])$(key).addEventListener('change',()=>lo
 $('timing-editor').onchange=renderWords;
 $('shift-captions').onclick=()=>{try{const current=collectWords();if(!current?.length)throw Error('Generate or import subtitles first.');const offset=Number($('caption-shift').value);if(!Number.isFinite(offset))throw Error('Choose a valid shift.');const shifted=current.map(w=>({...w,start:w.start+offset,end:w.end+offset}));const duration=Number($('end').value)-Number($('start').value);if(shifted.some(w=>w.start<0||w.end>duration+.1))throw Error('That shift places words outside the clip. Choose a smaller shift.');words=shifted;renderWords();status('Subtitle times shifted by '+offset+' seconds. Apply or export to update the video.');}catch(e){status(e.message);}};
 
-fetch('/healthz').then(r=>r.json()).then(h=>{if(h&&h.ffmpeg===false){const m='FFmpeg is not installed on this computer, so clips cannot be made. Re-run NeonClipping-Setup.bat (it installs FFmpeg), or install it with: winget install Gyan.FFmpeg';status(m);const n=document.getElementById("link-status");if(n)n.textContent=m;}}).catch(()=>{});
+fetch('/healthz').then(r=>r.json()).then(h=>{if(h&&h.ffmpeg===false){const m='FFmpeg is not installed on this computer, so clips cannot be made. Re-run ClipCut-Setup.bat (it installs FFmpeg), or install it with: winget install Gyan.FFmpeg';status(m);const n=document.getElementById("link-status");if(n)n.textContent=m;}}).catch(()=>{});
 
 ['report-side'].forEach(i=>{const b=document.getElementById(i);if(b)b.onclick=()=>{const r=document.getElementById('rp-btn');if(r)r.click();else status('Report tool is still loading, try again in a moment.');};});
 
@@ -517,7 +517,7 @@ fetch('/healthz').then(r=>r.json()).then(h=>{if(h&&h.ffmpeg===false){const m='FF
 (async()=>{
  const bar=$('update-bar');if(!bar)return;
  let timer=null;
- const waitBack=async()=>{for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,2500));try{const h=await fetch('/healthz');if(h.ok){location.reload();return;}}catch(e){}}$('update-text').textContent='The app did not come back. Start NeonClipping again from the desktop shortcut.';};
+ const waitBack=async()=>{for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,2500));try{const h=await fetch('/healthz');if(h.ok){location.reload();return;}}catch(e){}}$('update-text').textContent='The app did not come back. Start ClipCut again from the desktop shortcut.';};
  const run=async()=>{clearInterval(timer);$('update-now').disabled=true;$('update-cancel').hidden=true;$('update-text').textContent='Updating... keep this window open. The page reloads by itself.';
   try{await request('/update/apply',{});}catch(e){$('update-text').textContent=e.message;$('update-now').disabled=false;return;}
   for(let i=0;i<400;i++){await new Promise(r=>setTimeout(r,1500));try{const s=await (await fetch('/update/status')).json();if(s.error){$('update-text').textContent='Update failed: '+s.error;$('update-now').disabled=false;return;}if(s.stage)$('update-text').textContent=s.stage;}catch(e){break;}}
@@ -526,13 +526,13 @@ fetch('/healthz').then(r=>r.json()).then(h=>{if(h&&h.ffmpeg===false){const m='FF
   const s=await request('/update/status');
   if(!s.available)return;
   bar.hidden=false;
-  $('update-text').innerHTML='<b>A new version of NeonClipping is ready.</b> It has the latest fixes and features.';
+  $('update-text').innerHTML='<b>A new version of ClipCut is ready.</b> It has the latest fixes and features.';
   $('update-now').onclick=run;
   $('update-auto').checked=localStorage.getItem('nc_auto_update')!=='0';
   $('update-auto').onchange=()=>localStorage.setItem('nc_auto_update',$('update-auto').checked?'1':'0');
   if($('update-auto').checked&&!s.busy){let n=8;$('update-cancel').hidden=false;
-   $('update-cancel').onclick=()=>{clearInterval(timer);$('update-cancel').hidden=true;$('update-auto').checked=false;localStorage.setItem('nc_auto_update','0');$('update-text').innerHTML='<b>A new version of NeonClipping is ready.</b> Press Update now when you are ready.';};
-   timer=setInterval(()=>{n--;$('update-text').innerHTML='<b>Updating NeonClipping in '+n+' s</b> (new fixes and features).';if(n<=0)run();},1000);}
+   $('update-cancel').onclick=()=>{clearInterval(timer);$('update-cancel').hidden=true;$('update-auto').checked=false;localStorage.setItem('nc_auto_update','0');$('update-text').innerHTML='<b>A new version of ClipCut is ready.</b> Press Update now when you are ready.';};
+   timer=setInterval(()=>{n--;$('update-text').innerHTML='<b>Updating ClipCut in '+n+' s</b> (new fixes and features).';if(n<=0)run();},1000);}
  }catch(e){}
 })();
 
@@ -547,7 +547,7 @@ const camReset=document.getElementById('cam-reset');if(camReset)camReset.onclick
 })();
 
 // "Cover image" link next to every MP4 download link (cards, library, live clips).
-(()=>{const add=a=>{try{const m=(a.getAttribute('href')||'').match(/^\/media\/([A-Za-z0-9]+)$/);if(!m||!/MP4/.test(a.textContent||'')||a.dataset.cover)return;a.dataset.cover='1';const c=document.createElement('a');c.href='/cover/'+m[1];c.download='neonclipping-cover-'+m[1]+'.jpg';c.textContent='Cover image';c.className=a.className;c.style.marginLeft='10px';a.after(c);}catch(e){}};
+(()=>{const add=a=>{try{const m=(a.getAttribute('href')||'').match(/^\/media\/([A-Za-z0-9]+)$/);if(!m||!/MP4/.test(a.textContent||'')||a.dataset.cover)return;a.dataset.cover='1';const c=document.createElement('a');c.href='/cover/'+m[1];c.download='clipcut-cover-'+m[1]+'.jpg';c.textContent='Cover image';c.className=a.className;c.style.marginLeft='10px';a.after(c);}catch(e){}};
  const scan=r=>{if(r.nodeType!==1)return;if(r.tagName==='A')add(r);r.querySelectorAll&&r.querySelectorAll('a[href^="/media/"]').forEach(add);};
  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(scan))).observe(document.body,{childList:true,subtree:true});scan(document.body);})();
 
@@ -625,7 +625,7 @@ const PANSUM_I18N = {
     sc_title_1: "Facecam + Gameplay",
     sc_desc_1: "Auto-splits streamer facecam & 16:9 gameplay into viral 9:16 vertical shorts.",
     sc_title_2: "Dynamic Word Pop",
-    sc_desc_2: "Animated word-by-word captions in GTA Neon, Hormozi, MrBeast & Clean styles.",
+    sc_desc_2: "Animated word-by-word captions in GTA Glow, Hormozi, MrBeast & Clean styles.",
     sc_title_3: "AI Highlight Detection",
     sc_desc_3: "Smart motion & audio excitement analysis automatically picks peak viral moments.",
     sc_title_4: "Local GPU Power",
@@ -859,7 +859,7 @@ const PANSUM_I18N = {
     sc_title_1: "फेसकैम + गेमप्ले स्प्लिट",
     sc_desc_1: "स्ट्रीमर फेसकैम और 16:9 गेमप्ले को ऑटोमैटिक 9:16 वर्टिकल शॉर्ट्स में बाँटता है।",
     sc_title_2: "डायनामिक वर्ड पॉप",
-    sc_desc_2: "GTA Neon, Hormozi, MrBeast और Clean स्टाइल्स में वर्ड-बाय-वर्ड एनिमेटेड सबटाइटल।",
+    sc_desc_2: "GTA Glow, Hormozi, MrBeast और Clean स्टाइल्स में वर्ड-बाय-वर्ड एनिमेटेड सबटाइटल।",
     sc_title_3: "AI हाइलाइट डिटेक्शन",
     sc_desc_3: "स्मार्ट मोशन और ऑडियो एक्टिविटी स्कैन करके सबसे वायरल मोमेंट्स खुद चुनता है।",
     sc_title_4: "100% लोकल GPU पॉवर",
@@ -1368,34 +1368,6 @@ document.addEventListener('DOMContentLoaded', () => {
     bgSelectStudio.onchange = () => applyTheme(bgSelectStudio.value);
   }
 
-  // Sample Stream Button
-  const sampleBtn = document.getElementById('load-sample-stream');
-  if (sampleBtn) {
-    sampleBtn.onclick = () => {
-      setSource({ id: '2e766f31dc71458c94ca728797a3890c', w: 1920, h: 1080, duration: 90 });
-      setRange(0, 30);
-      updatePreviewCard('editor', {
-        videoUrl: '/media/2e766f31dc71458c94ca728797a3890c.mp4',
-        duration: 90,
-        duration_formatted: '1:30',
-        title: 'Sample Gaming Stream (CS2 / VALORANT 1080p)',
-        uploader: 'PANSUM Esports Streamer',
-        meta: '1920×1080 · 90s Full HD',
-        badge: 'Sample Stream Loaded & Ready'
-      });
-      const flowBox = document.getElementById('clip-flow-status');
-      if (flowBox) {
-        flowBox.style.display = 'block';
-        document.getElementById('clip-flow-text').textContent = '✓ Sample Gaming Stream loaded! Ready to create clips in 11 layouts.';
-        document.getElementById('clip-flow-bar').style.width = '100%';
-        document.getElementById('clip-flow-pct').textContent = '100%';
-      }
-      status('Sample gaming video (1080p 90s) loaded! Pick framing or click "⚡ Make clips".');
-      const st3 = document.getElementById('step-03');
-      if (st3) st3.scrollIntoView({ behavior: 'smooth' });
-    };
-  }
-
   // Step 03 View Mode Switcher (Side-by-Side / Framing Only / Player Only)
   const s3Wrap = document.getElementById('source-dual-wrap');
   const s3CanvasBox = document.getElementById('s3-canvas-box');
@@ -1766,7 +1738,6 @@ let ncSelectedAspect = '9:16';
 let ncSelectedStyle = 'hormozi';
 
 function initNormalClipCut() {
-  const sampleBtn = document.getElementById('nc-sample-btn');
   const urlInput = document.getElementById('nc-url-input');
   const fileInput = document.getElementById('nc-file-input');
   const sourceBadge = document.getElementById('nc-source-badge');
@@ -1793,24 +1764,6 @@ function initNormalClipCut() {
   const resultsWrap = document.getElementById('nc-results-wrap');
   const resultsCount = document.getElementById('nc-results-count');
   const ncGrid = document.getElementById('nc-grid');
-
-  if (sampleBtn) {
-    sampleBtn.onclick = () => {
-      ncCurrentSourceId = '2e766f31dc71458c94ca728797a3890c';
-      if (urlInput) urlInput.value = '';
-      if (sourceBadge) sourceBadge.style.display = 'none';
-      updatePreviewCard('nc', {
-        videoUrl: '/media/2e766f31dc71458c94ca728797a3890c.mp4',
-        duration: 90,
-        duration_formatted: '1:30',
-        title: 'Sample Gaming Video (CS2 / VALORANT 90s)',
-        uploader: 'PANSUM Sample Streamer',
-        meta: '1920×1080 · 90s Full HD',
-        badge: 'Sample Video Ready'
-      });
-      status('Test video loaded into Video ClipCut! Pick interval and click Generate.');
-    };
-  }
 
   if (fileInput) {
     fileInput.onchange = async () => {
@@ -2046,7 +1999,7 @@ function initNormalClipCut() {
       subSampleText.style.webkitTextStroke = '1.5px #db2777';
       subSampleText.style.textShadow = '0 0 10px #db2777, 2px 2px 0 #000';
       subSampleText.style.fontFamily = "'Montserrat', Impact, sans-serif";
-      if (subStyleInfo) subStyleInfo.textContent = '🎮 GTA Neon · Radiant Cyan Glow with Magenta Stroke';
+      if (subStyleInfo) subStyleInfo.textContent = '🎮 GTA Glow · Radiant Cyan Glow with Magenta Stroke';
       if (mockSub) {
         mockSub.style.color = '#06b6d4';
         mockSub.style.webkitTextStroke = '1px #db2777';
@@ -2097,7 +2050,10 @@ function initNormalClipCut() {
   if (startBtn) {
     startBtn.onclick = async () => {
       const url = urlInput ? urlInput.value.trim() : '';
-      const useSample = !url && !ncCurrentSourceId;
+      if (!url && !ncCurrentSourceId) {
+        alert('Please paste a video link or upload an MP4 video first.');
+        return;
+      }
 
       startBtn.disabled = true;
       if (progressBox) progressBox.style.display = 'block';
@@ -2110,7 +2066,6 @@ function initNormalClipCut() {
         const payload = {
           source_id: ncCurrentSourceId || undefined,
           url: url || undefined,
-          use_sample: useSample,
           mode: ncSelectedMode,
           interval: ncSelectedDur,
           aspect: ncSelectedAspect,

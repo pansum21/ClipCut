@@ -15,8 +15,8 @@ class PhoneGate(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-        os.environ['NEONCLIPPING_DATA_DIR'] = cls.tmp.name
-        os.environ['NEONCLIPPING_LAN'] = '1'
+        os.environ['CLIPCUT_DATA_DIR'] = cls.tmp.name
+        os.environ['CLIPCUT_LAN'] = '1'
         import importlib
         import app as A
         importlib.reload(A)
@@ -27,8 +27,8 @@ class PhoneGate(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        os.environ.pop('NEONCLIPPING_LAN', None)
-        os.environ.pop('NEONCLIPPING_DATA_DIR', None)
+        os.environ.pop('CLIPCUT_LAN', None)
+        os.environ.pop('CLIPCUT_DATA_DIR', None)
         cls.tmp.cleanup()
 
     def pin(self):
@@ -40,7 +40,7 @@ class PhoneGate(unittest.TestCase):
 
     def test_phone_without_pin_is_refused_but_can_load_the_page(self):
         self.assertEqual(self.phone.get('/m').status_code, 200)
-        self.assertIn('NeonClipping', self.phone.get('/m').text)
+        self.assertIn('ClipCut', self.phone.get('/m').text)
         for p in PHONE_ROUTES + ('/media/abc', '/make/abc'):
             self.assertEqual(self.phone.get(p).status_code, 401, p)
 
@@ -96,9 +96,9 @@ class PhoneGate(unittest.TestCase):
 
 class PhoneOff(unittest.TestCase):
     def test_everything_is_closed_for_other_machines_when_lan_mode_is_off(self):
-        os.environ.pop('NEONCLIPPING_LAN', None)
+        os.environ.pop('CLIPCUT_LAN', None)
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
-            os.environ['NEONCLIPPING_DATA_DIR'] = d
+            os.environ['CLIPCUT_DATA_DIR'] = d
             import importlib
             import app as A
             importlib.reload(A)
@@ -107,7 +107,7 @@ class PhoneOff(unittest.TestCase):
             for p in ('/m', '/library', '/live-active'):
                 self.assertEqual(phone.get(p).status_code, 403, p)
             self.assertFalse(TestClient(A.app, client=('127.0.0.1', 1)).get('/phone/status').json()['enabled'])
-            os.environ.pop('NEONCLIPPING_DATA_DIR', None)
+            os.environ.pop('CLIPCUT_DATA_DIR', None)
 
 
 class Helpers(unittest.TestCase):
