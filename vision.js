@@ -5,7 +5,7 @@
  const note=text=>$('vision-note').textContent=text;
  const originalRequest=window.request;
  window.request=function(path,body){if(path==='/make'&&body)body={...body,vision_review:$('vision-auto').checked};return originalRequest(path,body);};
- request('/vision/status').then(result=>{$('vision-model').textContent=result.model?'Local visual model: '+result.model:'A compatible local Gemma4 vision model is required. No model is downloaded automatically.';$('vision-review').disabled=!result.model;$('vision-auto').disabled=!result.model;}).catch(error=>note(error.message));
+ request('/vision/status').then(result=>{$('vision-model').textContent=result.model?'Local visual model: '+result.model:'A compatible local Gemma4 vision model is required. No model is downloaded automatically.';$('vision-review').disabled=!result.model;$('vision-auto').disabled=!result.model;}).catch(error=>{if(String(error.message).includes('STATIC_PREVIEW_MODE')){$('vision-model').textContent='Cloud UI preview (local Python engine required for frame review).';$('vision-review').disabled=true;$('vision-auto').disabled=true;}else{note(error.message);}});
  $('vision-review').onclick=async()=>{
   const button=$('vision-review');button.disabled=true;
   try{await requireSource();const sourceId=id,range=signature();note('Reading three scene frames locally…');$('vision-results').replaceChildren();const {job}=await request('/vision/review',{id:sourceId,start:Number($('start').value),end:Number($('end').value)});
