@@ -128,12 +128,12 @@ def stamp(t,ass=False):
     units=int(round(max(0,float(t))*(100 if ass else 1000)));h,units=divmod(units,(360000 if ass else 3600000));m,units=divmod(units,(6000 if ass else 60000));s,u=divmod(units,(100 if ass else 1000))
     return f'{h}:{m:02}:{s:02}.{u:02}' if ass else f'{h:02}:{m:02}:{s:02},{u:03}'
 
-# style -> (rest colour, active colour, outline/shadow tags, font size, pop scale %). ASS colours are BGR.
+# style -> (rest colour, active colour, outline/shadow tags, font size, pop scale %). ASS colours are &HAABBGGRR& (BGR order).
 STYLES={
- 'gta':('&H00EFFF43&','&H00A845FF&',r'\bord4\3c&H00560C31&\shad5\4c&H00FFCC00&\blur0.7',72,0),
- 'bold':('&H00FFFFFF&','&H003DF3CB&',r'\bord6\shad4',72,0),
- 'hormozi':('&H00FFFFFF&','&H00FFFF00&',r'\bord7\3c&H00000000&\shad4\4c&H80000000&',84,112),
- 'mrbeast':('&H0000FFFF&','&H000066FF&',r'\bord9\3c&H00000000&\shad5\4c&H00000000&',90,112),
+ 'gta':('&H00FFFF00&','&H00FF00FF&',r'\bord6\3c&H00000000&\shad4\4c&H00000000&\blur0.6',76,108),      # Cyan rest, hot magenta/pink active, thick black outline
+ 'bold':('&H00FFFFFF&','&H0000FF55&',r'\bord6\3c&H00000000&\shad4\4c&H00000000&',76,108),             # Crisp white rest, electric green active
+ 'hormozi':('&H00FFFFFF&','&H0000FFFF&',r'\bord7\3c&H00000000&\shad4\4c&H00000000&',84,115),          # White rest, iconic golden yellow active (&H0000FFFF& = BGR Yellow)
+ 'mrbeast':('&H0000FFFF&','&H000080FF&',r'\bord8\3c&H00000000&\shad5\4c&H00000000&',88,118),          # Bright yellow rest, vivid orange active, massive outline
 }
 STYLE_NAMES=tuple(STYLES)+('clean',)
 

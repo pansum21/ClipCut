@@ -14,6 +14,117 @@ function showFrame(frame,meta,button){const image=new Image();image.onload=()=>{
 function addFrames(frames,meta){const current=$('frames').children.length;frames.slice(current).forEach((frame,index)=>{const button=document.createElement('button');button.className='frame-btn';const image=document.createElement('img');image.src=frame.url;image.alt='Source frame at '+frame.time+' seconds';const label=document.createElement('small');label.textContent=frame.time+'s';button.append(image,label);button.onclick=()=>showFrame(frame,meta,button);$('frames').append(button);if(current===0&&index===0&&!id){showFrame(frame,meta,button);if(Number($('end').value)>meta.duration)$('end').value=meta.duration;}});}
 const hms=t=>{const p=String(t).trim().split(':').map(Number);if(!p.length||p.length>3||p.some(x=>!isFinite(x)||x<0))return NaN;return p.reduce((a,x)=>a*60+x,0);};
 const fmt=s=>{s=Math.round(s);return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+
+function updatePreviewCard(prefix, info) {
+  const card = document.getElementById(prefix + '-preview-card');
+  if (!card) return;
+  const thumb = document.getElementById(prefix + '-preview-thumb');
+  const vid = document.getElementById(prefix + '-preview-vid');
+  const dur = document.getElementById(prefix + '-preview-dur');
+  const badge = document.getElementById(prefix + '-preview-badge');
+  const title = document.getElementById(prefix + '-preview-title');
+  const author = document.getElementById(prefix + '-preview-author');
+  const meta = document.getElementById(prefix + '-preview-meta');
+
+  card.style.display = 'block';
+  const isHi = (localStorage.getItem('pansum_lang') === 'hi' || document.documentElement.lang === 'hi');
+
+  if (info.loading) {
+    if (thumb) { thumb.src = '/assets/clipcut_logo.png'; thumb.style.display = 'block'; }
+    if (vid) { vid.style.display = 'none'; vid.pause(); }
+    if (dur) dur.textContent = '⏳ ...';
+    if (badge) {
+      badge.textContent = isHi ? '⏳ वीडियो लोड हो रहा है...' : '⏳ Loading Video Info...';
+      badge.parentElement.style.background = '#fef3c7';
+      badge.parentElement.style.color = '#b45309';
+      badge.parentElement.style.borderColor = '#fde68a';
+    }
+    if (title) title.textContent = isHi ? 'वीडियो स्ट्रीम और विवरण प्राप्त किए जा रहे हैं...' : 'Fetching video stream & metadata...';
+    if (author) author.textContent = isHi ? 'कनेक्ट हो रहा है...' : 'Connecting...';
+    if (meta) meta.textContent = isHi ? 'कृपया प्रतीक्षा करें' : 'Please wait';
+    return;
+  }
+
+  if (info.error) {
+    if (badge) {
+      badge.textContent = isHi ? '⚠ लोड नहीं हो सका' : '⚠ Could not load info';
+      badge.parentElement.style.background = '#fee2e2';
+      badge.parentElement.style.color = '#b91c1c';
+      badge.parentElement.style.borderColor = '#fca5a5';
+    }
+    if (title) title.textContent = info.error;
+    return;
+  }
+
+  if (info.videoUrl) {
+    if (vid) {
+      vid.src = info.videoUrl;
+      vid.style.display = 'block';
+    }
+    if (thumb) thumb.style.display = 'none';
+  } else if (info.thumbnail) {
+    if (thumb) {
+      thumb.src = info.thumbnail;
+      thumb.style.display = 'block';
+    }
+    if (vid) {
+      vid.style.display = 'none';
+      vid.pause();
+    }
+  }
+
+  if (dur) dur.textContent = info.duration_formatted || (info.duration ? fmt(info.duration) : '–:–');
+  if (badge) {
+    badge.textContent = info.badge || (isHi ? 'वीडियो तैयार है' : 'Video Loaded & Ready');
+    badge.parentElement.style.background = '#dcfce7';
+    badge.parentElement.style.color = '#15803d';
+    badge.parentElement.style.borderColor = '#bbf7d0';
+  }
+  if (title) title.textContent = info.title || (isHi ? 'वीडियो फ़ाइल' : 'Untitled Video');
+  if (author) author.textContent = info.uploader || info.author || (isHi ? 'सोर्स वीडियो' : 'Video Source');
+  if (meta) meta.textContent = info.meta || (info.view_count ? Number(info.view_count).toLocaleString() + (isHi ? ' व्यूज़' : ' views') : (isHi ? 'फुल एचडी · तैयार' : 'Full HD · Ready'));
+}
+
+function attachAutoFetch(inputId, prefix, onReadyCallback) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  let timer = null;
+  let lastVal = '';
+
+  const doFetch = async () => {
+    const val = input.value.trim();
+    if (!val || val === lastVal) return;
+    if (!val.startsWith('http://') && !val.startsWith('https://')) return;
+    lastVal = val;
+    updatePreviewCard(prefix, { loading: true });
+    try {
+      const info = await request('/downloader/info', { url: val });
+      const isHi = (localStorage.getItem('pansum_lang') === 'hi' || document.documentElement.lang === 'hi');
+      updatePreviewCard(prefix, {
+        thumbnail: info.thumbnail,
+        duration: info.duration,
+        duration_formatted: info.duration_formatted,
+        title: info.title,
+        uploader: info.uploader || 'Creator / Channel',
+        view_count: info.view_count,
+        badge: isHi ? 'वीडियो लोड हो गई और तैयार है' : 'Video Loaded & Ready'
+      });
+      if (onReadyCallback) onReadyCallback(info);
+    } catch (e) {
+      updatePreviewCard(prefix, { error: e.message });
+    }
+  };
+
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(doFetch, 500);
+  });
+  input.addEventListener('paste', () => {
+    clearTimeout(timer);
+    timer = setTimeout(doFetch, 100);
+  });
+  input.addEventListener('change', doFetch);
+}
 $('range-go').onclick=()=>{const a=hms($('range-start').value),b=hms($('range-end').value);if(!(b>a)){$('range-text').textContent='End must be later than start (use h:mm:ss).';return;}$('link').onclick(null,{start:a,end:b});};
 $('link').onclick=async(_e,range)=>{
  const url=$('url').value.trim();if(!url){status('Paste a video link first.');return;}$('range-pick').hidden=true;
@@ -35,7 +146,43 @@ $('link').onclick=async(_e,range)=>{
  try{await operation;}catch(e){$('link-status').textContent=e.message;status(e.message);if(flow){$('clip-flow-text').textContent='⚠ '+e.message;$('clip-flow-pct').textContent='Error';}}finally{if(token===importToken){pendingImport=null;$('link').disabled=false;}}
  if(token===importToken&&id&&$('auto-analyze').checked&&!$('analyze').disabled)await $('analyze').onclick();
 };
-const handleFileChange=async()=>{const f=$('file');if(!f||!f.files||!f.files[0])return;try{++importToken;pendingImport=null;id=null;still=null;$('link').disabled=false;$('frames').replaceChildren();status('Uploading source…');const form=new FormData();form.append('file',f.files[0]);const response=await fetch('/upload',{method:'POST',body:form});const j=await response.json();if(!response.ok)throw Error(j.detail);$('url').value='';setSource(j);setRange(0,Math.min(30,j.duration));$('link-status').textContent='File ready';status('Draw the facecam and gameplay areas.');}catch(e){status(e.message);}};
+const handleFileChange=async()=>{
+  const f=$('file');
+  if(!f||!f.files||!f.files[0])return;
+  const fileObj = f.files[0];
+  updatePreviewCard('editor', { loading: true });
+  try{
+    ++importToken;
+    pendingImport=null;
+    id=null;
+    still=null;
+    $('link').disabled=false;
+    $('frames').replaceChildren();
+    status('Uploading source…');
+    const form=new FormData();
+    form.append('file',fileObj);
+    const response=await fetch('/upload',{method:'POST',body:form});
+    const j=await response.json();
+    if(!response.ok)throw Error(j.detail);
+    $('url').value='';
+    setSource(j);
+    setRange(0,Math.min(30,j.duration));
+    $('link-status').textContent='File ready';
+    status('Draw the facecam and gameplay areas.');
+    updatePreviewCard('editor', {
+      videoUrl: '/media/' + j.id,
+      duration: j.duration,
+      duration_formatted: fmt(j.duration),
+      title: fileObj.name,
+      uploader: 'Uploaded Local MP4',
+      meta: (j.width || 1920) + '×' + (j.height || 1080) + ' · ' + (j.duration || 0).toFixed(0) + 's',
+      badge: 'Video Uploaded & Ready'
+    });
+  }catch(e){
+    status(e.message);
+    updatePreviewCard('editor', { error: e.message });
+  }
+};
 if($('file'))$('file').onchange=handleFileChange;
 function showHighlights(jobs){highlights=jobs.flatMap(job=>(job.clips||[]).map(clip=>({...clip,job:job.job||job.id,video:job.title})));highlights=highlights.filter(h=>Number.isFinite(h.start)&&Number.isFinite(h.end));const select=$('recent');select.replaceChildren();if(!highlights.length){const option=document.createElement('option');option.textContent='No highlights yet — add a video and Find highlights';select.append(option);}highlights.forEach((h,index)=>{const option=document.createElement('option');option.value=index;option.textContent=h.start.toFixed(1)+'–'+h.end.toFixed(1)+'s · '+h.title+(h.score!==undefined?' · activity '+h.score:'');select.append(option);});}
 async function openHighlight(){const h=highlights[Number($('recent').value)];if(!h)return;const j=await request('/highlight-source',{job:h.job});setSource(j,h.start);setRange(h.start,h.end);status('Moment loaded. Review the source and selected areas.');}
@@ -50,7 +197,49 @@ document.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>{layoutClick
 v.onplay=()=>still=null;v.ontimeupdate=()=>{const end=Number($('end').value);if(end>Number($('start').value)&&v.currentTime>end&&end<v.duration)v.pause();};
 ['start','end','language'].forEach(key=>$(key).addEventListener('change',()=>{clearWords();if(key==='start'&&id)v.currentTime=Math.max(0,Math.min(v.duration||Infinity,Number($('start').value)));}));
 function cover(source,r,x,y,w,h){const sw=r.w*sourceW,sh=r.h*sourceH,ratio=Math.max(w/sw,h/sh),cw=w/ratio,ch=h/ratio;pc.drawImage(source,r.x*sourceW+(sw-cw)/2,r.y*sourceH+(sh-ch)/2,cw,ch,x,y,w,h);}
-function captionPreview(){if(!$('captions').checked)return;let line='YOUR NEXT BIG MOMENT';if(words&&wordRange===signature()&&words.length){const time=Math.max(0,v.currentTime-Number($('start').value));let index=words.findIndex(w=>time>=w.start&&time<=w.end);if(index<0)index=0;line=words.slice(Math.floor(index/3)*3,Math.floor(index/3)*3+3).map(w=>w.text).join(' ');}const spec=layoutSpecs[layout];if(!spec)return;const scale=pc.canvas.width/spec.width,fs=(style==='clean'?58:72)*Math.min(spec.width/1080,spec.height/1920)*scale;pc.save();pc.textAlign='center';pc.textBaseline='middle';pc.font='900 '+fs+'px Arial';const max=pc.canvas.width*.9;while(pc.measureText(line).width>max){const size=parseFloat(pc.font.match(/(\d+(?:\.\d+)?)px/)[1]);pc.font='900 '+Math.max(8,size-1)+'px Arial';if(size<=8)break;}const position=Number($('caption-y').value)===1450?spec.caption_y:Number($('caption-y').value)/1920*spec.height;pc.lineWidth=3;pc.strokeStyle='#160b22';pc.shadowBlur=style==='gta'?8:0;pc.shadowColor='#ff4ba5';pc.strokeText(line,pc.canvas.width/2,position*scale);pc.fillStyle=style==='gta'?'#58e8f7':style==='bold'?'#d4fb58':'white';pc.fillText(line,pc.canvas.width/2,position*scale);pc.restore();}
+function captionPreview(){
+  if(!$('captions').checked)return;
+  let line='YOUR NEXT BIG MOMENT';
+  if(words&&wordRange===signature()&&words.length){
+    const time=Math.max(0,v.currentTime-Number($('start').value));
+    let index=words.findIndex(w=>time>=w.start&&time<=w.end);
+    if(index<0)index=0;
+    line=words.slice(Math.floor(index/3)*3,Math.floor(index/3)*3+3).map(w=>w.text).join(' ');
+  }
+  const spec=layoutSpecs[layout];
+  if(!spec)return;
+  const scale=pc.canvas.width/spec.width;
+  const fs=(style==='clean'?52:style==='mrbeast'?80:style==='hormozi'?76:72)*Math.min(spec.width/1080,spec.height/1920)*scale;
+  pc.save();
+  pc.textAlign='center';
+  pc.textBaseline='middle';
+  pc.font='900 '+fs+'px Arial, sans-serif';
+  const max=pc.canvas.width*.88;
+  while(pc.measureText(line).width>max){
+    const size=parseFloat(pc.font.match(/(\d+(?:\.\d+)?)px/)[1]);
+    pc.font='900 '+Math.max(8,size-1)+'px Arial, sans-serif';
+    if(size<=8)break;
+  }
+  const position=Number($('caption-y').value)===1450?spec.caption_y:Number($('caption-y').value)/1920*spec.height;
+  const py=position*scale;
+  if(style==='gta'){
+    pc.lineWidth=6*scale;pc.strokeStyle='#000000';pc.shadowBlur=8;pc.shadowColor='#ff007f';
+    pc.strokeText(line,pc.canvas.width/2,py);pc.fillStyle='#00f0ff';pc.fillText(line,pc.canvas.width/2,py);
+  }else if(style==='bold'){
+    pc.lineWidth=6*scale;pc.strokeStyle='#000000';pc.shadowBlur=0;
+    pc.strokeText(line,pc.canvas.width/2,py);pc.fillStyle='#00ff66';pc.fillText(line,pc.canvas.width/2,py);
+  }else if(style==='hormozi'){
+    pc.lineWidth=7*scale;pc.strokeStyle='#000000';pc.shadowBlur=4;pc.shadowColor='rgba(0,0,0,0.6)';
+    pc.strokeText(line,pc.canvas.width/2,py);pc.fillStyle='#ffe600';pc.fillText(line,pc.canvas.width/2,py);
+  }else if(style==='mrbeast'){
+    pc.lineWidth=8*scale;pc.strokeStyle='#000000';pc.shadowBlur=6;pc.shadowColor='rgba(0,0,0,0.7)';
+    pc.strokeText(line,pc.canvas.width/2,py);pc.fillStyle='#ffaa00';pc.fillText(line,pc.canvas.width/2,py);
+  }else{
+    pc.lineWidth=3*scale;pc.strokeStyle='rgba(0,0,0,0.85)';pc.shadowBlur=0;
+    pc.strokeText(line,pc.canvas.width/2,py);pc.fillStyle='#ffffff';pc.fillText(line,pc.canvas.width/2,py);
+  }
+  pc.restore();
+}
 function hookPreview(){const text=$('hook').value.trim();if(!text||($('hook-enabled')&&!$('hook-enabled').checked))return;const spec=layoutSpecs[layout];if(!spec)return;const duration=Number($('hook-duration')?.value||8);if(!still&&v.currentTime-Number($('start').value)>duration)return;const factor=pc.canvas.width/spec.width,scale=Math.min(spec.width/1080,spec.height/1920);let raw=text.slice(0,60).toUpperCase(),lines=[],line='';const width=Math.max(12,Math.floor(spec.width/(82*scale*.6)));for(const word of raw.split(/\s+/)){if(line&&(line+' '+word).length>width){lines.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)lines.push(line);lines=lines.slice(0,3);const size=Math.round((lines.length===1?78:lines.length===2?72:66)*scale)*factor,pad=Math.max(8,Math.round(26*scale))*factor,lh=Math.round(size*1.22);pc.save();pc.font='900 '+size+'px Arial';pc.textAlign='center';pc.textBaseline='top';const boxW=Math.min(pc.canvas.width*.94,Math.max(...lines.map(t=>pc.measureText(t).width))+pad*2),boxH=lh*lines.length+pad*2,y=Math.max(pad,Math.min(spec.hook_y*factor,pc.canvas.height-boxH-pad));if($('hook-background')?.checked!==false){pc.fillStyle='rgba(0,0,0,.88)';pc.fillRect((pc.canvas.width-boxW)/2,y,boxW,boxH);}pc.fillStyle='white';pc.strokeStyle='black';pc.lineWidth=2*factor;lines.forEach((value,i)=>{pc.strokeText(value,pc.canvas.width/2,y+pad+i*lh);pc.fillText(value,pc.canvas.width/2,y+pad+i*lh);});pc.restore();}
 function paint(){const source=still||(v.readyState>=2?v:null);if(source){if(!still){sourceW=v.videoWidth;sourceH=v.videoHeight;}if(sourceW&&sourceH){ctx.drawImage(source,0,0,c.width,c.height);['cam','game'].forEach(k=>{const r=rect[k];ctx.strokeStyle=k==='cam'?'#ff4ba5':'#58e8f7';ctx.lineWidth=Math.max(2,c.width/350);ctx.strokeRect(r.x*c.width,r.y*c.height,r.w*c.width,r.h*c.height);});pc.clearRect(0,0,540,960);drawNativeLayout(source);captionPreview();hookPreview();}}if($('height-value')&&$('top'))$('height-value').textContent=$('top').value+'%';requestAnimationFrame(paint);}paint();
 function collectWords(){if(words&&wordRange===signature()){const duration=Number($('end').value)-Number($('start').value);if(words.some(w=>!Number.isFinite(w.start)||!Number.isFinite(w.end)||w.start<0||w.end<=w.start||w.end>duration+.1))throw Error('Check edited subtitle start/end times before exporting.');return words;}return null;}
@@ -68,7 +257,7 @@ function ratingMessage(result){return 'Saved · '+result.ratings+' different mom
 function appendVisualReview(parent,review){if(!review?.frames?.length)return;const details=document.createElement('details'),title=document.createElement('summary');title.textContent='AI frame observations';details.append(title);const grid=document.createElement('div');grid.className='vision-grid';review.frames.forEach((frame,index)=>{const figure=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');image.loading='lazy';if(/^\/vision\/frame\/[a-f0-9]{64}\/[012]$/.test(frame.image||''))image.src=frame.image;image.alt='Scene sample '+(index+1);caption.textContent=frame.description;figure.append(image,caption);grid.append(figure);});details.append(grid);parent.append(details);}
 function lazyVideo(v){if(lazyObserver){v.preload='none';lazyObserver.observe(v);}else v.preload='metadata';}
 async function refreshLibrary(){const clips=await request('/library');$('library-count').textContent=clips.length;const host=$('library');host.replaceChildren();if(!clips.length){const empty=document.createElement('div');empty.className='empty-library';empty.textContent='Your first clip belongs here. Export a moment to start your library.';host.append(empty);}for(const clip of clips){const card=document.createElement('article');card.className='clip-card';const video=document.createElement('video');video.src='/media/'+clip.id;video.controls=true;lazyVideo(video);const title=document.createElement('h3');title.textContent=clip.title;const meta=document.createElement('p');meta.textContent=(clip.meta.duration||0).toFixed(1)+' seconds · '+(clip.settings.layout||'stack')+' · '+new Date(clip.created*1000).toLocaleDateString();const links=document.createElement('div');links.className='card-links';const download=document.createElement('a');download.className='capsule-link dl-btn';download.href='/media/'+clip.id;download.download='pansum-clipcut-'+clip.id+'.mp4';download.textContent='↓ MP4';links.append(download);if(clip.srt){const sub=document.createElement('a');sub.className='capsule-link srt-btn';sub.href='/text/'+clip.id+'/srt';sub.textContent='↓ SRT';links.append(sub);}const cover=document.createElement('a');cover.className='capsule-link cover-btn';cover.href='/cover/'+clip.id;cover.target='_blank';cover.rel='noopener';cover.textContent='🖼 Cover';links.append(cover);const edit=document.createElement('button');edit.className='capsule-link edit-btn';edit.type='button';edit.textContent='✏ Edit clip';edit.onclick=()=>openSavedClip(clip.id).catch(e=>status(e.message));links.append(edit);card.append(video,title,meta,links);appendVisualReview(card,clip.settings.visual_review);if(clip.settings.features)liveStars(card,clip.id);host.append(card);}}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;if($('home-view'))$('home-view').hidden=v!=='home';if($('editor-view'))$('editor-view').hidden=v!=='editor';if($('downloader-view'))$('downloader-view').hidden=v!=='downloader';if($('library-view'))$('library-view').hidden=v!=='library';if($('guide-view'))$('guide-view').hidden=v!=='guide';if($('editor-sub-steps'))$('editor-sub-steps').hidden=v!=='editor';if(v==='library')refreshLibrary().catch(e=>status(e.message));window.scrollTo({top:0,behavior:'smooth'});});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;if($('home-view'))$('home-view').hidden=(v!=='home'&&v!=='guide');if($('editor-view'))$('editor-view').hidden=v!=='editor';if($('normal-view'))$('normal-view').hidden=v!=='normal';if($('downloader-view'))$('downloader-view').hidden=v!=='downloader';if($('library-view'))$('library-view').hidden=v!=='library';if($('guide-view'))$('guide-view').hidden=true;if(v==='library')refreshLibrary().catch(e=>status(e.message));if(v==='guide'){const g=document.getElementById('home-guide-section');if(g)g.scrollIntoView({behavior:'smooth'});}else{window.scrollTo({top:0,behavior:'smooth'});}});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
 document.querySelectorAll('.step-link').forEach(link=>{link.onclick=(e)=>{e.preventDefault();const edBtn=document.querySelector('[data-view="editor"]');if(edBtn&&!edBtn.classList.contains('active'))edBtn.click();const targetId=link.dataset.step;const targetEl=document.getElementById(targetId);if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.step-link').forEach(x=>x.classList.toggle('active',x===link));}};});
 window.addEventListener('scroll',()=>{const steps=['step-01','step-02','step-03','step-04','style-panel'];const cur=steps.find(id=>{const el=document.getElementById(id);if(!el)return false;const r=el.getBoundingClientRect();return r.top<=240&&r.bottom>240;});if(cur){document.querySelectorAll('.step-link').forEach(l=>l.classList.toggle('active',l.dataset.step===cur));}},{passive:true});
 request('/highlights').then(showHighlights).catch(e=>status(e.message));refreshLibrary().catch(e=>status(e.message));
@@ -182,7 +371,7 @@ $('apply-video').onclick=()=>applySavedEdit('video').catch(e=>status(e.message))
 
 $('edit-top').addEventListener('input',()=>{$('top').value=$('edit-top').value;loadNativeLayouts().catch(e=>status(e.message));});
 
-// PANSUM ClipCut Donate & Support Dialog Wiring:
+// ClipCut Studio Donate & Support Dialog Wiring:
 (async()=>{
   try {
     const donBtn = document.getElementById('donate');
@@ -374,13 +563,14 @@ const camReset=document.getElementById('cam-reset');if(camReset)camReset.onclick
 
 
 
-// --- PANSUM ClipCut Bilingual Engine (English & हिंदी) ---
+// --- ClipCut Studio Bilingual Engine (English & हिंदी) ---
 const PANSUM_I18N = {
   en: {
     brand_sub: "AI VIRAL CLIP ENGINE",
     nav_ws: "WORKSPACE",
-    nav_home: "🏠 &nbsp; Home / Overview",
-    nav_editor: "◫ &nbsp; Create clips",
+    nav_home: "🏠 &nbsp; Home & Guide",
+    nav_editor: "🎮 &nbsp; Streamer ClipCut",
+    nav_normal: "✂ &nbsp; Video ClipCut",
     nav_downloader: "📥 &nbsp; Link Downloader",
     nav_library: "▦ &nbsp; My clips",
     nav_guide: "📖 &nbsp; Studio Guide & Blog",
@@ -389,13 +579,26 @@ const PANSUM_I18N = {
     back_overview: "← Back to Overview",
     dl_title: "Universal Link Downloader",
     dl_subtitle: "Paste any video link from YouTube, Twitch, Kick, Twitter, Instagram. Download high quality Video (MP4) or crystal-clear Audio (MP3).",
+    dl_tab_single: "🔗 Single Link",
+    dl_tab_batch: "📋 Batch Multi-Link",
     dl_fetch: "Fetch Video",
     dl_type_lbl: "DOWNLOAD TYPE",
     dl_vid_opt: "Video + Audio (MP4)",
     dl_aud_opt: "Audio Only (MP3)",
     dl_vidq_lbl: "VIDEO RESOLUTION / QUALITY",
     dl_audq_lbl: "AUDIO BITRATE / QUALITY (MP3)",
-    dl_start_text: "⬇ Download Now",
+    dl_start_text: "⬇ Download Media Now",
+    nc_title: "Video ClipCut",
+    nc_subtitle: "Cut any normal video, podcast, tutorial or long gameplay into viral vertical shorts or equal consecutive parts (15s, 30s, 60s, custom).",
+    nc_slices_title: "⏱ Equal Slices (Sequential Parts)",
+    nc_slices_desc: "Splits full video into consecutive parts (Part 1, Part 2, Part 3...). Best for multi-part TikTok/Reels series.",
+    nc_viral_title: "🔥 Viral AI Highlights",
+    nc_viral_desc: "AI detects high energy moments, speech peaks and funny/exciting hooks. Best for stand-alone shorts.",
+    nc_dur_lbl: "SLICE DURATION",
+    theme_slate: "Plain Slate",
+    theme_white: "Pure White",
+    theme_warm: "Warm Neutral",
+    theme_dark: "Matte Dark",
     sample_stream_btn: "Try Sample Stream (90s 1080p)",
     bg_lbl: "Theme:",
     substep_1: "Bring video",
@@ -406,7 +609,7 @@ const PANSUM_I18N = {
     report_btn: "Report a problem",
     report_sub: "Submit feedback or issue report",
     sig_title: "BUILT FOR THE NEXT VIRAL HIT.",
-    eyebrow: "PANSUM AI CLIPCUT",
+    eyebrow: "CLIPCUT STUDIO",
     headline: "Long video. <em>Big moments.</em>",
     main_desc: "Paste a link. Get captioned 9:16 clips in about two minutes. Free, local, open-source.",
 
@@ -419,19 +622,19 @@ const PANSUM_I18N = {
     sc_title_4: "Local GPU Power",
     sc_desc_4: "Zero cloud fees, zero watermarks, complete privacy, unlimited 1080p/4K exports.",
 
-    supp_desc: "<b>Free forever, built by PANSUM.</b> If PANSUM ClipCut saves you time, a small contribution helps pay for GPU compute and new features.",
+    supp_desc: "<b>Free forever, built by PANSUM.</b> If ClipCut Studio saves you time, a small contribution helps pay for GPU compute and new features.",
     donate_btn: "♥ Support via UPI / Dodo",
     donate_bar: "♥ Support via UPI / Dodo",
     star_big: "★ Star on GitHub",
 
-    modal_title: "Support PANSUM ClipCut Development ♥",
+    modal_title: "Support ClipCut Studio Development ♥",
     modal_desc: "Scan with Google Pay, PhonePe, Paytm, or BHIM to donate in INR (0% fee), or use Dodo Payments globally.",
     copy_upi: "📋 Copy UPI ID",
     copied: "✓ Copied!",
     pay_upi: "⚡ Pay via UPI App",
     modal_dodo_label: "International & Cards (Dodo Payments):",
     dodo_btn: "🌐 Pay via Dodo Payments ($1 - $5+)",
-    modal_star_note: 'Cannot donate? A ⭐ on <a href="https://github.com/pansum21/PANSUM-ClipCut" target="_blank" rel="noopener" style="color:#00f0ff">GitHub</a> helps just as much. Thank you!',
+    modal_star_note: 'Cannot donate? A ⭐ on <a href="https://github.com/pansum21/ClipCut" target="_blank" rel="noopener" style="color:#00f0ff">GitHub</a> helps just as much. Thank you!',
     modal_close: "Close",
 
     step1_title: "Bring your video",
@@ -461,7 +664,7 @@ const PANSUM_I18N = {
     queue_refresh: "Refresh queue",
 
     ai_b: "🤖 Long stream? Let a free chatbot pick the moments",
-    ai_muted: "A chatbot given a 9-hour transcript only really reads the start. So: split the transcript into small parts, paste each part into any free chatbot (Gemini, ChatGPT, Claude…), paste its answers back here, and PANSUM ClipCut downloads only those sections and makes the clips. Needs a YouTube video with captions. Nothing is sent anywhere by PANSUM ClipCut.",
+    ai_muted: "A chatbot given a 9-hour transcript only really reads the start. So: split the transcript into small parts, paste each part into any free chatbot (Gemini, ChatGPT, Claude…), paste its answers back here, and ClipCut Studio downloads only those sections and makes the clips. Needs a YouTube video with captions. Nothing is sent anywhere by ClipCut Studio.",
     ai_parts_lbl: "Parts (blank = automatic)",
     ai_per_lbl: "Moments per part",
     ai_step2_h3: "2 · Paste the chatbot answers (all parts together is fine)",
@@ -476,7 +679,7 @@ const PANSUM_I18N = {
     creators_h2: "Creators",
     creators_sub: "add a streamer once, clips start by themselves when they go live",
     creators_add: "+ Add creator",
-    creators_note: "PANSUM ClipCut checks every minute. When a creator on your list goes live, it records the stream and clips the chat spikes with the layout, facecam boxes and caption style you had selected when you added them. Unattended recordings stop after 3 hours.",
+    creators_note: "ClipCut Studio checks every minute. When a creator on your list goes live, it records the stream and clips the chat spikes with the layout, facecam boxes and caption style you had selected when you added them. Unattended recordings stop after 3 hours.",
 
     live_h2: "Live clipping",
     live_sub: "clips while the stream is on",
@@ -517,6 +720,9 @@ const PANSUM_I18N = {
     preset_note: "Pick one, or draw the boxes yourself in step 03.",
 
     step3_title: "Frame your moment",
+    s3_split: "⊞ Side-by-Side",
+    s3_canvas: "▣ Framing Only",
+    s3_player: "▶ Player Only",
     import_btn: "Open highlight",
     cam_btn: "▣ Facecam area",
     game_btn: "▣ Gameplay area",
@@ -595,8 +801,9 @@ const PANSUM_I18N = {
   hi: {
     brand_sub: "AI वायरल क्लिप इंजन",
     nav_ws: "कार्यक्षेत्र",
-    nav_home: "🏠 &nbsp; होम / ओवरव्यू",
-    nav_editor: "◫ &nbsp; क्लिप्स बनाएँ",
+    nav_home: "🏠 &nbsp; होम & गाइड",
+    nav_editor: "🎮 &nbsp; स्ट्रीमर क्लिप कट",
+    nav_normal: "✂ &nbsp; वीडियो क्लिप कट",
     nav_downloader: "📥 &nbsp; लिंक डाउनलोडर",
     nav_library: "▦ &nbsp; मेरी क्लिप्स",
     nav_guide: "📖 &nbsp; स्टूडियो गाइड व ब्लॉग",
@@ -605,6 +812,8 @@ const PANSUM_I18N = {
     back_overview: "← ओवरव्यू पर वापस जाएँ",
     dl_title: "यूनिवर्सल लिंक डाउनलोडर",
     dl_subtitle: "YouTube, Twitch, Kick, Twitter, Instagram से कोई भी लिंक डालें। हाई क्वालिटी वीडियो (MP4) या क्रिस्टल-क्लियर ऑडियो (MP3) डाउनलोड करें।",
+    dl_tab_single: "🔗 सिंगल लिंक",
+    dl_tab_batch: "📋 बैच मल्टी-लिंक",
     dl_fetch: "विवरण देखें",
     dl_type_lbl: "डाउनलोड का प्रकार",
     dl_vid_opt: "वीडियो + ऑडियो (MP4)",
@@ -612,6 +821,17 @@ const PANSUM_I18N = {
     dl_vidq_lbl: "वीडियो रेजोल्यूशन / क्वालिटी",
     dl_audq_lbl: "ऑडियो बिटरेट / क्वालिटी (MP3)",
     dl_start_text: "⬇ अभी डाउनलोड करें",
+    nc_title: "वीडियो क्लिप कट",
+    nc_subtitle: "किसी भी सामान्य वीडियो, पॉडकास्ट, ट्यूटोरियल या गेमप्ले को वायरल वर्टिकल शॉर्ट्स या बराबर लगातार भागों में काटें (15s, 30s, 60s, कस्टम)।",
+    nc_slices_title: "⏱ बराबर टुकड़े (लगातार भाग)",
+    nc_slices_desc: "पूरी वीडियो को लगातार हिस्सों (Part 1, Part 2, Part 3...) में बाँटता है। मल्टी-पार्ट रील्स व शॉर्ट्स के लिए सर्वोत्तम।",
+    nc_viral_title: "🔥 वायरल AI हाइलाइट्स",
+    nc_viral_desc: "AI हाई एनर्जी मोमेंट्स, स्पीच पीक्स और रोमांचक हुक्स खुद पहचानता है। स्टैंडअलोन वायरल शॉर्ट्स के लिए सर्वोत्तम।",
+    nc_dur_lbl: "हर क्लिप की लंबाई",
+    theme_slate: "प्लेन स्लेट",
+    theme_white: "प्योर व्हाइट",
+    theme_warm: "वॉर्म न्यूट्रल",
+    theme_dark: "मैट डार्क",
     sample_stream_btn: "सैंपल गेमिंग वीडियो चलाएँ (90s 1080p)",
     bg_lbl: "थीम / बैकग्राउंड:",
     substep_1: "वीडियो लाएँ",
@@ -635,19 +855,19 @@ const PANSUM_I18N = {
     sc_title_4: "100% लोकल GPU पॉवर",
     sc_desc_4: "ज़ीरो क्लाउड फीस, नो वॉटरमार्क, पूरी प्राइवेसी और अनलिमिटेड 1080p/4K एक्सपोर्ट्स।",
 
-    supp_desc: "<b>हमेशा के लिए मुफ़्त, सुमित पांडे (PANSUM) द्वारा निर्मित।</b> यदि PANSUM ClipCut आपका समय बचाता है, तो GPU और नए फ़ीचर्स के विकास के लिए एक छोटा सा सहयोग दें।",
+    supp_desc: "<b>हमेशा के लिए मुफ़्त, सुमित पांडे (PANSUM) द्वारा निर्मित।</b> यदि ClipCut Studio आपका समय बचाता है, तो GPU और नए फ़ीचर्स के विकास के लिए एक छोटा सा सहयोग दें।",
     donate_btn: "♥ UPI / Dodo से सपोर्ट करें",
     donate_bar: "♥ UPI / Dodo से सपोर्ट करें",
     star_big: "★ GitHub पर स्टार दें",
 
-    modal_title: "PANSUM ClipCut डेवलपमेंट को सपोर्ट करें ♥",
+    modal_title: "ClipCut Studio डेवलपमेंट को सपोर्ट करें ♥",
     modal_desc: "Google Pay, PhonePe, Paytm या BHIM से स्कैन करके 0% शुल्क पर डोनेट करें, या अंतरराष्ट्रीय कार्ड से Dodo Payments का उपयोग करें।",
     copy_upi: "📋 UPI ID कॉपी करें",
     copied: "✓ कॉपी हो गया!",
     pay_upi: "⚡ UPI ऐप से सीधे पे करें",
     modal_dodo_label: "अंतरराष्ट्रीय कार्ड्स व पेमेंट्स (Dodo Payments):",
     dodo_btn: "🌐 Dodo Payments से पे करें ($1 - $5+)",
-    modal_star_note: 'डोनेट नहीं कर सकते? <a href="https://github.com/pansum21/PANSUM-ClipCut" target="_blank" rel="noopener" style="color:#00f0ff">GitHub</a> पर एक ⭐ स्टार देना भी उतनी ही बड़ी मदद है। धन्यवाद!',
+    modal_star_note: 'डोनेट नहीं कर सकते? <a href="https://github.com/pansum21/ClipCut" target="_blank" rel="noopener" style="color:#00f0ff">GitHub</a> पर एक ⭐ स्टार देना भी उतनी ही बड़ी मदद है। धन्यवाद!',
     modal_close: "बंद करें",
 
     step1_title: "अपनी वीडियो लाएँ",
@@ -677,7 +897,7 @@ const PANSUM_I18N = {
     queue_refresh: "कतार रिफ्रेश करें",
 
     ai_b: "🤖 लंबी स्ट्रीम? फ्री चैटबॉट से मोमेंट्स चुनें",
-    ai_muted: "लंबी स्ट्रीम का ट्रांसक्रिप्ट छोटे-छोटे भागों में बाँटें, किसी भी मुफ़्त चैटबॉट (Gemini, ChatGPT, Claude) में पेस्ट करें, उसके जवाब यहाँ पेस्ट करें और PANSUM ClipCut केवल उन्हीं हिस्सों की क्लिप्स बनाएगा।",
+    ai_muted: "लंबी स्ट्रीम का ट्रांसक्रिप्ट छोटे-छोटे भागों में बाँटें, किसी भी मुफ़्त चैटबॉट (Gemini, ChatGPT, Claude) में पेस्ट करें, उसके जवाब यहाँ पेस्ट करें और ClipCut Studio केवल उन्हीं हिस्सों की क्लिप्स बनाएगा।",
     ai_parts_lbl: "भाग संख्या (खाली = ऑटोमैटिक)",
     ai_per_lbl: "प्रति भाग मोमेंट्स",
     ai_step2_h3: "2 · चैटबॉट के जवाब यहाँ पेस्ट करें (सभी एक साथ चलेंगे)",
@@ -692,7 +912,7 @@ const PANSUM_I18N = {
     creators_h2: "क्रिएटर्स मॉनिटरिंग",
     creators_sub: "स्ट्रीमर जोड़ें, उनके लाइव आते ही ऑटोमैटिक क्लिप्स बनेंगी",
     creators_add: "+ क्रिएटर जोड़ें",
-    creators_note: "PANSUM ClipCut हर मिनट चेक करता है। जैसे ही क्रिएटर लाइव आता है, स्ट्रीम रिकॉर्ड करके चैट स्पाइक्स की क्लिप्स बना देता है।",
+    creators_note: "ClipCut Studio हर मिनट चेक करता है। जैसे ही क्रिएटर लाइव आता है, स्ट्रीम रिकॉर्ड करके चैट स्पाइक्स की क्लिप्स बना देता है।",
 
     live_h2: "लाइव क्लिपिंग",
     live_sub: "लाइव स्ट्रीम के दौरान तुरंत क्लिप्स काटें",
@@ -733,6 +953,9 @@ const PANSUM_I18N = {
     preset_note: "एक विकल्प चुनें, या स्टेप 03 में खुद बॉक्स बनाएँ।",
 
     step3_title: "फ्रेम और स्क्रीन सेट करें",
+    s3_split: "⊞ दोनों साथ में",
+    s3_canvas: "▣ केवल फ्रेमिंग",
+    s3_player: "▶ केवल प्लेयर",
     import_btn: "हाइलाइट खोलें",
     cam_btn: "▣ फेसकैम क्षेत्र",
     game_btn: "▣ गेमप्ले क्षेत्र",
@@ -832,6 +1055,7 @@ function setPansumLanguage(lang) {
   setT('i18n-nav-ws', t.nav_ws);
   setT('i18n-nav-home', t.nav_home, true);
   setT('i18n-nav-editor', t.nav_editor, true);
+  setT('i18n-nav-normal', t.nav_normal, true);
   setT('i18n-nav-downloader', t.nav_downloader, true);
   const libCountEl = document.getElementById('library-count');
   const countText = libCountEl ? libCountEl.outerHTML : '<span id="library-count">0</span>';
@@ -839,6 +1063,7 @@ function setPansumLanguage(lang) {
   setT('i18n-nav-guide', t.nav_guide, true);
   setT('i18n-report-btn', t.report_btn);
   setT('i18n-report-sub', t.report_sub);
+  setT('i18n-report-small', t.report_sub);
   setT('i18n-sig-title', t.sig_title);
   setT('i18n-hero-cta-title', t.hero_cta_title);
   setT('i18n-hero-cta-sub', t.hero_cta_sub);
@@ -847,6 +1072,8 @@ function setPansumLanguage(lang) {
   // Downloader View
   setT('i18n-dl-title', t.dl_title);
   setT('i18n-dl-subtitle', t.dl_subtitle);
+  setT('dl-tab-single', t.dl_tab_single);
+  setT('dl-tab-batch', t.dl_tab_batch);
   setT('i18n-dl-fetch', t.dl_fetch);
   setT('i18n-dl-type-lbl', t.dl_type_lbl);
   setT('i18n-dl-vid-opt', t.dl_vid_opt);
@@ -856,6 +1083,24 @@ function setPansumLanguage(lang) {
   setT('i18n-dl-start-text', t.dl_start_text);
   setT('i18n-sample-stream-btn', t.sample_stream_btn);
   setT('i18n-bg-lbl', t.bg_lbl);
+
+  // Video ClipCut (Normal View)
+  setT('i18n-nc-title', t.nc_title);
+  setT('i18n-nc-subtitle', t.nc_subtitle);
+  setT('nc-mode-interval-title', t.nc_slices_title);
+  setT('nc-mode-interval-desc', t.nc_slices_desc);
+  setT('nc-mode-viral-title', t.nc_viral_title);
+  setT('nc-mode-viral-desc', t.nc_viral_desc);
+  setT('nc-dur-lbl', t.nc_dur_lbl);
+
+  // Background Theme Dropdown options
+  const bgSel = document.getElementById('bg-theme-select');
+  if (bgSel && bgSel.options && bgSel.options.length >= 4) {
+    bgSel.options[0].textContent = t.theme_slate;
+    bgSel.options[1].textContent = t.theme_white;
+    bgSel.options[2].textContent = t.theme_warm;
+    bgSel.options[3].textContent = t.theme_dark;
+  }
 
   // Sub-steps Navigation
   setT('i18n-substep-1', t.substep_1);
@@ -963,6 +1208,9 @@ function setPansumLanguage(lang) {
 
   // Step 3
   setT('i18n-step3-title', t.step3_title);
+  setT('s3-btn-split', t.s3_split);
+  setT('s3-btn-canvas', t.s3_canvas);
+  setT('s3-btn-player', t.s3_player);
   setT('import', t.import_btn);
   setT('cam', t.cam_btn);
   setT('game', t.game_btn);
@@ -1115,6 +1363,15 @@ document.addEventListener('DOMContentLoaded', () => {
     sampleBtn.onclick = () => {
       setSource({ id: '2e766f31dc71458c94ca728797a3890c', w: 1920, h: 1080, duration: 90 });
       setRange(0, 30);
+      updatePreviewCard('editor', {
+        videoUrl: '/media/2e766f31dc71458c94ca728797a3890c.mp4',
+        duration: 90,
+        duration_formatted: '1:30',
+        title: 'Sample Gaming Stream (CS2 / VALORANT 1080p)',
+        uploader: 'PANSUM Esports Streamer',
+        meta: '1920×1080 · 90s Full HD',
+        badge: 'Sample Stream Loaded & Ready'
+      });
       const flowBox = document.getElementById('clip-flow-status');
       if (flowBox) {
         flowBox.style.display = 'block';
@@ -1128,7 +1385,63 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  // Step 03 View Mode Switcher (Side-by-Side / Framing Only / Player Only)
+  const s3Wrap = document.getElementById('source-dual-wrap');
+  const s3CanvasBox = document.getElementById('s3-canvas-box');
+  const s3PlayerBox = document.getElementById('s3-player-box');
+  const s3BtnSplit = document.getElementById('s3-btn-split');
+  const s3BtnCanvas = document.getElementById('s3-btn-canvas');
+  const s3BtnPlayer = document.getElementById('s3-btn-player');
+
+  function setS3ViewMode(mode) {
+    if (!s3Wrap || !s3CanvasBox || !s3PlayerBox) return;
+    const buttons = [s3BtnSplit, s3BtnCanvas, s3BtnPlayer];
+    buttons.forEach(b => {
+      if (b) {
+        b.classList.remove('active');
+        b.style.background = 'transparent';
+        b.style.color = '#475569';
+      }
+    });
+
+    if (mode === 'split') {
+      s3Wrap.classList.add('s3-split');
+      s3CanvasBox.style.display = 'block';
+      s3PlayerBox.style.display = 'block';
+      if (s3BtnSplit) {
+        s3BtnSplit.classList.add('active');
+        s3BtnSplit.style.background = '#7c3aed';
+        s3BtnSplit.style.color = '#fff';
+      }
+    } else if (mode === 'canvas') {
+      s3Wrap.classList.remove('s3-split');
+      s3CanvasBox.style.display = 'block';
+      s3PlayerBox.style.display = 'none';
+      if (s3BtnCanvas) {
+        s3BtnCanvas.classList.add('active');
+        s3BtnCanvas.style.background = '#7c3aed';
+        s3BtnCanvas.style.color = '#fff';
+      }
+    } else if (mode === 'player') {
+      s3Wrap.classList.remove('s3-split');
+      s3CanvasBox.style.display = 'none';
+      s3PlayerBox.style.display = 'block';
+      if (s3BtnPlayer) {
+        s3BtnPlayer.classList.add('active');
+        s3BtnPlayer.style.background = '#7c3aed';
+        s3BtnPlayer.style.color = '#fff';
+      }
+    }
+  }
+
+  if (s3BtnSplit) s3BtnSplit.onclick = () => setS3ViewMode('split');
+  if (s3BtnCanvas) s3BtnCanvas.onclick = () => setS3ViewMode('canvas');
+  if (s3BtnPlayer) s3BtnPlayer.onclick = () => setS3ViewMode('player');
+
+  attachAutoFetch('url', 'editor');
+
   initDownloader();
+  initNormalClipCut();
 });
 
 // Universal Link Downloader Logic
@@ -1136,6 +1449,43 @@ let dlCurrentInfo = null;
 let dlSelectedMode = 'video';
 
 function initDownloader() {
+  const tabSingle = document.getElementById('dl-tab-single');
+  const tabBatch = document.getElementById('dl-tab-batch');
+  const singleContainer = document.getElementById('dl-single-container');
+  const batchContainer = document.getElementById('dl-batch-container');
+
+  if (tabSingle && tabBatch && singleContainer && batchContainer) {
+    tabSingle.onclick = () => {
+      tabSingle.classList.add('active');
+      tabSingle.style.background = '#0284c7';
+      tabSingle.style.color = '#fff';
+      tabSingle.style.border = 'none';
+
+      tabBatch.classList.remove('active');
+      tabBatch.style.background = '#fff';
+      tabBatch.style.color = '#475569';
+      tabBatch.style.border = '1.5px solid #cbd5e1';
+
+      singleContainer.style.display = 'block';
+      batchContainer.style.display = 'none';
+    };
+
+    tabBatch.onclick = () => {
+      tabBatch.classList.add('active');
+      tabBatch.style.background = '#0284c7';
+      tabBatch.style.color = '#fff';
+      tabBatch.style.border = 'none';
+
+      tabSingle.classList.remove('active');
+      tabSingle.style.background = '#fff';
+      tabSingle.style.color = '#475569';
+      tabSingle.style.border = '1.5px solid #cbd5e1';
+
+      singleContainer.style.display = 'none';
+      batchContainer.style.display = 'block';
+    };
+  }
+
   const fetchBtn = document.getElementById('dl-fetch-btn');
   const urlInput = document.getElementById('dl-url-input');
   const statusBanner = document.getElementById('dl-status-banner');
@@ -1164,18 +1514,21 @@ function initDownloader() {
     statusBanner.style.border = isError ? '1px solid #fecaca' : '1px solid #bbf7d0';
   }
 
+  // High contrast mode buttons (Solid Vibrant Blue vs Solid Vibrant Purple)
   if (modeVidBtn && modeAudBtn) {
     modeVidBtn.onclick = () => {
       dlSelectedMode = 'video';
       modeVidBtn.classList.add('active');
       modeVidBtn.style.border = '2px solid #0284c7';
-      modeVidBtn.style.background = '#f0f9ff';
-      modeVidBtn.style.color = '#0369a1';
+      modeVidBtn.style.background = '#0284c7';
+      modeVidBtn.style.color = '#ffffff';
+      modeVidBtn.style.boxShadow = '0 4px 12px rgba(2,132,199,0.35)';
 
       modeAudBtn.classList.remove('active');
-      modeAudBtn.style.border = '2px solid #e2e8f0';
-      modeAudBtn.style.background = '#fff';
+      modeAudBtn.style.border = '1.5px solid #cbd5e1';
+      modeAudBtn.style.background = '#f8fafc';
       modeAudBtn.style.color = '#64748b';
+      modeAudBtn.style.boxShadow = 'none';
 
       if (vidWrap) vidWrap.style.display = 'block';
       if (audWrap) audWrap.style.display = 'none';
@@ -1185,13 +1538,15 @@ function initDownloader() {
       dlSelectedMode = 'audio';
       modeAudBtn.classList.add('active');
       modeAudBtn.style.border = '2px solid #7c3aed';
-      modeAudBtn.style.background = '#f5f3ff';
-      modeAudBtn.style.color = '#6d28d9';
+      modeAudBtn.style.background = '#7c3aed';
+      modeAudBtn.style.color = '#ffffff';
+      modeAudBtn.style.boxShadow = '0 4px 12px rgba(124,58,237,0.35)';
 
       modeVidBtn.classList.remove('active');
-      modeVidBtn.style.border = '2px solid #e2e8f0';
-      modeVidBtn.style.background = '#fff';
+      modeVidBtn.style.border = '1.5px solid #cbd5e1';
+      modeVidBtn.style.background = '#f8fafc';
       modeVidBtn.style.color = '#64748b';
+      modeVidBtn.style.boxShadow = 'none';
 
       if (vidWrap) vidWrap.style.display = 'none';
       if (audWrap) audWrap.style.display = 'block';
@@ -1199,6 +1554,15 @@ function initDownloader() {
   }
 
   if (fetchBtn && urlInput) {
+    const triggerDlAuto = () => {
+      const u = urlInput.value.trim();
+      if ((u.startsWith('http://') || u.startsWith('https://')) && !fetchBtn.disabled) {
+        fetchBtn.click();
+      }
+    };
+    urlInput.addEventListener('paste', () => { setTimeout(triggerDlAuto, 120); });
+    urlInput.addEventListener('change', triggerDlAuto);
+
     fetchBtn.onclick = async () => {
       const url = urlInput.value.trim();
       if (!url) { setDlStatus('Please paste a video or audio link first.', true); return; }
@@ -1247,6 +1611,10 @@ function initDownloader() {
       const quality = qualityEl ? qualityEl.value : 'best';
 
       startBtn.disabled = true;
+      startBtn.innerHTML = '<span>⏳ Processing to Download...</span>';
+      startBtn.style.background = 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)';
+      startBtn.style.boxShadow = '0 6px 20px rgba(56, 189, 248, 0.45)';
+
       if (progressBox) progressBox.style.display = 'block';
       if (readyBox) readyBox.style.display = 'none';
       if (progressBar) progressBar.style.width = '5%';
@@ -1274,11 +1642,12 @@ function initDownloader() {
             if (directLink) {
               directLink.href = s.download_url || ('/download/' + s.file);
               directLink.download = s.file;
-              directLink.textContent = '⬇ Download ' + (s.ext || 'File').toUpperCase() + ' (' + s.size_mb + ' MB)';
+              directLink.textContent = '⬇ Download Ready · Save ' + (s.ext || 'File').toUpperCase() + ' (' + s.size_mb + ' MB)';
             }
             if (sendStudioBtn) {
               if (s.ext === 'mp4' && s.source_id) {
-                sendStudioBtn.style.display = 'block';
+                sendStudioBtn.style.display = 'flex';
+                sendStudioBtn.innerHTML = '<span>🚀 Launch in Studio ClipCut →</span>';
                 sendStudioBtn.onclick = () => {
                   setSource({ id: s.source_id, w: 1920, h: 1080, duration: s.duration || 60 });
                   const edBtn = document.querySelector('[data-view="editor"]');
@@ -1291,13 +1660,495 @@ function initDownloader() {
                 sendStudioBtn.style.display = 'none';
               }
             }
-            setDlStatus('Download complete! File is ready on your PC.');
+            startBtn.innerHTML = '<span>✓ Download Ready Below!</span>';
+            startBtn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+            setDlStatus('Download complete! Click the green button below to save to your computer.');
             break;
           }
           await sleep(1000);
         }
       } catch (e) {
         setDlStatus(e.message, true);
+        startBtn.innerHTML = '<span>⬇ Download Media Now</span>';
+        startBtn.style.background = 'linear-gradient(135deg, #38bdf8 0%, #0284c7 40%, #7c3aed 100%)';
+      } finally {
+        startBtn.disabled = false;
+      }
+    };
+  }
+
+  // Batch Downloader Controller
+  const batchStartBtn = document.getElementById('dl-batch-start-btn');
+  const batchTextarea = document.getElementById('dl-batch-textarea');
+  const batchMode = document.getElementById('dl-batch-mode');
+  const batchQuality = document.getElementById('dl-batch-quality');
+  const batchQueueWrap = document.getElementById('dl-batch-queue-wrap');
+  const batchCountEl = document.getElementById('dl-batch-count');
+  const batchItemsList = document.getElementById('dl-batch-items-list');
+
+  if (batchStartBtn && batchTextarea) {
+    batchStartBtn.onclick = async () => {
+      const text = batchTextarea.value.trim();
+      const urls = text.split('\n').map(l => l.trim()).filter(l => l && (l.startsWith('http://') || l.startsWith('https://')));
+      if (!urls.length) { alert('Please enter at least one valid video/audio URL.'); return; }
+
+      batchStartBtn.disabled = true;
+      batchStartBtn.textContent = '⏳ Starting Batch Downloads...';
+      if (batchQueueWrap) batchQueueWrap.style.display = 'block';
+      if (batchCountEl) batchCountEl.textContent = urls.length;
+      if (batchItemsList) batchItemsList.replaceChildren();
+
+      try {
+        const res = await request('/downloader/batch-start', {
+          urls,
+          mode: batchMode ? batchMode.value : 'video',
+          quality: batchQuality ? batchQuality.value : 'best'
+        });
+
+        const batchId = res.batch_id;
+        for (;;) {
+          const bInfo = await request('/downloader/batch-status/' + batchId);
+          if (batchItemsList && bInfo.items) {
+            batchItemsList.innerHTML = bInfo.items.map((it, idx) => {
+              const isDone = it.status === 'done';
+              const isErr = it.status === 'error';
+              const pct = Math.round((it.progress || 0) * 100);
+              return `
+                <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                  <div style="flex:1;min-width:240px;">
+                    <div style="font-weight:700;font-size:14px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:400px;">
+                      #${idx + 1} · ${it.title || it.url}
+                    </div>
+                    <div style="font-size:12px;color:${isErr ? '#ef4444' : isDone ? '#10b981' : '#64748b'};margin-top:2px;">
+                      ${isErr ? ('Error: ' + it.error) : isDone ? (`Ready (${it.size_mb} MB)` ) : (it.stage || `Downloading ${pct}%`)}
+                    </div>
+                  </div>
+                  <div>
+                    ${isDone ? `<a href="${it.download_url}" download="" style="padding:6px 14px;background:#059669;color:#fff;border-radius:6px;font-size:13px;font-weight:700;text-decoration:none;">⬇ Download ${it.ext.toUpperCase()}</a>` :
+                      `<span style="padding:4px 10px;background:${isErr ? '#fef2f2' : '#f0f9ff'};color:${isErr ? '#991b1b' : '#0369a1'};border-radius:6px;font-size:12px;font-weight:700;">${it.status.toUpperCase()}</span>`}
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+
+          if (bInfo.status === 'done' || bInfo.completed >= bInfo.total) {
+            batchStartBtn.textContent = '✓ Batch Download Complete!';
+            break;
+          }
+          await sleep(1500);
+        }
+      } catch (e) {
+        alert(e.message || 'Batch download failed.');
+      } finally {
+        batchStartBtn.disabled = false;
+      }
+    };
+  }
+}
+
+// Dedicated Normal Video ClipCut Logic
+let ncCurrentSourceId = null;
+let ncSelectedMode = 'interval';
+let ncSelectedDur = 30;
+let ncSelectedAspect = '9:16';
+let ncSelectedStyle = 'hormozi';
+
+function initNormalClipCut() {
+  const sampleBtn = document.getElementById('nc-sample-btn');
+  const urlInput = document.getElementById('nc-url-input');
+  const fileInput = document.getElementById('nc-file-input');
+  const sourceBadge = document.getElementById('nc-source-badge');
+  const sourceName = document.getElementById('nc-source-name');
+
+  const modeIntervalBtn = document.getElementById('nc-mode-interval');
+  const modeViralBtn = document.getElementById('nc-mode-viral');
+  const intervalWrap = document.getElementById('nc-interval-wrap');
+  const viralWrap = document.getElementById('nc-viral-wrap');
+
+  const durPills = document.querySelectorAll('.nc-dur-pill');
+  const clipCount = document.getElementById('nc-clip-count');
+
+  const aspectPills = document.querySelectorAll('.nc-aspect-pill');
+  const stylePills = document.querySelectorAll('.nc-style-pill');
+  const subsToggle = document.getElementById('nc-subs-toggle');
+
+  const startBtn = document.getElementById('nc-start-btn');
+  const progressBox = document.getElementById('nc-progress-box');
+  const progressBar = document.getElementById('nc-progress-bar');
+  const progressStatus = document.getElementById('nc-progress-status');
+  const progressPct = document.getElementById('nc-progress-pct');
+
+  const resultsWrap = document.getElementById('nc-results-wrap');
+  const resultsCount = document.getElementById('nc-results-count');
+  const ncGrid = document.getElementById('nc-grid');
+
+  if (sampleBtn) {
+    sampleBtn.onclick = () => {
+      ncCurrentSourceId = '2e766f31dc71458c94ca728797a3890c';
+      if (urlInput) urlInput.value = '';
+      if (sourceBadge) sourceBadge.style.display = 'none';
+      updatePreviewCard('nc', {
+        videoUrl: '/media/2e766f31dc71458c94ca728797a3890c.mp4',
+        duration: 90,
+        duration_formatted: '1:30',
+        title: 'Sample Gaming Video (CS2 / VALORANT 90s)',
+        uploader: 'PANSUM Sample Streamer',
+        meta: '1920×1080 · 90s Full HD',
+        badge: 'Sample Video Ready'
+      });
+      status('Test video loaded into Video ClipCut! Pick interval and click Generate.');
+    };
+  }
+
+  if (fileInput) {
+    fileInput.onchange = async () => {
+      if (!fileInput.files || !fileInput.files[0]) return;
+      const f = fileInput.files[0];
+      status('Uploading video file...');
+      updatePreviewCard('nc', { loading: true });
+      try {
+        const form = new FormData();
+        form.append('file', f);
+        const res = await fetch('/upload', { method: 'POST', body: form });
+        const j = await res.json();
+        if (!res.ok) throw Error(j.detail || 'Upload failed');
+        ncCurrentSourceId = j.id;
+        if (sourceBadge) sourceBadge.style.display = 'none';
+        updatePreviewCard('nc', {
+          videoUrl: '/media/' + j.id,
+          duration: j.duration,
+          duration_formatted: fmt(j.duration),
+          title: f.name,
+          uploader: 'Uploaded Local MP4',
+          meta: (j.width || 1920) + '×' + (j.height || 1080) + ' · ' + (j.duration || 0).toFixed(0) + 's',
+          badge: 'Source Video Uploaded & Ready'
+        });
+        status('Uploaded video file ready for Video ClipCut!');
+      } catch (e) {
+        alert(e.message || 'File upload error');
+        updatePreviewCard('nc', { error: e.message });
+      }
+    };
+  }
+
+  attachAutoFetch('nc-url-input', 'nc', (info) => {
+    // When URL info is loaded in Video ClipCut
+    ncCurrentSourceId = null;
+  });
+
+  if (modeIntervalBtn && modeViralBtn) {
+    modeIntervalBtn.onclick = () => {
+      ncSelectedMode = 'interval';
+      modeIntervalBtn.classList.add('active');
+      modeIntervalBtn.style.border = '2px solid #7c3aed';
+      modeIntervalBtn.style.background = '#f5f3ff';
+      modeIntervalBtn.querySelector('div').style.color = '#6d28d9';
+
+      modeViralBtn.classList.remove('active');
+      modeViralBtn.style.border = '2px solid #e2e8f0';
+      modeViralBtn.style.background = '#fff';
+      modeViralBtn.querySelector('div').style.color = '#334155';
+
+      if (intervalWrap) intervalWrap.style.display = 'block';
+      if (viralWrap) viralWrap.style.display = 'none';
+    };
+
+    modeViralBtn.onclick = () => {
+      ncSelectedMode = 'viral';
+      modeViralBtn.classList.add('active');
+      modeViralBtn.style.border = '2px solid #7c3aed';
+      modeViralBtn.style.background = '#f5f3ff';
+      modeViralBtn.querySelector('div').style.color = '#6d28d9';
+
+      modeIntervalBtn.classList.remove('active');
+      modeIntervalBtn.style.border = '2px solid #e2e8f0';
+      modeIntervalBtn.style.background = '#fff';
+      modeIntervalBtn.querySelector('div').style.color = '#334155';
+
+      if (intervalWrap) intervalWrap.style.display = 'none';
+      if (viralWrap) viralWrap.style.display = 'block';
+    };
+  }
+
+  // Duration Presets & Custom Clip Timer (Hour, Min, Sec)
+  const timerHr = document.getElementById('nc-timer-hr');
+  const timerMin = document.getElementById('nc-timer-min');
+  const timerSec = document.getElementById('nc-timer-sec');
+  const timerDisplay = document.getElementById('nc-timer-display');
+
+  function updateTimerFromInputs() {
+    const hr = Math.max(0, parseInt(timerHr ? timerHr.value : 0) || 0);
+    const min = Math.max(0, parseInt(timerMin ? timerMin.value : 0) || 0);
+    const sec = Math.max(0, parseInt(timerSec ? timerSec.value : 0) || 0);
+    let totalSec = hr * 3600 + min * 60 + sec;
+    if (totalSec < 5) totalSec = 5;
+    ncSelectedDur = totalSec;
+
+    // Update active pill state
+    durPills.forEach(p => {
+      const pDur = Number(p.dataset.dur);
+      const isMatch = pDur === totalSec;
+      p.classList.toggle('active', isMatch);
+      p.style.border = isMatch ? '2px solid #7c3aed' : '1.5px solid #cbd5e1';
+      p.style.background = isMatch ? '#7c3aed' : '#fff';
+      p.style.color = isMatch ? '#fff' : '#334155';
+    });
+
+    if (timerDisplay) {
+      let txt = 'Selected Duration: ';
+      if (hr > 0) txt += `${hr} hr `;
+      if (min > 0) txt += `${min} min `;
+      txt += `${sec} sec (${totalSec}s)`;
+      timerDisplay.textContent = txt;
+    }
+  }
+
+  durPills.forEach(pill => {
+    pill.onclick = () => {
+      const dur = Number(pill.dataset.dur) || 30;
+      ncSelectedDur = dur;
+      if (timerHr) timerHr.value = Math.floor(dur / 3600);
+      if (timerMin) timerMin.value = Math.floor((dur % 3600) / 60);
+      if (timerSec) timerSec.value = dur % 60;
+      updateTimerFromInputs();
+    };
+  });
+
+  [timerHr, timerMin, timerSec].forEach(inp => {
+    if (inp) {
+      inp.addEventListener('input', updateTimerFromInputs);
+      inp.addEventListener('change', updateTimerFromInputs);
+    }
+  });
+
+  // Framing, Aspect Ratio & Interactive Phone Mockup
+  const phoneMockup = document.getElementById('nc-phone-mockup');
+  const mockBg = document.getElementById('nc-mock-bg');
+  const mockFg = document.getElementById('nc-mock-fg');
+  const mockSub = document.getElementById('nc-mock-sub');
+  const mockLabel = document.getElementById('nc-mock-label');
+  const bgUpload = document.getElementById('nc-bg-upload');
+  const bgReset = document.getElementById('nc-bg-reset');
+  const bgFilename = document.getElementById('nc-bg-filename');
+
+  aspectPills.forEach(pill => {
+    pill.onclick = () => {
+      aspectPills.forEach(p => {
+        p.classList.remove('active');
+        p.style.border = '1.5px solid #cbd5e1';
+        p.style.background = '#fff';
+        p.style.color = '#64748b';
+      });
+      pill.classList.add('active');
+      pill.style.border = '2px solid #7c3aed';
+      pill.style.background = '#f5f3ff';
+      pill.style.color = '#6d28d9';
+      ncSelectedAspect = pill.dataset.aspect || '9:16';
+
+      if (phoneMockup) {
+        if (ncSelectedAspect === '9:16') {
+          phoneMockup.style.width = '180px';
+          phoneMockup.style.height = '320px';
+          phoneMockup.style.borderRadius = '24px';
+          if (mockFg) { mockFg.style.width = '94%'; mockFg.style.aspectRatio = '16/9'; }
+          if (mockSub) { mockSub.style.bottom = '36px'; mockSub.style.fontSize = '10px'; }
+          if (mockLabel) mockLabel.textContent = '9:16 Shorts with Auto Blur Pad';
+        } else if (ncSelectedAspect === '1:1') {
+          phoneMockup.style.width = '210px';
+          phoneMockup.style.height = '210px';
+          phoneMockup.style.borderRadius = '16px';
+          if (mockFg) { mockFg.style.width = '92%'; mockFg.style.aspectRatio = '1/1'; }
+          if (mockSub) { mockSub.style.bottom = '18px'; mockSub.style.fontSize = '9.5px'; }
+          if (mockLabel) mockLabel.textContent = '1:1 Square (Instagram Feed Post)';
+        } else if (ncSelectedAspect === '16:9') {
+          phoneMockup.style.width = '260px';
+          phoneMockup.style.height = '160px';
+          phoneMockup.style.borderRadius = '14px';
+          if (mockFg) { mockFg.style.width = '100%'; mockFg.style.aspectRatio = '16/9'; }
+          if (mockSub) { mockSub.style.bottom = '12px'; mockSub.style.fontSize = '9px'; }
+          if (mockLabel) mockLabel.textContent = '16:9 Landscape (Widescreen Video)';
+        }
+      }
+    };
+  });
+
+  if (bgUpload) {
+    bgUpload.onchange = () => {
+      if (!bgUpload.files || !bgUpload.files[0]) return;
+      const file = bgUpload.files[0];
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (mockBg) {
+          mockBg.style.backgroundImage = `url('${e.target.result}')`;
+          mockBg.style.filter = 'none';
+        }
+        if (bgFilename) bgFilename.textContent = '✓ ' + file.name;
+        status('Custom background image applied to layout preview!');
+      };
+      reader.readAsDataURL(file);
+    };
+  }
+
+  if (bgReset) {
+    bgReset.onclick = () => {
+      if (bgUpload) bgUpload.value = '';
+      if (mockBg) {
+        mockBg.style.backgroundImage = "url('/assets/pansum_hero_bg.png')";
+        mockBg.style.filter = 'blur(10px) brightness(0.65)';
+      }
+      if (bgFilename) bgFilename.textContent = '';
+      status('Reset background to default blur pad.');
+    };
+  }
+
+  // Live Subtitle & Stroke Visualizer
+  const subSampleText = document.getElementById('nc-subtitle-sample-text');
+  const subStyleInfo = document.getElementById('nc-subtitle-style-info');
+
+  function updateSubtitleVisualizer(style) {
+    if (!subSampleText) return;
+    if (style === 'hormozi') {
+      subSampleText.style.color = '#facc15';
+      subSampleText.style.webkitTextStroke = '2px #000000';
+      subSampleText.style.textShadow = '3px 3px 0 #000000';
+      subSampleText.style.fontFamily = "'Montserrat', Impact, sans-serif";
+      if (subStyleInfo) subStyleInfo.textContent = '⚡ Hormozi Style · Bold Yellow with Deep Black Outline Stroke';
+      if (mockSub) {
+        mockSub.style.color = '#facc15';
+        mockSub.style.webkitTextStroke = '1px #000000';
+        mockSub.style.textShadow = '1.5px 1.5px 0 #000000';
+      }
+    } else if (style === 'mrbeast') {
+      subSampleText.style.color = '#ffffff';
+      subSampleText.style.webkitTextStroke = '2px #ea580c';
+      subSampleText.style.textShadow = '3px 3px 0 #7c2d12';
+      subSampleText.style.fontFamily = "'Montserrat', Impact, sans-serif";
+      if (subStyleInfo) subStyleInfo.textContent = '💥 MrBeast Style · Punchy White with Bold Orange/Red Stroke';
+      if (mockSub) {
+        mockSub.style.color = '#ffffff';
+        mockSub.style.webkitTextStroke = '1px #ea580c';
+        mockSub.style.textShadow = '1.5px 1.5px 0 #7c2d12';
+      }
+    } else if (style === 'gta') {
+      subSampleText.style.color = '#06b6d4';
+      subSampleText.style.webkitTextStroke = '1.5px #db2777';
+      subSampleText.style.textShadow = '0 0 10px #db2777, 2px 2px 0 #000';
+      subSampleText.style.fontFamily = "'Montserrat', Impact, sans-serif";
+      if (subStyleInfo) subStyleInfo.textContent = '🎮 GTA Neon · Radiant Cyan Glow with Magenta Stroke';
+      if (mockSub) {
+        mockSub.style.color = '#06b6d4';
+        mockSub.style.webkitTextStroke = '1px #db2777';
+        mockSub.style.textShadow = '0 0 6px #db2777';
+      }
+    } else if (style === 'bold') {
+      subSampleText.style.color = '#22c55e';
+      subSampleText.style.webkitTextStroke = '2px #000000';
+      subSampleText.style.textShadow = '3px 3px 0 #000000';
+      subSampleText.style.fontFamily = "'Montserrat', Impact, sans-serif";
+      if (subStyleInfo) subStyleInfo.textContent = '🔥 Bold Green · High Energy Lime with Black Stroke';
+      if (mockSub) {
+        mockSub.style.color = '#22c55e';
+        mockSub.style.webkitTextStroke = '1px #000000';
+        mockSub.style.textShadow = '1.5px 1.5px 0 #000000';
+      }
+    } else if (style === 'clean') {
+      subSampleText.style.color = '#ffffff';
+      subSampleText.style.webkitTextStroke = '0px';
+      subSampleText.style.textShadow = '2px 2px 6px rgba(0,0,0,0.85)';
+      subSampleText.style.fontFamily = "system-ui, -apple-system, sans-serif";
+      if (subStyleInfo) subStyleInfo.textContent = '✨ Clean Minimal · Modern Crisp White with Subtle Shadow';
+      if (mockSub) {
+        mockSub.style.color = '#ffffff';
+        mockSub.style.webkitTextStroke = '0px';
+        mockSub.style.textShadow = '1px 1px 3px rgba(0,0,0,0.8)';
+      }
+    }
+  }
+
+  stylePills.forEach(pill => {
+    pill.onclick = () => {
+      stylePills.forEach(p => {
+        p.classList.remove('active');
+        p.style.border = '1.5px solid #cbd5e1';
+        p.style.background = '#fff';
+        p.style.color = '#334155';
+      });
+      pill.classList.add('active');
+      pill.style.border = '2px solid #eab308';
+      pill.style.background = '#fefce8';
+      pill.style.color = '#a16207';
+      ncSelectedStyle = pill.dataset.style || 'hormozi';
+      updateSubtitleVisualizer(ncSelectedStyle);
+    };
+  });
+
+  if (startBtn) {
+    startBtn.onclick = async () => {
+      const url = urlInput ? urlInput.value.trim() : '';
+      const useSample = !url && !ncCurrentSourceId;
+
+      startBtn.disabled = true;
+      if (progressBox) progressBox.style.display = 'block';
+      if (resultsWrap) resultsWrap.style.display = 'none';
+      if (progressBar) progressBar.style.width = '5%';
+      if (progressStatus) progressStatus.textContent = 'Initializing Video ClipCut engine...';
+      if (progressPct) progressPct.textContent = '5%';
+
+      try {
+        const payload = {
+          source_id: ncCurrentSourceId || undefined,
+          url: url || undefined,
+          use_sample: useSample,
+          mode: ncSelectedMode,
+          interval: ncSelectedDur,
+          aspect: ncSelectedAspect,
+          subtitles: subsToggle ? subsToggle.checked : false,
+          caption_style: ncSelectedStyle,
+          count: clipCount ? Number(clipCount.value) : 10
+        };
+
+        const res = await request('/normal-clipcut/start', payload);
+        const jobId = res.job;
+
+        for (;;) {
+          const s = await request('/status/' + jobId);
+          if (progressStatus) progressStatus.textContent = s.stage || 'Rendering clips...';
+          const pct = Math.round((s.progress || 0) * 100);
+          if (progressBar) progressBar.style.width = Math.max(5, pct) + '%';
+          if (progressPct) progressPct.textContent = pct + '%';
+
+          if (s.clips && s.clips.length) {
+            if (resultsWrap) resultsWrap.style.display = 'block';
+            if (resultsCount) resultsCount.textContent = s.clips.length;
+            if (ncGrid) {
+              ncGrid.innerHTML = s.clips.map(c => `
+                <article class="clip-card" style="margin:0;">
+                  <div style="position:relative;width:100%;aspect-ratio:${c.aspect === '9:16' ? '9/16' : c.aspect === '1:1' ? '1/1' : '16/9'};background:#000;border-radius:10px;overflow:hidden;">
+                    <video src="${c.url}" controls preload="metadata" style="width:100%;height:100%;object-fit:cover;"></video>
+                    <span style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.85);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;">${c.duration}s</span>
+                  </div>
+                  <h3 style="font-size:14px;font-weight:800;color:#0f172a;margin:8px 0 4px;line-height:1.3;">${c.title}</h3>
+                  <div class="card-links" style="margin-top:8px;">
+                    <a class="capsule-link dl-btn" href="${c.download_url}" download="${c.file}">↓ MP4</a>
+                    <button class="capsule-link cover-btn" type="button" onclick="document.querySelector('[data-view=\\'library\\']').click()">▦ My Clips</button>
+                  </div>
+                </article>
+              `).join('');
+            }
+          }
+
+          if (s.status === 'error') throw Error(s.error || 'ClipCut process failed');
+          if (s.status === 'done') {
+            if (progressStatus) progressStatus.textContent = 'All ClipCut parts exported and added to My Clips!';
+            refreshLibrary().catch(() => {});
+            status('ClipCut processing complete! ' + (s.total_clips || s.clips.length) + ' clips generated.');
+            break;
+          }
+          await sleep(1200);
+        }
+      } catch (e) {
+        alert(e.message || 'Error running Video ClipCut');
       } finally {
         startBtn.disabled = false;
       }

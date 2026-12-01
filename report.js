@@ -2,19 +2,49 @@
 (() => {
   const css = `
   #rp-btn{display:none !important;}
-  #rp-dlg{width:min(720px,94vw);max-height:90vh;overflow:auto;background:var(--panel,#171320);color:var(--white,#fbf6ff);border:1px solid var(--pink,#ff4ba5);border-radius:16px;padding:20px 22px;font:14px/1.5 system-ui,sans-serif}
-  #rp-dlg::backdrop{background:#000a}
-  #rp-dlg h2{margin:0 0 4px;font-size:20px}
-  #rp-dlg .rp-card{border:1px solid var(--line,#30263e);border-radius:12px;padding:12px 14px;margin:10px 0}
-  #rp-dlg .rp-card b{display:block;margin-bottom:2px}
-  #rp-dlg .rp-safe{border-color:var(--lime,#d4fb58)}
-  #rp-dlg p{margin:4px 0;color:var(--muted,#a99db7)}
-  #rp-dlg textarea{width:100%;box-sizing:border-box;background:#0b0912;color:var(--white,#fbf6ff);border:1px solid var(--line,#30263e);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Consolas,monospace}
-  #rp-dlg button,#rp-dlg a.rp-a{background:var(--pink,#ff4ba5);color:#14081a;border:0;border-radius:8px;padding:8px 14px;font:700 13px system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-block;margin-top:6px}
-  #rp-dlg button[disabled]{opacity:.4;cursor:not-allowed}
-  #rp-dlg .rp-x{background:transparent;color:var(--muted,#a99db7);border:1px solid var(--line,#30263e)}
-  #rp-dlg label.rp-c{display:flex;gap:8px;align-items:flex-start;margin-top:6px;color:var(--white,#fbf6ff)}
-  #rp-msg{margin-top:6px;color:var(--lime,#d4fb58)}`;
+  #rp-dlg{
+    width:min(680px,94vw);
+    max-height:88vh;
+    overflow-y:auto;
+    background:#ffffff;
+    color:#0f172a;
+    border:1.5px solid #cbd5e1;
+    border-radius:18px;
+    padding:24px 26px;
+    font:14px/1.5 'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+    box-shadow:0 20px 40px -10px rgba(0,0,0,0.18);
+    scrollbar-width:thin;
+  }
+  #rp-dlg::backdrop{background:rgba(15,23,42,0.45);backdrop-filter:blur(3px);}
+  #rp-dlg h2{margin:0 0 6px;font-size:20px;font-weight:800;color:#0f172a;}
+  #rp-dlg .rp-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin:12px 0;}
+  #rp-dlg .rp-card b{display:block;margin-bottom:4px;font-weight:700;color:#0f172a;}
+  #rp-dlg .rp-safe{border-color:#86efac;background:#f0fdf4;}
+  #rp-dlg .rp-safe b{color:#166534;}
+  #rp-dlg p{margin:4px 0;color:#475569;font-size:13px;line-height:1.5;}
+  #rp-dlg textarea{width:100%;box-sizing:border-box;background:#ffffff;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:8px;padding:10px;font:12px/1.4 'JetBrains Mono',ui-monospace,Consolas,monospace;outline:none;}
+  #rp-dlg textarea:focus{border-color:#7c3aed;}
+  #rp-dlg button,#rp-dlg a.rp-a{background:linear-gradient(135deg,#7c3aed,#9333ea);color:#ffffff;border:0;border-radius:8px;padding:8px 16px;font:700 13px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-block;margin-top:8px;box-shadow:0 4px 12px rgba(124,58,237,0.25);}
+  #rp-dlg button[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none;}
+  #rp-dlg .rp-x{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;box-shadow:none;}
+  #rp-dlg label.rp-c{display:flex;gap:8px;align-items:center;margin-top:10px;color:#334155;font-size:13px;cursor:pointer;}
+  #rp-msg{margin-top:8px;font-weight:600;color:#16a34a;font-size:13px;}
+
+  body.theme-matte-dark #rp-dlg{
+    background:#111827;
+    color:#f9fafb;
+    border-color:#374151;
+    box-shadow:0 25px 50px -12px rgba(0,0,0,0.6);
+  }
+  body.theme-matte-dark #rp-dlg h2{color:#f9fafb;}
+  body.theme-matte-dark #rp-dlg .rp-card{background:#1f2937;border-color:#374151;}
+  body.theme-matte-dark #rp-dlg .rp-card b{color:#f9fafb;}
+  body.theme-matte-dark #rp-dlg .rp-safe{border-color:#15803d;background:rgba(22,101,52,0.2);}
+  body.theme-matte-dark #rp-dlg .rp-safe b{color:#86efac;}
+  body.theme-matte-dark #rp-dlg p{color:#94a3b8;}
+  body.theme-matte-dark #rp-dlg textarea{background:#0b0f19;color:#f9fafb;border-color:#374151;}
+  body.theme-matte-dark #rp-dlg .rp-x{background:#1f2937;color:#94a3b8;border-color:#374151;}
+  body.theme-matte-dark #rp-dlg label.rp-c{color:#cbd5e1;}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const el = (tag, props = {}, ...kids) => {

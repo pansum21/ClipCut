@@ -789,6 +789,279 @@ def downloader_start(b: dict):
 
  threading.Thread(target=dl_worker, daemon=True).start()
  return {'job': job}
+
+batch_state = {}
+
+@app.post('/downloader/batch-start')
+def downloader_batch_start(b: dict):
+ urls = [u.strip() for u in b.get('urls', []) if u.strip()]
+ if not urls:
+  raw_text = str(b.get('text') or '').strip()
+  urls = [line.strip() for line in raw_text.splitlines() if line.strip() and ('http://' in line or 'https://' in line)]
+ if not urls:
+  raise HTTPException(400, 'Enter at least one video URL.')
+ mode = b.get('mode', 'video')
+ quality = str(b.get('quality') or ('1080' if mode == 'video' else '320')).strip()
+ batch_id = 'batch_' + uuid.uuid4().hex[:10]
+ items = []
+ for u in urls[:20]:
+  item_job = uuid.uuid4().hex
+  state[item_job] = {'status': 'queued', 'stage': 'Queued in batch...', 'progress': 0.0, 'mode': mode, 'quality': quality, 'url': u}
+  items.append({'job': item_job, 'url': u})
+
+ batch_state[batch_id] = {'batch_id': batch_id, 'status': 'running', 'mode': mode, 'quality': quality, 'total': len(items), 'items': items}
+
+ def batch_worker():
+  for it in items:
+   j = it['job']
+   u = it['url']
+   try:
+    state[j].update(status='running', stage='Starting download...', progress=0.05)
+    def phook(d):
+     if d.get('status') == 'downloading':
+      tot = d.get('total_bytes') or d.get('total_bytes_estimate') or 0
+      cur = d.get('downloaded_bytes') or 0
+      if tot > 0:
+       p = min(0.92, 0.05 + 0.85 * (cur / tot))
+       state[j].update(progress=round(p, 2), stage=f"Downloading {round(cur/1048576, 1)}MB / {round(tot/1048576, 1)}MB")
+     elif d.get('status') == 'finished':
+      state[j].update(progress=0.95, stage='Converting / Finalizing...')
+    if mode == 'audio':
+     opts = {
+      'format': 'ba/b',
+      'outtmpl': str(DATA / f'dl_{j}.%(ext)s'),
+      'postprocessors': [{'key': 'FFmpegExtractAudio', 'preferredcodec': 'mp3', 'preferredquality': quality if quality in ('320','256','192','128') else '320'}],
+      'progress_hooks': [phook], 'quiet': True
+     }
+    else:
+     if quality == 'best':
+      f_spec = 'bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/best'
+     else:
+      try: qh = int(quality)
+      except ValueError: qh = 1080
+      f_spec = f'bv*[height<={qh}][ext=mp4]+ba[ext=m4a]/b[height<={qh}][ext=mp4]/best'
+     opts = {
+      'format': f_spec,
+      'outtmpl': str(DATA / f'dl_{j}.%(ext)s'),
+      'merge_output_format': 'mp4',
+      'progress_hooks': [phook], 'quiet': True
+     }
+    with _yt(opts) as y:
+     info = y.extract_info(u, download=True)
+    ext = 'mp3' if mode == 'audio' else 'mp4'
+    out_file = DATA / f'dl_{j}.{ext}'
+    if not out_file.exists():
+     cands = list(DATA.glob(f'dl_{j}.*'))
+     if cands:
+      out_file = cands[0]
+      ext = out_file.suffix.replace('.', '')
+     else: raise RuntimeError('Output file not found.')
+    title = info.get('title') or 'Downloaded Media'
+    size_b = out_file.stat().st_size
+    state[j].update(
+     status='done', progress=1.0, stage='Ready!', file=out_file.name,
+     title=title, size_mb=round(size_b / (1024 * 1024), 2),
+     download_url=f'/download/{out_file.name}', ext=ext,
+     duration=float(info.get('duration') or 0)
+    )
+   except Exception as e:
+    state[j].update(status='error', error=str(e)[:180])
+  batch_state[batch_id]['status'] = 'done'
+
+ threading.Thread(target=batch_worker, daemon=True).start()
+ return {'ok': True, 'batch_id': batch_id, 'jobs': items}
+
+@app.get('/downloader/batch-status/{batch_id}')
+def downloader_batch_status(batch_id: str):
+ b = batch_state.get(batch_id)
+ if not b: raise HTTPException(404, 'Batch not found.')
+ job_statuses = []
+ for it in b['items']:
+  j = it['job']
+  s = state.get(j, {})
+  job_statuses.append({
+   'job': j,
+   'url': it['url'],
+   'status': s.get('status', 'queued'),
+   'stage': s.get('stage', ''),
+   'progress': s.get('progress', 0.0),
+   'title': s.get('title', ''),
+   'size_mb': s.get('size_mb', 0),
+   'download_url': s.get('download_url', ''),
+   'ext': s.get('ext', ''),
+   'error': s.get('error', '')
+  })
+ return {
+  'batch_id': batch_id,
+  'status': b['status'],
+  'total': b['total'],
+  'completed': sum(1 for x in job_statuses if x['status'] in ('done', 'error')),
+  'items': job_statuses
+ }
+
+@app.post('/normal-clipcut/start')
+def normal_clipcut_start(b: dict):
+ sid = str(b.get('source_id') or '').strip()
+ url = str(b.get('url') or '').strip()
+ use_sample = bool(b.get('use_sample'))
+ src_path = None
+
+ if use_sample or (not sid and not url):
+  cand = DATA / '2e766f31dc71458c94ca728797a3890c.mp4'
+  if not cand.exists():
+   mp4s = list(DATA.glob('*.mp4'))
+   if mp4s: cand = mp4s[0]
+   else: raise HTTPException(400, 'No video found. Please upload or paste a link.')
+  src_path = cand
+  sid = cand.stem
+ elif sid:
+  src_path = DATA / f'{sid}.mp4'
+  if not src_path.exists(): raise HTTPException(400, f'Source video {sid} not found.')
+
+ mode = b.get('mode', 'interval')
+ interval = max(5, min(600, float(b.get('interval', 30))))
+ aspect = b.get('aspect', '9:16')
+ subtitles_on = bool(b.get('subtitles', False))
+ caption_style = str(b.get('caption_style', 'hormozi')).lower()
+ if caption_style not in ('gta', 'bold', 'hormozi', 'mrbeast', 'clean'): caption_style = 'hormozi'
+ max_count = max(1, min(30, int(b.get('count', 12))))
+
+ parent_job = uuid.uuid4().hex
+ state[parent_job] = {'status': 'running', 'stage': 'Preparing Normal ClipCut...', 'progress': 0.05, 'clips': []}
+
+ def normal_worker():
+  try:
+   nonlocal sid, src_path
+   if url:
+    state[parent_job].update(stage='Downloading source video...', progress=0.1)
+    sid, src_path = app.neon['download'](url, parent_job, 1080)
+
+   meta = probe(src_path)
+   dur = meta['duration']
+   state[parent_job].update(stage='Analyzing timeline & calculating slices...', progress=0.2)
+
+   slices = []
+   if mode == 'viral':
+    try:
+     from smart import find
+     import learn
+     W = curation.profile_weights(learn.load_weights(DATA), 'balanced')
+     found, _ = find(src_path, dur, max_count, 60, lambda f, m: state[parent_job].update(stage=f"AI Highlights: {m}", progress=0.2 + 0.3 * f), None, DATA, 15, True, None, False, W)
+     for i, c in enumerate(found[:max_count]):
+      slices.append((c['start'], c['end'], c.get('title') or f"Viral Moment #{i+1}"))
+    except Exception:
+     slices = []
+
+   if not slices:
+    t = 0.0
+    idx = 1
+    while t < dur - 2.0 and len(slices) < max_count:
+     t_end = min(dur, t + interval)
+     slices.append((t, t_end, f"Part {idx} ({_format_dur(t)} - {_format_dur(t_end)})"))
+     t += interval
+     idx += 1
+
+   total_slices = len(slices)
+   generated_clips = []
+
+   for s_idx, (s_start, s_end, s_title) in enumerate(slices):
+    clip_dur = s_end - s_start
+    clip_id = uuid.uuid4().hex
+    out_path = DATA / f'{clip_id}.mp4'
+    state[parent_job].update(
+     stage=f"Processing {s_title} ({s_idx+1}/{total_slices})...",
+     progress=round(0.3 + 0.65 * (s_idx / total_slices), 2)
+    )
+
+    words = []
+    ass_file = None
+    if subtitles_on:
+     try:
+      trans_res = transcribe(src_path, s_start, s_end, DATA, lambda m: None, None)
+      words = trans_res.get('words', [])
+      if words:
+       cap_y = 1500 if aspect == '9:16' else (900 if aspect == '16:9' else 850)
+       w_out = 1080 if aspect != '16:9' else 1920
+       h_out = 1920 if aspect == '9:16' else 1080
+       ass_file, _ = write_captions(words, caption_style, DATA, clip_id, '', cap_y, cap_y - 200, w_out, h_out, 'highlight', {})
+     except Exception:
+      ass_file = None
+
+    if aspect == '9:16':
+     filter_str = '[0:v]split=2[bg][fg];[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:5[bg_b];[fg]scale=1080:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
+    elif aspect == '1:1':
+     filter_str = '[0:v]split=2[bg][fg];[bg]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,boxblur=25:5[bg_b];[fg]scale=1080:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
+    else:
+     filter_str = '[0:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2[base]'
+
+    if ass_file and (DATA / ass_file).exists():
+     clean_ass = str(ass_file).replace('\\', '/').replace(':', '\\:')
+     filter_str += f';[base]ass={clean_ass}[v]'
+     vmap = '[v]'
+    else:
+     vmap = '[base]'
+
+    base_cmd = [
+     'ffmpeg', '-y', '-v', 'error',
+     '-ss', f'{s_start:.2f}', '-t', f'{clip_dur:.2f}',
+     '-i', str(src_path),
+     '-filter_complex', filter_str,
+     '-map', vmap, '-map', '0:a?',
+     '-c:a', 'aac', '-b:a', '160k',
+     '-movflags', '+faststart'
+    ]
+
+    encoded = False
+    for encoder in encoders.h264(cq=20, x264_preset='fast', nv_preset='p5'):
+     hw_flags = ['-hwaccel', 'auto'] if encoder[1] not in ('libx264', 'h264_videotoolbox') else []
+     cmd = base_cmd[:4] + hw_flags + base_cmd[4:] + encoder + ['-pix_fmt', 'yuv420p', str(out_path)]
+     r = subprocess.run(cmd, capture_output=True, text=True, cwd=str(DATA))
+     if r.returncode == 0 and out_path.exists():
+      encoded = True
+      break
+
+    if not encoded or not out_path.exists():
+     continue
+
+    clip_meta = probe(out_path)
+    result_info = {'status': 'done', 'file': clip_id, 'meta': clip_meta, 'srt': f'/text/{clip_id}/srt' if words else None}
+    (DATA / f'{clip_id}.json').write_text(json.dumps({
+     'source': sid,
+     'settings': {
+      'title': s_title,
+      'layout': f'normal-{aspect}',
+      'source_id': sid,
+      'start': s_start,
+      'end': s_end,
+      'aspect': aspect,
+      'words': words
+     },
+     'result': result_info
+    }, indent=2), encoding='utf-8')
+
+    clip_entry = {
+     'id': clip_id,
+     'title': s_title,
+     'start': round(s_start, 1),
+     'end': round(s_end, 1),
+     'duration': round(clip_dur, 1),
+     'aspect': aspect,
+     'url': f'/media/{clip_id}',
+     'download_url': f'/download/{clip_id}.mp4',
+     'file': f'{clip_id}.mp4'
+    }
+    generated_clips.append(clip_entry)
+    state[parent_job]['clips'] = list(generated_clips)
+
+   state[parent_job].update(
+    status='done', progress=1.0, stage='ClipCut Complete!',
+    clips=generated_clips, total_clips=len(generated_clips)
+   )
+  except Exception as e:
+   state[parent_job].update(status='error', error=str(e)[:300])
+
+ threading.Thread(target=normal_worker, daemon=True).start()
+ return {'job': parent_job}
 from reedit import attach as attach_reedit
 attach_reedit(app,DATA,state,probe,export,app.neon['save'])
 

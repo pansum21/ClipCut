@@ -4,36 +4,34 @@
   <meta charset="utf-8">
   <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>PANSUM ClipCut · AI Viral Clip Engine</title>
-  <link rel="stylesheet" href="/assets/style.css?v=20261122-rect-layout-v3">
+  <title>ClipCut Studio · AI Viral Clip Engine</title>
+  <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
+  <link rel="stylesheet" href="/assets/style.css?v=20261201-clipcut-v1">
 </head>
 <body>
 
 <aside class="sidebar">
   <a class="brand" href="/">
     <div class="brand-icon">
-      <img src="/assets/pansum_logo.svg" alt="PANSUM ClipCut Logo" style="width:100%;height:100%;display:block;border-radius:10px;">
+      <img src="/assets/clipcut_logo.png" alt="ClipCut Studio Logo" style="width:100%;height:100%;display:block;border-radius:10px;">
     </div>
-    <div>PANSUM CLIPCUT<small id="i18n-brand-sub">AI VIRAL CLIP ENGINE</small></div>
+    <div style="line-height:1.2;">
+      <span style="font-weight:900;letter-spacing:0.02em;">CLIPCUT</span> <small class="brand-studio-badge">Studio</small>
+      <small id="i18n-brand-sub" style="display:block;">AI VIRAL CLIP ENGINE</small>
+    </div>
   </a>
   <div class="nav-label" id="i18n-nav-ws">WORKSPACE</div>
-  <button class="nav active" data-view="home" id="i18n-nav-home">🏠 &nbsp; Home / Overview</button>
-  <button class="nav" data-view="editor" id="i18n-nav-editor">◫ &nbsp; Create clips</button>
-  <div class="sub-steps" id="editor-sub-steps" hidden>
-    <a href="#step-01" class="step-link active" data-step="step-01"><span class="step-num">01</span> <span id="i18n-substep-1">Bring video</span></a>
-    <a href="#step-02" class="step-link" data-step="step-02"><span class="step-num">02</span> <span id="i18n-substep-2">Format</span></a>
-    <a href="#step-03" class="step-link" data-step="step-03"><span class="step-num">03</span> <span id="i18n-substep-3">Framing</span></a>
-    <a href="#step-04" class="step-link" data-step="step-04"><span class="step-num">04</span> <span id="i18n-substep-4">Voice &amp; Subs</span></a>
-    <a href="#style-panel" class="step-link" data-step="style-panel"><span class="step-num">05</span> <span id="i18n-substep-5">Style &amp; Extras</span></a>
-  </div>
+  <button class="nav active" data-view="home" id="i18n-nav-home">🏠 &nbsp; Home &amp; Guide</button>
+  <button class="nav" data-view="editor" id="i18n-nav-editor">🎮 &nbsp; Streamer ClipCut</button>
+  <button class="nav" data-view="normal" id="i18n-nav-normal">✂ &nbsp; Video ClipCut</button>
   <button class="nav" data-view="downloader" id="i18n-nav-downloader">📥 &nbsp; Link Downloader</button>
   <button class="nav" data-view="library" id="i18n-nav-library">▦ &nbsp; My clips <span id="library-count">0</span></button>
-  <button class="nav" data-view="guide" id="i18n-nav-guide">📖 &nbsp; Studio Guide &amp; Blog</button>
+  <button class="nav" data-view="guide" id="i18n-nav-guide" style="display:none;">📖 &nbsp; Studio Guide &amp; Blog</button>
   <button class="side-report" id="report-side" type="button">⚑ <span id="i18n-report-btn">Report a problem</span><small id="i18n-report-sub">Submit feedback or issue report</small></button>
   
   <div class="signature">
     <span id="i18n-sig-title">BUILT FOR THE NEXT VIRAL HIT.</span>
-    <small>by <a href="https://www.instagram.com/PANDEY_SUMIT21/" target="_blank" rel="noopener" style="color:inherit;display:inline-flex;align-items:center;gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg> <b>Sumit Pandey (PANSUM)</b></a> · <a href="https://github.com/pansum21/PANSUM-ClipCut" target="_blank" rel="noopener" style="color:inherit">open-source</a></small>
+    <small>by <a href="https://www.instagram.com/PANDEY_SUMIT21/" target="_blank" rel="noopener" style="color:inherit;display:inline-flex;align-items:center;gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg> <b>Sumit Pandey (PANSUM)</b></a> · <a href="https://github.com/pansum21/ClipCut" target="_blank" rel="noopener" style="color:inherit">open-source</a></small>
   </div>
 </aside>
 
@@ -45,10 +43,10 @@
         <div class="theme-switch" style="display:inline-flex;align-items:center;gap:6px;">
           <label for="bg-theme-select" style="font-size:12px;font-weight:700;color:#64748b;margin:0;">🎨 <span id="i18n-bg-lbl">Theme:</span></label>
           <select id="bg-theme-select" class="theme-dropdown" style="padding:6px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;color:#334155;cursor:pointer;outline:none;">
-            <option value="plain-slate" selected>Plain Slate (सादा - नो ग्लेयर)</option>
-            <option value="pure-white">Pure White (सफेद)</option>
-            <option value="warm-neutral">Warm Neutral (सॉफ्ट)</option>
-            <option value="matte-dark">Matte Dark (डार्क मैट)</option>
+            <option value="plain-slate" id="opt-theme-slate" selected>Plain Slate</option>
+            <option value="pure-white" id="opt-theme-white">Pure White</option>
+            <option value="warm-neutral" id="opt-theme-warm">Warm Neutral</option>
+            <option value="matte-dark" id="opt-theme-dark">Matte Dark</option>
           </select>
         </div>
         <div class="lang-switch">
@@ -57,7 +55,7 @@
         </div>
       </div>
       <div class="hero-center">
-        <div class="eyebrow" id="i18n-eyebrow">PANSUM AI CLIPCUT</div>
+        <div class="eyebrow" id="i18n-eyebrow">CLIPCUT STUDIO</div>
         <h1 id="i18n-headline">Long video. <em>Big moments.</em></h1>
         <p id="i18n-main-desc">Paste a link. Get captioned 9:16 clips in about two minutes. Free, local, open-source.</p>
         
@@ -69,7 +67,7 @@
         </div>
 
         <div class="social-capsules hero-capsules">
-          <a class="capsule gh" href="https://github.com/pansum21/PANSUM-ClipCut" target="_blank" rel="noopener">
+          <a class="capsule gh" href="https://github.com/pansum21/ClipCut" target="_blank" rel="noopener">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:inline-block"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
             ★ Star on GitHub · pansum21
           </a>
@@ -78,6 +76,7 @@
             Follow @PANDEY_SUMIT21
           </a>
           <button class="capsule don" id="donate">♥ Support via UPI / Dodo</button>
+          <button class="capsule" type="button" style="background:#f5f3ff;border:1px solid #ddd6fe;color:#7c3aed;font-weight:700;cursor:pointer;" onclick="document.getElementById('home-guide-section').scrollIntoView({behavior:'smooth'})">📖 <span id="i18n-hero-guide-btn">Studio Guide &amp; Blogs ↓</span></button>
         </div>
       </div>
 
@@ -110,7 +109,7 @@
       </div>
 
       <dialog id="donate-dialog">
-        <b id="i18n-modal-title" style="font-size:18px;color:#7c3aed;display:block;margin-bottom:6px;">Support PANSUM ClipCut Development ♥</b>
+        <b id="i18n-modal-title" style="font-size:18px;color:#7c3aed;display:block;margin-bottom:6px;">Support ClipCut Studio Development ♥</b>
         <p id="i18n-modal-desc" style="font-size:13px;color:#475569;margin-bottom:14px;">Scan with Google Pay, PhonePe, Paytm, or BHIM to donate in INR (0% fee), or use Dodo Payments globally.</p>
         
         <div style="background:#fff;padding:10px;border-radius:10px;display:inline-block;margin-bottom:12px;box-shadow:0 4px 15px rgba(0,0,0,0.08);border:1px solid #e2e8f0;">
@@ -130,7 +129,7 @@
           <a id="don-dodo" href="https://dodo.pe/pansum-clipper" target="_blank" rel="noopener" style="display:block;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;padding:8px 16px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:13px;">🌐 Pay via Dodo Payments ($1 - $5+)</a>
         </div>
         
-        <p class="muted" id="i18n-modal-star-note" style="margin-top:12px;font-size:11px;">Cannot donate? A ⭐ on <a href="https://github.com/pansum21/PANSUM-ClipCut" target="_blank" rel="noopener" style="color:#7c3aed;font-weight:700;">GitHub</a> helps just as much. Thank you!</p>
+        <p class="muted" id="i18n-modal-star-note" style="margin-top:12px;font-size:11px;">Cannot donate? A ⭐ on <a href="https://github.com/pansum21/ClipCut" target="_blank" rel="noopener" style="color:#7c3aed;font-weight:700;">GitHub</a> helps just as much. Thank you!</p>
         <button id="don-close" type="button" style="margin-top:8px;background:#e2e8f0;color:#1e293b;border:none;padding:6px 20px;border-radius:6px;cursor:pointer;font-weight:600;">Close</button>
       </dialog>
     </header>
@@ -153,24 +152,98 @@
         <p style="margin:0;font-size:13px;line-height:1.6;color:#64748b;">Auto-zooms (1.12x) on high-energy moments and punchlines, pulling the viewer's gaze right into the action, inspired by top short-form editing styles.</p>
       </div>
     </div>
-  </section>
 
-  <div class="readiness" id="readiness" role="status" aria-label="System check"></div>
+    <!-- Studio Mastery Guide & Creator Blog Section (Integrated directly inside Home & Guide) -->
+    <section id="home-guide-section" class="home-guide-section" style="margin-top:36px;border-top:1.5px solid #e2e8f0;padding-top:28px;">
+      <div style="margin-bottom:20px;">
+        <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:6px;">MASTER THE STUDIO</span>
+        <h2 style="font-size:24px;font-weight:800;color:#0f172a;margin:0;" id="i18n-guide-title">Studio Mastery Guide &amp; <em>Creator Blog</em></h2>
+        <p class="muted" style="margin:4px 0 0;font-size:14px;" id="i18n-guide-desc">Every single step, viral clipping technique, and automation architecture explained in plain detail.</p>
+      </div>
+
+      <div class="guide-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(340px, 1fr));gap:20px;">
+        <!-- Article 1: 5-step workflow -->
+        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+          <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:10px;">STEP-BY-STEP WORKFLOW</span>
+          <h3 style="margin:0 0 10px;font-size:16px;color:#0f172a;">1 · The 5-Step Viral Engine Architecture</h3>
+          <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:12px;">Why does ClipCut Studio follow this exact sequence? Because professional short-form mastering requires a strict dependency flow:</p>
+          <ul style="font-size:12px;line-height:1.75;color:#334155;padding-left:18px;margin:0 0 12px;">
+            <li><b>01 Bring video:</b> Input your YouTube/Twitch link or raw video. Extracts video metadata and speech tracks in 5s.</li>
+            <li><b>02 Format:</b> Lock your canvas (9:16 Shorts / 1:1 / 16:9) and set high-clarity <b>1440p (2K)</b> with Lanczos filters.</li>
+            <li><b>03 Framing:</b> Split streamers: camera box on face, gameplay box on action.</li>
+            <li><b>04 Voice &amp; Subs:</b> Auto-transcribe into GTA Neon, Hormozi, or MrBeast pop captions.</li>
+            <li><b>05 Style &amp; Extras:</b> Background padding, branding watermark logo, and outro ribbon.</li>
+          </ul>
+          <div style="background:#f8fafc;padding:10px 14px;border-radius:10px;border-left:4px solid #7c3aed;font-size:12px;color:#64748b;">
+            💡 <b>Casual Users:</b> Just paste the link and click <b>⚡ Make clips</b> in Step 01 to do all 5 steps in 1-click!
+          </div>
+        </article>
+
+        <!-- Article 2: 1440p -->
+        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+          <span style="display:inline-block;padding:3px 10px;background:#e0f2fe;color:#0284c7;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:10px;">VIDEO ENGINEERING</span>
+          <h3 style="margin:0 0 10px;font-size:16px;color:#0f172a;">2 · 1440p (2K QHD) &amp; 4K Lanczos Mastering</h3>
+          <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:12px;">Why do 1080p clips look blurry on YouTube Shorts and Instagram? Because platforms aggressively re-compress low-resolution uploads.</p>
+          <ul style="font-size:12px;line-height:1.75;color:#334155;padding-left:18px;margin:0 0 12px;">
+            <li><b>The YouTube Codec Secret:</b> Videos uploaded at 1440p+ receive the premium <code>VP09 / AV01</code> codec instead of generic <code>AVC1</code>.</li>
+            <li><b>Lanczos Sinc Filter:</b> Up-scales pixel grids smoothly without blur or fuzzy edge artifacts.</li>
+            <li><b>Constant Quality 18 (CQ 18):</b> Master-grade high bitrate encoding guarantees zero compression macro-blocking on gaming action.</li>
+          </ul>
+          <div style="background:#f0fdf4;padding:10px 14px;border-radius:10px;border-left:4px solid #22c55e;font-size:12px;color:#166534;">
+            🚀 <b>Hardware Accelerated:</b> Renders on your local AMD / NVIDIA GPU in under 4 seconds!
+          </div>
+        </article>
+
+        <!-- Article 3: Chat Spike -->
+        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+          <span style="display:inline-block;padding:3px 10px;background:#fef3c7;color:#d97706;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:10px;">STREAMER SPECIALTY</span>
+          <h3 style="margin:0 0 10px;font-size:16px;color:#0f172a;">3 · Live Chat Spike Detection &amp; ⚡ Punch-Zoom</h3>
+          <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:12px;">How does ClipCut Studio identify viral moments from 3-hour Twitch / YouTube streams automatically?</p>
+          <ul style="font-size:12px;line-height:1.75;color:#334155;padding-left:18px;margin:0 0 12px;">
+            <li><b>Chat Velocity Monitoring:</b> When chat spikes (e.g. "LOL", "OMG", "W", "CLIP IT"), it automatically cuts 24s before and 14s after the spike.</li>
+            <li><b>Dynamic Punch-Zoom:</b> When sound energy rises, a 1.12x punch zoom activates to pull the viewer's focus right into the streamer's reaction.</li>
+            <li><b>Motion + Explosion Cues:</b> Optical flow sensors detect sudden flashes, boss battles, or victory screens.</li>
+          </ul>
+          <div style="background:#fffbeb;padding:10px 14px;border-radius:10px;border-left:4px solid #f59e0b;font-size:12px;color:#92400e;">
+            🎮 <b>Compatible:</b> Twitch, Kick, and YouTube Gaming livestreams.
+          </div>
+        </article>
+
+        <!-- Article 4: Auto-Posting -->
+        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+          <span style="display:inline-block;padding:3px 10px;background:#fce7f3;color:#db2777;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:10px;">AUTO-POSTING AUTOMATION</span>
+          <h3 style="margin:0 0 10px;font-size:16px;color:#0f172a;">4 · YouTube Shorts &amp; Instagram Reels Auto-Publishing</h3>
+          <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:12px;">Can your exported clips publish directly to your social channels automatically? Yes! Here is the architecture:</p>
+          <ul style="font-size:12px;line-height:1.75;color:#334155;padding-left:18px;margin:0 0 12px;">
+            <li><b>YouTube Data API v3:</b> Secure OAuth2 token connection uploads completed vertical MP4s directly as YouTube Shorts with tags and title.</li>
+            <li><b>Meta Graph API:</b> Uploads video to Instagram Reels container via Content Publishing API without phone apps.</li>
+            <li><b>TikTok Content API:</b> Direct post integration publishes to TikTok Creator accounts.</li>
+          </ul>
+          <div style="background:#fdf2f8;padding:10px 14px;border-radius:10px;border-left:4px solid #ec4899;font-size:12px;color:#9d174d;">
+            ⚙ <b>Local Security:</b> Tokens stay stored exclusively on your own computer in encrypted JSON.
+          </div>
+        </article>
+
+        <!-- Article 5: Streamer Split -->
+        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+          <span style="display:inline-block;padding:3px 10px;background:#f3e8ff;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:10px;">CREATOR MASTERCLASS</span>
+          <h3 style="margin:0 0 10px;font-size:16px;color:#0f172a;">5 · Streamer Split: Facecam &amp; Gameplay Alignment</h3>
+          <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:12px;">The human brain focuses on facial expressions within 150 milliseconds of watching a vertical video.</p>
+          <ul style="font-size:12px;line-height:1.75;color:#334155;padding-left:18px;margin:0 0 12px;">
+            <li><b>Rule of Facecam Placement:</b> Keep the camera box in the upper 32% of the screen. Viewers' thumbs won't cover it.</li>
+            <li><b>Gameplay Crop:</b> Center the primary HUD, crosshair, or action center so the viewer immediately understands the context.</li>
+            <li><b>Audio Ducking:</b> Gameplay audio is automatically ducked by 4dB whenever the streamer speaks, keeping voices crystal-clear.</li>
+          </ul>
+          <div style="background:#faf5ff;padding:10px 14px;border-radius:10px;border-left:4px solid #a855f7;font-size:12px;color:#6b21a8;">
+            🎯 <b>Pre-configured:</b> Choose from 6 ready-to-use presets (TL, TR, BL, BR, BC, or None).
+          </div>
+        </article>
+      </div>
+    </section>
+  </section>
 
   <!-- STUDIO WORKSPACE (STEPS 01 TO 05) -->
   <section id="editor-view" hidden>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding:12px 18px;background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;flex-wrap:wrap;gap:10px;">
-      <button class="back-home-btn" id="back-home-btn" type="button" style="margin:0;" onclick="document.querySelector('[data-view=\'home\']').click()"><span id="i18n-back-overview">← Back to Overview</span></button>
-      <div style="display:flex;align-items:center;gap:12px;">
-        <select id="bg-theme-select-studio" class="theme-dropdown" style="padding:6px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;color:#334155;cursor:pointer;outline:none;">
-          <option value="plain-slate" selected>🎨 Plain Slate (सादा स्लेट)</option>
-          <option value="pure-white">⚪ Pure White (सफेद)</option>
-          <option value="warm-neutral">🌾 Warm Neutral (सॉफ्ट)</option>
-          <option value="matte-dark">🌑 Matte Dark (डार्क मैट)</option>
-        </select>
-        <div style="font-size:12px;font-weight:700;color:#7c3aed;background:#f3e8ff;padding:4px 12px;border-radius:999px;border:1px solid #d8b4fe;">STUDIO WORKSPACE · 5-STEP ENGINE</div>
-      </div>
-    </div>
     <!-- STEP 01 -->
     <section class="panel import-panel" id="step-01">
       <div class="section-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -186,6 +259,27 @@
         <input id="srcq" type="hidden" value="1080">
         <button class="primary" id="link">Get preview ↗</button>
         <button class="primary make" id="make">⚡ Make clips</button>
+      </div>
+
+      <!-- Live Source Video Preview Card (Streamer ClipCut) -->
+      <div id="editor-preview-card" style="display:none;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 4px 16px rgba(0,0,0,0.04);">
+        <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
+          <div style="position:relative;width:220px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0f172a;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.12);">
+            <img id="editor-preview-thumb" src="" alt="Video preview thumbnail" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <video id="editor-preview-vid" src="" controls style="display:none;width:100%;height:100%;object-fit:cover;"></video>
+            <span id="editor-preview-dur" style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.85);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;">–:–</span>
+          </div>
+          <div style="flex:1;min-width:240px;">
+            <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:8px;">
+              ✓ <span id="editor-preview-badge">Video Loaded &amp; Ready</span>
+            </div>
+            <h3 id="editor-preview-title" style="font-size:17px;font-weight:800;color:#0f172a;line-height:1.35;margin:0 0 6px;">Video Title</h3>
+            <div style="font-size:13px;color:#64748b;display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+              <span>👤 <b id="editor-preview-author" style="color:#334155;">Channel / Creator</b></span>
+              <span>⏱ <span id="editor-preview-meta">Full Quality · Ready</span></span>
+            </div>
+          </div>
+        </div>
       </div>
       <div id="clip-flow-status" style="display:none;margin-top:12px;padding:12px 16px;background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:12px;font-size:13px;font-weight:600;color:#0369a1;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -270,7 +364,7 @@
     <!-- AI TRANSCRIPT PANEL -->
     <details class="panel" id="ai-panel">
       <summary><b id="i18n-ai-b">🤖 Long stream? Let a free chatbot pick the moments</b> <span class="pill">NEW</span></summary>
-      <p class="muted" id="i18n-ai-muted">A chatbot given a 9-hour transcript only really reads the start. So: split the transcript into small parts, paste each part into any free chatbot (Gemini, ChatGPT, Claude…), paste its answers back here, and PANSUM ClipCut downloads only those sections and makes the clips. Needs a YouTube video with captions. Nothing is sent anywhere by PANSUM ClipCut.</p>
+      <p class="muted" id="i18n-ai-muted">A chatbot given a 9-hour transcript only really reads the start. So: split the transcript into small parts, paste each part into any free chatbot (Gemini, ChatGPT, Claude…), paste its answers back here, and ClipCut Studio downloads only those sections and makes the clips. Needs a YouTube video with captions. Nothing is sent anywhere by ClipCut Studio.</p>
       <div class="url-row">
         <input id="ai-url" type="text" placeholder="YouTube video link (a finished stream or video)">
         <button class="primary" id="ai-split">1 · Split into parts</button>
@@ -319,7 +413,7 @@
         <input id="creator-url" type="text" placeholder="Twitch name (kaicenat) or Twitch / YouTube channel link (youtube.com/@name)">
         <button class="primary" id="creator-add">+ Add creator</button>
       </div>
-      <div class="import-note" id="i18n-creators-note">PANSUM ClipCut checks every minute. When a creator on your list goes live, it records the stream and clips the chat spikes with the layout, facecam boxes and caption style you had selected when you added them. Unattended recordings stop after 3 hours.</div>
+      <div class="import-note" id="i18n-creators-note">ClipCut Studio checks every minute. When a creator on your list goes live, it records the stream and clips the chat spikes with the layout, facecam boxes and caption style you had selected when you added them. Unattended recordings stop after 3 hours.</div>
       <div id="creator-note" class="muted"></div>
       <div id="creator-list"></div>
     </section>
@@ -455,24 +549,59 @@
       </div>
       <div class="workspace">
         <div class="source-side">
-          <div class="toolbar">
-            <button id="cam" class="active">▣ Facecam area</button>
-            <button id="game">▣ Gameplay area</button>
-            <button id="save">Save layout</button>
-            <button id="load">Load layout</button>
-          </div>
-          <div class="side-head">
-            <b id="i18n-srcframe-b">Source frame</b>
-            <small id="i18n-srcframe-s">Draw the facecam and gameplay boxes</small>
-          </div>
-          <div class="canvas-wrap">
-            <canvas id="source" width="960" height="540"></canvas>
-            <div id="empty-source">
-              <span id="i18n-empty-src-b">Your preview frames appear here.</span>
-              <small id="i18n-empty-src-s">Draw the facecam and gameplay boxes directly on a frame.</small>
+          <div class="toolbar" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="cam" class="active">▣ Facecam area</button>
+              <button id="game">▣ Gameplay area</button>
+              <button id="save">Save layout</button>
+              <button id="load">Load layout</button>
+            </div>
+            <div class="s3-view-switch" style="display:inline-flex;background:#f1f5f9;border-radius:10px;padding:3px;border:1px solid #cbd5e1;">
+              <button type="button" id="s3-btn-split" class="s3-toggle-btn active" style="padding:6px 12px;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;background:#7c3aed;color:#fff;">⊞ Side-by-Side</button>
+              <button type="button" id="s3-btn-canvas" class="s3-toggle-btn" style="padding:6px 12px;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;background:transparent;color:#475569;">▣ Framing Only</button>
+              <button type="button" id="s3-btn-player" class="s3-toggle-btn" style="padding:6px 12px;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;background:transparent;color:#475569;">▶ Player Only</button>
             </div>
           </div>
-          <details class="cam-look" id="cam-look">
+
+          <!-- Video Dual Grid / Containers -->
+          <div class="source-dual-wrap s3-split" id="source-dual-wrap">
+            <!-- Box 1: Source Framing Canvas -->
+            <div class="canvas-wrap" id="s3-canvas-box">
+              <div class="side-head">
+                <b id="i18n-srcframe-b">Source frame</b>
+                <small id="i18n-srcframe-s">Draw the facecam and gameplay boxes</small>
+              </div>
+              <div class="canvas-inner" style="position:relative;width:100%;display:flex;justify-content:center;align-items:center;background:#090d16;border-radius:12px;overflow:hidden;">
+                <canvas id="source" width="960" height="540"></canvas>
+                <div id="empty-source">
+                  <span id="i18n-empty-src-b">Your preview frames appear here.</span>
+                  <small id="i18n-empty-src-s">Draw the facecam and gameplay boxes directly on a frame.</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Box 2: Source Player & Playback -->
+            <div class="player-card" id="s3-player-box">
+              <div class="player-head">
+                <b id="i18n-player-b">Source player</b>
+                <small id="i18n-player-s">Play, then set Start / End below</small>
+              </div>
+              <div class="player-inner" style="position:relative;width:100%;display:flex;justify-content:center;align-items:center;background:#000;border-radius:12px;overflow:hidden;">
+                <video id="video" controls preload="metadata"></video>
+              </div>
+            </div>
+          </div>
+
+          <!-- Universal Range & Facecam Size Controls -->
+          <div class="timing-controls-card" style="margin-top:14px;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:14px 18px;box-shadow:0 2px 8px rgba(0,0,0,0.02);">
+            <div class="range-row" style="margin:0;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;">
+              <label id="i18n-start-lbl">Start / sec<input id="start" type="number" value="0" min="0" step=".1"></label>
+              <label id="i18n-end-lbl">End / sec<input id="end" type="number" value="30" min="0" step=".1"></label>
+              <label id="height-control"><span id="i18n-facesize-lbl">Face size</span> <span id="height-value">32%</span><input id="top" type="range" min="20" max="50" value="32"></label>
+            </div>
+          </div>
+
+          <details class="cam-look" id="cam-look" style="margin-top:12px;">
             <summary><b id="i18n-camlook-b">Facecam look</b> <small id="i18n-camlook-s">contrast, brightness, colour, clarity (facecam only)</small></summary>
             <div class="controls">
               <label>Contrast <output id="cam-contrast-o">1.00</output><input id="cam-contrast" type="range" min="0.5" max="2" step="0.05" value="1"></label>
@@ -482,18 +611,6 @@
               <button class="secondary" id="cam-reset" type="button">Reset</button>
             </div>
           </details>
-          <div class="player-card">
-            <div class="player-head">
-              <b id="i18n-player-b">Source player</b>
-              <small id="i18n-player-s">Play, then set Start / End below</small>
-            </div>
-            <video id="video" controls preload="metadata"></video>
-            <div class="range-row">
-              <label id="i18n-start-lbl">Start / sec<input id="start" type="number" value="0" min="0" step=".1"></label>
-              <label id="i18n-end-lbl">End / sec<input id="end" type="number" value="30" min="0" step=".1"></label>
-              <label id="height-control"><span id="i18n-facesize-lbl">Face size</span> <span id="height-value">32%</span><input id="top" type="range" min="20" max="50" value="32"></label>
-            </div>
-          </div>
         </div>
         <aside class="preview-side">
           <div class="eyebrow" id="i18n-vertcut-eyebrow">YOUR VERTICAL CUT</div>
@@ -645,7 +762,7 @@
       </div>
       <button id="batch">Export video highlights</button>
       <button class="primary" id="export">Export clip ↗</button>
-      <a id="download" class="download" hidden download="pansum-clipcut.mp4">↓ Download MP4</a>
+      <a id="download" class="download" hidden download="clipcut-studio.mp4">↓ Download MP4</a>
       <a id="srt" hidden>↓ Subtitles SRT</a>
       <a id="vtt" hidden>↓ WebVTT</a>
     </section>
@@ -653,11 +770,6 @@
 
   <!-- DEDICATED LINK DOWNLOADER VIEW -->
   <section id="downloader-view" hidden>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding:12px 18px;background:#f8fafc;border-radius:14px;border:1px solid #e2e8f0;">
-      <button class="back-home-btn" type="button" style="margin:0;" onclick="document.querySelector('[data-view=\'home\']').click()"><span>← Back to Overview</span></button>
-      <div style="font-size:12px;font-weight:700;color:#0284c7;background:#e0f2fe;padding:4px 12px;border-radius:999px;border:1px solid #bae6fd;">UNIVERSAL MEDIA DOWNLOADER</div>
-    </div>
-
     <section class="panel downloader-panel" style="max-width:880px;margin:0 auto 30px;">
       <div class="section-head" style="margin-bottom:18px;">
         <div>
@@ -666,89 +778,375 @@
         </div>
       </div>
 
-      <!-- URL Input Box -->
-      <div class="dl-url-box" style="display:flex;gap:10px;margin-bottom:20px;">
-        <input id="dl-url-input" type="url" placeholder="Paste link here (e.g. https://www.youtube.com/watch?v=...)" style="flex:1;padding:14px 18px;font-size:15px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;outline:none;">
-        <button class="primary" id="dl-fetch-btn" type="button" style="padding:14px 24px;font-size:15px;font-weight:700;background:linear-gradient(135deg,#0284c7,#0369a1);border:none;border-radius:12px;color:#fff;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(2,132,199,0.3);">🔍 <span id="i18n-dl-fetch">Fetch Video</span></button>
+      <!-- Tabs: Single Link vs Batch Links -->
+      <div style="display:flex;gap:12px;margin-bottom:20px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">
+        <button type="button" id="dl-tab-single" class="active" style="padding:10px 18px;border-radius:10px;border:none;background:#0284c7;color:#fff;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;">🔗 Single Link</button>
+        <button type="button" id="dl-tab-batch" style="padding:10px 18px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#475569;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;">📋 Batch Multi-Link</button>
       </div>
 
-      <div id="dl-status-banner" style="display:none;padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:14px;font-weight:600;"></div>
+      <!-- SINGLE LINK CONTAINER -->
+      <div id="dl-single-container">
+        <!-- URL Input Box -->
+        <div class="dl-url-box" style="display:flex;gap:10px;margin-bottom:20px;">
+          <input id="dl-url-input" type="url" placeholder="Paste link here (e.g. https://www.youtube.com/watch?v=...)" style="flex:1;padding:14px 18px;font-size:15px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;outline:none;">
+          <button class="primary" id="dl-fetch-btn" type="button" style="padding:14px 24px;font-size:15px;font-weight:700;background:linear-gradient(135deg,#0284c7,#0369a1);border:none;border-radius:12px;color:#fff;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(2,132,199,0.3);">🔍 <span id="i18n-dl-fetch">Fetch Video</span></button>
+        </div>
 
-      <!-- Preview Card (hidden until fetched) -->
-      <div id="dl-preview-card" style="display:none;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:18px;padding:22px;margin-bottom:24px;">
-        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;">
-          <div style="position:relative;width:240px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0f172a;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-            <img id="dl-thumb" src="" alt="Video thumbnail" style="width:100%;height:100%;object-fit:cover;">
-            <span id="dl-duration-badge" style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.85);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;">–:–</span>
-          </div>
-          <div style="flex:1;min-width:260px;">
-            <h3 id="dl-title" style="font-size:18px;font-weight:800;color:#0f172a;line-height:1.35;margin-bottom:8px;">Video Title</h3>
-            <div style="font-size:13px;color:#64748b;display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
-              <span>👤 <b id="dl-uploader" style="color:#334155;">Channel</b></span>
-              <span>👁 <span id="dl-views">0 views</span></span>
+        <div id="dl-status-banner" style="display:none;padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:14px;font-weight:600;"></div>
+
+        <!-- Preview Card (hidden until fetched) -->
+        <div id="dl-preview-card" style="display:none;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:18px;padding:22px;margin-bottom:24px;">
+          <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;">
+            <div style="position:relative;width:240px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0f172a;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+              <img id="dl-thumb" src="" alt="Video thumbnail" style="width:100%;height:100%;object-fit:cover;">
+              <span id="dl-duration-badge" style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.85);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;">–:–</span>
             </div>
-
-            <!-- Mode Selector: Video vs Audio -->
-            <div style="margin-bottom:16px;">
-              <label style="display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:8px;" id="i18n-dl-type-lbl">DOWNLOAD TYPE</label>
-              <div style="display:flex;gap:10px;">
-                <button type="button" id="dl-mode-video" class="dl-mode-pill active" style="flex:1;padding:10px 14px;border-radius:10px;border:2px solid #0284c7;background:#f0f9ff;color:#0369a1;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">📹 <span id="i18n-dl-vid-opt">Video + Audio (MP4)</span></button>
-                <button type="button" id="dl-mode-audio" class="dl-mode-pill" style="flex:1;padding:10px 14px;border-radius:10px;border:2px solid #e2e8f0;background:#fff;color:#64748b;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">🎵 <span id="i18n-dl-aud-opt">Audio Only (MP3)</span></button>
+            <div style="flex:1;min-width:260px;">
+              <h3 id="dl-title" style="font-size:18px;font-weight:800;color:#0f172a;line-height:1.35;margin-bottom:8px;">Video Title</h3>
+              <div style="font-size:13px;color:#64748b;display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
+                <span>👤 <b id="dl-uploader" style="color:#334155;">Channel</b></span>
+                <span>👁 <span id="dl-views">0 views</span></span>
               </div>
-            </div>
 
-            <!-- Quality Selectors -->
-            <div id="dl-video-quality-wrap" style="margin-bottom:20px;">
-              <label style="display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:8px;" id="i18n-dl-vidq-lbl">VIDEO RESOLUTION / QUALITY</label>
-              <select id="dl-video-quality" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;font-size:14px;font-weight:600;color:#0f172a;outline:none;">
-                <option value="best" selected>🌟 Best Available (Original Quality / 4K / 1080p)</option>
-                <option value="1080">1080p Full HD (Crisp, High Quality)</option>
-                <option value="720">720p HD (Fast download)</option>
-                <option value="480">480p SD (Data Saver)</option>
-                <option value="360">360p Compact</option>
-              </select>
-            </div>
-
-            <div id="dl-audio-quality-wrap" style="display:none;margin-bottom:20px;">
-              <label style="display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:8px;" id="i18n-dl-audq-lbl">AUDIO BITRATE / QUALITY (MP3)</label>
-              <select id="dl-audio-quality" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;font-size:14px;font-weight:600;color:#0f172a;outline:none;">
-                <option value="320" selected>🎧 320 kbps (Ultra High Fidelity Studio MP3)</option>
-                <option value="256">256 kbps (High Quality MP3)</option>
-                <option value="192">192 kbps (Standard Quality MP3)</option>
-                <option value="128">128 kbps (Compact Audio MP3)</option>
-              </select>
-            </div>
-
-            <!-- Download Action Button -->
-            <button id="dl-start-btn" type="button" style="width:100%;padding:14px 20px;background:linear-gradient(135deg,#7c3aed,#9333ea);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(124,58,237,0.35);display:flex;align-items:center;justify-content:center;gap:8px;">
-              <span id="i18n-dl-start-text">⬇ Download Now</span>
-            </button>
-
-            <!-- Progress Track -->
-            <div id="dl-progress-box" style="display:none;margin-top:16px;">
-              <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#475569;margin-bottom:6px;">
-                <span id="dl-progress-status">Downloading...</span>
-                <span id="dl-progress-percent">0%</span>
+              <!-- Mode Selector: Video vs Audio -->
+              <div style="margin-bottom:16px;">
+                <label style="display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:8px;" id="i18n-dl-type-lbl">DOWNLOAD TYPE</label>
+                <div style="display:flex;gap:10px;">
+                  <button type="button" id="dl-mode-video" class="dl-mode-pill active" style="flex:1;padding:12px 14px;border-radius:10px;border:2px solid #0284c7;background:#0284c7;color:#ffffff;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 12px rgba(2,132,199,0.35);">📹 <span id="i18n-dl-vid-opt">Video + Audio (MP4)</span></button>
+                  <button type="button" id="dl-mode-audio" class="dl-mode-pill" style="flex:1;padding:12px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#64748b;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">🎵 <span id="i18n-dl-aud-opt">Audio Only (MP3)</span></button>
+                </div>
               </div>
-              <div style="width:100%;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
-                <div id="dl-progress-bar" style="width:5%;height:100%;background:linear-gradient(90deg,#0284c7,#7c3aed);transition:width 0.3s ease;"></div>
-              </div>
-            </div>
 
-            <!-- Ready / Download Links Box -->
-            <div id="dl-ready-box" style="display:none;margin-top:20px;padding:16px;background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;">
-              <div style="display:flex;align-items:center;gap:8px;color:#065f46;font-weight:800;font-size:15px;margin-bottom:12px;">
-                <span>✓ Ready for download!</span>
-                <small id="dl-file-size" style="font-weight:600;color:#047857;background:#d1fae5;padding:2px 8px;border-radius:6px;">– MB</small>
+              <!-- Quality Selectors -->
+              <div id="dl-video-quality-wrap" style="margin-bottom:20px;">
+                <label style="display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:8px;" id="i18n-dl-vidq-lbl">VIDEO RESOLUTION / QUALITY</label>
+                <select id="dl-video-quality" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;font-size:14px;font-weight:600;color:#0f172a;outline:none;">
+                  <option value="best" selected>🌟 Best Available (Original Quality / 4K / 1080p)</option>
+                  <option value="1080">1080p Full HD (Crisp, High Quality)</option>
+                  <option value="720">720p HD (Fast download)</option>
+                  <option value="480">480p SD (Data Saver)</option>
+                  <option value="360">360p Compact</option>
+                </select>
               </div>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <a id="dl-direct-link" href="#" download="" style="flex:1;min-width:180px;text-align:center;padding:12px 18px;background:#059669;color:#fff;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 4px 12px rgba(5,150,105,0.3);">⬇ Download File to PC</a>
-                <button id="dl-send-studio-btn" type="button" style="flex:1;min-width:180px;padding:12px 18px;background:#7c3aed;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,0.3);">⚡ Open in Clip Studio →</button>
-              </div>
-            </div>
 
+              <div id="dl-audio-quality-wrap" style="display:none;margin-bottom:20px;">
+                <label style="display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:8px;" id="i18n-dl-audq-lbl">AUDIO BITRATE / QUALITY (MP3)</label>
+                <select id="dl-audio-quality" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;font-size:14px;font-weight:600;color:#0f172a;outline:none;">
+                  <option value="320" selected>🎧 320 kbps (Ultra High Fidelity Studio MP3)</option>
+                  <option value="256">256 kbps (High Quality MP3)</option>
+                  <option value="192">192 kbps (Standard Quality MP3)</option>
+                  <option value="128">128 kbps (Compact Audio MP3)</option>
+                </select>
+              </div>
+
+              <!-- Download Action Button with Light Blue / Purple Mix -->
+              <button id="dl-start-btn" type="button" class="dl-action-gradient-btn" style="width:100%;padding:15px 22px;background:linear-gradient(135deg,#38bdf8 0%,#0284c7 40%,#7c3aed 100%);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 22px rgba(56,189,248,0.38);display:flex;align-items:center;justify-content:center;gap:10px;transition:all 0.25s ease;">
+                <span id="i18n-dl-start-text">⬇ Download Media Now</span>
+              </button>
+
+              <!-- Progress Track -->
+              <div id="dl-progress-box" style="display:none;margin-top:16px;">
+                <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#475569;margin-bottom:6px;">
+                  <span id="dl-progress-status">Downloading...</span>
+                  <span id="dl-progress-percent">0%</span>
+                </div>
+                <div style="width:100%;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+                  <div id="dl-progress-bar" style="width:5%;height:100%;background:linear-gradient(90deg,#38bdf8,#0284c7,#7c3aed);transition:width 0.3s ease;"></div>
+                </div>
+              </div>
+
+              <!-- Ready / Download Links Box -->
+              <div id="dl-ready-box" style="display:none;margin-top:20px;padding:18px;background:#ecfdf5;border:2px solid #6ee7b7;border-radius:16px;box-shadow:0 4px 18px rgba(16,185,129,0.12);">
+                <div style="display:flex;align-items:center;justify-content:space-between;color:#065f46;font-weight:800;font-size:15px;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+                  <span style="display:flex;align-items:center;gap:6px;">✓ <span id="i18n-dl-ready-title">Download Prepared Successfully!</span></span>
+                  <small id="dl-file-size" style="font-weight:700;color:#047857;background:#d1fae5;padding:3px 10px;border-radius:6px;border:1px solid #a7f3d0;">– MB</small>
+                </div>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                  <a id="dl-direct-link" href="#" download="" style="flex:1.2;min-width:200px;text-align:center;padding:14px 20px;background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#fff;border-radius:12px;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 6px 20px rgba(16,185,129,0.35);display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s ease;">⬇ Download Ready (Save File to PC)</a>
+                  <button id="dl-send-studio-btn" type="button" style="flex:1;min-width:180px;padding:14px 20px;background:linear-gradient(135deg,#7c3aed 0%,#9333ea 100%);color:#fff;border:none;border-radius:12px;font-weight:800;font-size:14.5px;cursor:pointer;box-shadow:0 6px 20px rgba(124,58,237,0.35);display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s ease;">🚀 Launch in Studio ClipCut →</button>
+                </div>
+              </div>
+
+            </div>
           </div>
         </div>
+      </div>
+
+      <!-- BATCH LINKS CONTAINER -->
+      <div id="dl-batch-container" style="display:none;">
+        <p style="font-size:13px;color:#64748b;margin-bottom:10px;">Paste multiple video links below (one link per line, up to 20 links at once):</p>
+        <textarea id="dl-batch-textarea" rows="5" placeholder="https://www.youtube.com/watch?v=...&#10;https://www.youtube.com/watch?v=...&#10;https://twitch.tv/..." style="width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font-family:monospace;font-size:13px;outline:none;margin-bottom:14px;"></textarea>
+        
+        <div style="display:flex;gap:14px;margin-bottom:16px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:200px;">
+            <label style="display:block;font-size:12px;font-weight:800;color:#475569;margin-bottom:6px;">BATCH DOWNLOAD FORMAT</label>
+            <select id="dl-batch-mode" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-weight:600;">
+              <option value="video">📹 Video + Audio (MP4)</option>
+              <option value="audio">🎵 Audio Only (MP3)</option>
+            </select>
+          </div>
+          <div style="flex:1;min-width:200px;">
+            <label style="display:block;font-size:12px;font-weight:800;color:#475569;margin-bottom:6px;">QUALITY TARGET</label>
+            <select id="dl-batch-quality" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-weight:600;">
+              <option value="best">🌟 Best Available (1080p / 4K)</option>
+              <option value="720">720p HD</option>
+              <option value="480">480p SD</option>
+              <option value="320">🎧 320 kbps (High Fidelity MP3)</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="dl-batch-start-btn" type="button" style="width:100%;padding:14px 20px;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(2,132,199,0.3);margin-bottom:20px;">⬇ Start Batch Download</button>
+
+        <div id="dl-batch-queue-wrap" style="display:none;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:16px;">
+          <h4 style="font-size:15px;font-weight:800;margin-bottom:12px;color:#0f172a;">Queue Status (<span id="dl-batch-count">0</span> items)</h4>
+          <div id="dl-batch-items-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- DEDICATED NORMAL VIDEO CLIPCUT VIEW -->
+  <section id="normal-view" hidden>
+    <section class="panel normal-clipcut-panel" style="max-width:960px;margin:0 auto 30px;">
+      <div class="section-head" style="margin-bottom:18px;">
+        <div>
+          <h2 style="font-size:24px;font-weight:800;color:#0f172a;margin-bottom:6px;">✂ <span id="i18n-nc-title">Video ClipCut</span></h2>
+          <p class="muted" style="margin:0;font-size:14px;" id="i18n-nc-subtitle">Cut any normal video, podcast, tutorial or long gameplay into viral vertical shorts or equal consecutive parts (15s, 30s, 60s, custom).</p>
+        </div>
+      </div>
+
+      <!-- Video Source Input -->
+      <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:20px;">
+        <label style="display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:10px;">STEP 1 · SELECT SOURCE VIDEO</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+          <input id="nc-url-input" type="url" placeholder="Paste YouTube, Twitch, Kick or public video link..." style="flex:1;min-width:280px;padding:12px 16px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;outline:none;font-size:14px;">
+          <label style="padding:12px 18px;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;cursor:pointer;font-weight:700;font-size:14px;color:#334155;display:flex;align-items:center;gap:6px;">
+            📁 Upload MP4 <input type="file" id="nc-file-input" accept="video/mp4,video/*" style="display:none;">
+          </label>
+          <button id="nc-sample-btn" type="button" style="padding:12px 18px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;color:#166534;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">🎮 <span>Try Sample Video (90s 1080p)</span></button>
+        </div>
+        <div id="nc-source-badge" style="display:none;font-size:12px;font-weight:700;color:#047857;background:#d1fae5;padding:6px 12px;border-radius:8px;">✓ Source loaded: <span id="nc-source-name">2e766f31dc71458c94ca728797a3890c.mp4</span></div>
+
+        <!-- Live Source Video Preview Card (Video ClipCut) -->
+        <div id="nc-preview-card" style="display:none;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:16px;padding:18px;margin-top:14px;box-shadow:0 4px 16px rgba(0,0,0,0.04);">
+          <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
+            <div style="position:relative;width:220px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0f172a;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.12);">
+              <img id="nc-preview-thumb" src="" alt="Video preview thumbnail" style="width:100%;height:100%;object-fit:cover;display:block;">
+              <video id="nc-preview-vid" src="" controls style="display:none;width:100%;height:100%;object-fit:cover;"></video>
+              <span id="nc-preview-dur" style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.85);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;">–:–</span>
+            </div>
+            <div style="flex:1;min-width:240px;">
+              <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:8px;">
+                ✓ <span id="nc-preview-badge">Source Video Ready</span>
+              </div>
+              <h3 id="nc-preview-title" style="font-size:17px;font-weight:800;color:#0f172a;line-height:1.35;margin:0 0 6px;">Video Title</h3>
+              <div style="font-size:13px;color:#64748b;display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+                <span>👤 <b id="nc-preview-author" style="color:#334155;">Channel / Creator</b></span>
+                <span>⏱ <span id="nc-preview-meta">Full Quality · Ready</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Selector: Equal Slices vs Viral AI Highlights (Aligned in straight lines) -->
+      <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:20px;">
+        <label style="display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:12px;">STEP 2 · CHOOSE CLIPPING MODE</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+          <button type="button" id="nc-mode-interval" class="nc-mode-card active" style="display:flex;flex-direction:column;justify-content:flex-start;padding:16px 18px;border-radius:14px;border:2px solid #7c3aed;background:#f5f3ff;text-align:left;cursor:pointer;min-height:96px;box-sizing:border-box;">
+            <div style="font-weight:800;font-size:15px;color:#6d28d9;margin-bottom:6px;white-space:nowrap;" id="nc-mode-interval-title">⏱ Equal Slices (Sequential Parts)</div>
+            <div style="font-size:12.5px;color:#64748b;line-height:1.45;" id="nc-mode-interval-desc">Splits full video into consecutive parts (Part 1, Part 2, Part 3...). Best for TikTok/Reels series.</div>
+          </button>
+          <button type="button" id="nc-mode-viral" class="nc-mode-card" style="display:flex;flex-direction:column;justify-content:flex-start;padding:16px 18px;border-radius:14px;border:1.5px solid #cbd5e1;background:#fff;text-align:left;cursor:pointer;min-height:96px;box-sizing:border-box;">
+            <div style="font-weight:800;font-size:15px;color:#334155;margin-bottom:6px;white-space:nowrap;" id="nc-mode-viral-title">🔥 Viral AI Highlights</div>
+            <div style="font-size:12.5px;color:#64748b;line-height:1.45;" id="nc-mode-viral-desc">AI detects high energy moments, speech peaks and funny/exciting hooks. Best for stand-alone viral shorts.</div>
+          </button>
+        </div>
+
+        <!-- Interval Options & Sleek Timer -->
+        <div id="nc-interval-wrap">
+          <label style="display:block;font-size:12px;font-weight:700;color:#64748b;margin-bottom:8px;" id="nc-dur-lbl">SLICE DURATION PRESETS</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+            <button type="button" class="nc-dur-pill" data-dur="15" style="padding:8px 14px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;font-size:13px;cursor:pointer;">15s</button>
+            <button type="button" class="nc-dur-pill active" data-dur="30" style="padding:8px 14px;border-radius:8px;border:2px solid #7c3aed;background:#7c3aed;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">30s</button>
+            <button type="button" class="nc-dur-pill" data-dur="60" style="padding:8px 14px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;font-size:13px;cursor:pointer;">1 Min</button>
+            <button type="button" class="nc-dur-pill" data-dur="120" style="padding:8px 14px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;font-size:13px;cursor:pointer;">2 Min</button>
+            <button type="button" class="nc-dur-pill" data-dur="180" style="padding:8px 14px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;font-size:13px;cursor:pointer;">3 Min</button>
+          </div>
+
+          <!-- Custom Clip Timer (Hour, Minute, Second) -->
+          <div class="nc-custom-timer-card" style="padding:12px 16px;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:800;color:#334155;">⏱ Custom Clip Timer:</span>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="number" id="nc-timer-hr" min="0" max="10" value="0" style="width:48px;padding:6px;border-radius:6px;border:1px solid #cbd5e1;text-align:center;font-weight:700;font-size:13px;" placeholder="0">
+                <span style="font-size:12px;color:#64748b;font-weight:700;">hr</span>
+                <span style="font-weight:800;color:#94a3b8;">:</span>
+                <input type="number" id="nc-timer-min" min="0" max="59" value="0" style="width:48px;padding:6px;border-radius:6px;border:1px solid #cbd5e1;text-align:center;font-weight:700;font-size:13px;" placeholder="0">
+                <span style="font-size:12px;color:#64748b;font-weight:700;">min</span>
+                <span style="font-weight:800;color:#94a3b8;">:</span>
+                <input type="number" id="nc-timer-sec" min="0" max="59" value="30" style="width:48px;padding:6px;border-radius:6px;border:1px solid #cbd5e1;text-align:center;font-weight:700;font-size:13px;" placeholder="30">
+                <span style="font-size:12px;color:#64748b;font-weight:700;">sec</span>
+              </div>
+            </div>
+            <div id="nc-timer-display" style="font-size:12.5px;font-weight:700;color:#7c3aed;background:#f5f3ff;padding:5px 12px;border-radius:8px;border:1px solid #ddd6fe;">
+              Selected Duration: 30 seconds
+            </div>
+          </div>
+        </div>
+
+        <!-- Viral Options -->
+        <div id="nc-viral-wrap" style="display:none;">
+          <label style="display:block;font-size:12px;font-weight:700;color:#64748b;margin-bottom:8px;">NUMBER OF VIRAL CLIPS TO EXTRACT</label>
+          <select id="nc-clip-count" style="padding:8px 14px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;font-size:13px;">
+            <option value="3">3 Top Viral Clips</option>
+            <option value="5" selected>5 Top Viral Clips</option>
+            <option value="8">8 Top Viral Clips</option>
+            <option value="12">12 Top Viral Clips</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Framing & Aspect Ratio with Interactive Phone Mockup -->
+      <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:20px;">
+        <label style="display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:12px;">STEP 3 · FRAMING, FORMAT &amp; PHONE MOCKUP</label>
+        
+        <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:20px;align-items:start;">
+          <!-- Left: Format Controls & Custom BG -->
+          <div>
+            <div style="display:flex;gap:10px;flex-direction:column;margin-bottom:16px;">
+              <button type="button" class="nc-aspect-pill active" data-aspect="9:16" style="padding:12px 16px;border-radius:10px;border:2px solid #7c3aed;background:#f5f3ff;color:#6d28d9;font-weight:700;cursor:pointer;text-align:left;display:flex;align-items:center;justify-content:space-between;">
+                <span>📱 9:16 Shorts / Reels (Blur Pad)</span>
+                <small style="font-size:11px;background:#ddd6fe;color:#5b21b6;padding:2px 8px;border-radius:6px;font-weight:800;">POPULAR</small>
+              </button>
+              <button type="button" class="nc-aspect-pill" data-aspect="1:1" style="padding:12px 16px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#64748b;font-weight:700;cursor:pointer;text-align:left;">
+                <span>⏹ 1:1 Square (Instagram Feed Post)</span>
+              </button>
+              <button type="button" class="nc-aspect-pill" data-aspect="16:9" style="padding:12px 16px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#64748b;font-weight:700;cursor:pointer;text-align:left;">
+                <span>📺 16:9 Landscape (Widescreen Video)</span>
+              </button>
+            </div>
+
+            <!-- Custom Background Image / Logo Upload -->
+            <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;padding:14px;">
+              <div style="font-size:13px;font-weight:800;color:#334155;margin-bottom:6px;">🖼 Custom Background Photo / Logo (Optional)</div>
+              <p style="margin:0 0 10px;font-size:12px;color:#64748b;">Upload your own branded image, poster, or wallpaper to replace the auto blur pad behind the video.</p>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <label style="padding:8px 14px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-weight:700;font-size:12.5px;color:#334155;display:inline-flex;align-items:center;gap:6px;">
+                  ↑ Upload Background <input type="file" id="nc-bg-upload" accept="image/*" style="display:none;">
+                </label>
+                <button type="button" id="nc-bg-reset" style="padding:8px 12px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;color:#64748b;cursor:pointer;">✕ Reset to Default Blur</button>
+                <span id="nc-bg-filename" style="font-size:12px;font-weight:700;color:#059669;"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Smartphone & Reel Mockup -->
+          <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:14px;padding:14px;text-align:center;">
+            <div style="font-size:11.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#64748b;margin-bottom:10px;">📱 PHONE SCREEN PREVIEW</div>
+            
+            <!-- Phone Bezel Frame -->
+            <div id="nc-phone-mockup" style="position:relative;width:180px;height:320px;margin:0 auto;background:#000;border:4px solid #1e293b;border-radius:24px;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,0.25);display:flex;flex-direction:column;justify-content:center;align-items:center;">
+              <!-- Dynamic Island Notch -->
+              <div style="position:absolute;top:6px;width:50px;height:12px;background:#1e293b;border-radius:999px;z-index:10;"></div>
+              
+              <!-- Background Layer (Blur Pad or Custom Photo) -->
+              <div id="nc-mock-bg" style="position:absolute;inset:0;background-image:url('/assets/pansum_hero_bg.png');background-size:cover;background-position:center;filter:blur(10px) brightness(0.65);transform:scale(1.15);"></div>
+              
+              <!-- Foreground 16:9 Sharp Video Box -->
+              <div id="nc-mock-fg" style="position:relative;z-index:4;width:94%;aspect-ratio:16/9;background:#090d16;border-radius:6px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;">
+                <img id="nc-mock-thumb" src="/assets/pansum_hero_bg.png" alt="Preview Video" style="width:100%;height:100%;object-fit:cover;">
+                <div style="position:absolute;font-size:16px;">▶</div>
+              </div>
+
+              <!-- Overlaid Viral Subtitle Demo -->
+              <div id="nc-mock-sub" style="position:absolute;bottom:36px;z-index:5;width:90%;text-align:center;font-family:'Montserrat',Impact,sans-serif;font-size:10px;font-weight:900;text-transform:uppercase;color:#facc15;-webkit-text-stroke:1px #000;text-shadow:1.5px 1.5px 0 #000;padding:2px 4px;line-height:1.2;">
+                VIRAL MOMENT 🔥
+              </div>
+
+              <!-- Bottom Home Indicator -->
+              <div style="position:absolute;bottom:4px;width:60px;height:3px;background:rgba(255,255,255,0.7);border-radius:999px;z-index:10;"></div>
+            </div>
+
+            <small id="nc-mock-label" style="display:block;margin-top:8px;font-size:11px;color:#64748b;font-weight:700;">9:16 Shorts with Auto Blur Pad</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtitles, Stroke & Music Explanation and Live Preview -->
+      <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+          <label style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;">STEP 4 · AUTO VOICE-OVER SUBTITLES &amp; STROKE</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:14px;color:#334155;">
+            <input type="checkbox" id="nc-subs-toggle" checked style="width:18px;height:18px;accent-color:#7c3aed;">
+            <span>Generate &amp; Burn Subtitles</span>
+          </label>
+        </div>
+
+        <!-- Explanatory Tooltip Banner -->
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:12.5px;color:#1e40af;line-height:1.55;">
+          💡 <b>बर्न सबटाइटल्स (Burned Subtitles):</b> यह टेक्स्ट वीडियो में हमेशा के लिए एम्बेड हो जाता है ताकि बिना आवाज़ के भी आपकी रील पूरी तरह समझ आ सके।<br>
+          ✍ <b>स्ट्रोक (Stroke Outline):</b> अक्षरों के चारों तरफ की बोल्ड आउटलाइन बॉर्डर, जो किसी भी बैकग्राउंड पर आपके शब्दों को 100% साफ और वायरल दिखाती है।
+        </div>
+
+        <!-- Live Subtitle & Stroke Visualizer -->
+        <div id="nc-subtitle-preview-box" style="margin:14px 0;padding:20px 16px;background:radial-gradient(circle at center, #1e293b 0%, #090d16 100%);border-radius:12px;text-align:center;border:1.5px solid #334155;box-shadow:inset 0 2px 10px rgba(0,0,0,0.5);">
+          <small style="display:block;font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;">LIVE SUBTITLE &amp; STROKE PREVIEW</small>
+          <div id="nc-subtitle-sample-text" style="font-family:'Montserrat', Impact, sans-serif;font-size:22px;font-weight:900;text-transform:uppercase;letter-spacing:0.04em;color:#facc15;-webkit-text-stroke:2px #000000;text-shadow:3px 3px 0 #000000;display:inline-block;padding:6px 14px;line-height:1.2;">
+            VIRAL MOMENT 🔥
+          </div>
+          <div id="nc-subtitle-style-info" style="margin-top:6px;font-size:11.5px;color:#94a3b8;font-weight:600;">
+            ⚡ Hormozi Style · Bold Yellow with Deep Black Outline Stroke
+          </div>
+        </div>
+
+        <!-- Caption Style Pills -->
+        <div id="nc-styles-wrap" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+          <button type="button" class="nc-style-pill active" data-style="hormozi" style="padding:10px 16px;border-radius:8px;border:2px solid #eab308;background:#fefce8;color:#a16207;font-weight:800;cursor:pointer;">⚡ Hormozi (Yellow + Black Stroke)</button>
+          <button type="button" class="nc-style-pill" data-style="mrbeast" style="padding:10px 16px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;">💥 MrBeast (White + Orange Stroke)</button>
+          <button type="button" class="nc-style-pill" data-style="gta" style="padding:10px 16px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;">🎮 GTA Neon (Cyan Glow + Magenta)</button>
+          <button type="button" class="nc-style-pill" data-style="bold" style="padding:10px 16px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;">🔥 Bold Green (Lime + Black Stroke)</button>
+          <button type="button" class="nc-style-pill" data-style="clean" style="padding:10px 16px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;">✨ Clean Minimal (White + Soft Shadow)</button>
+        </div>
+
+        <!-- Viral Background Music Option -->
+        <div style="padding-top:14px;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:13.5px;color:#334155;">
+            <input type="checkbox" id="nc-music-toggle" style="width:18px;height:18px;accent-color:#7c3aed;">
+            <span>🎵 Add Viral Background Music (Auto-ducked)</span>
+          </label>
+          <select id="nc-music-track" style="padding:8px 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-size:13px;font-weight:600;color:#334155;">
+            <option value="lofi">🎧 Chill Lo-Fi Beats (Relaxed / Podcast)</option>
+            <option value="phonk">🔥 Viral Phonk / High Energy (Gaming / Edits)</option>
+            <option value="ambient">✨ Inspiring Piano / Cinematic (Stories)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <button id="nc-start-btn" type="button" style="width:100%;padding:16px 24px;background:linear-gradient(135deg,#7c3aed,#9333ea);color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(124,58,237,0.35);display:flex;align-items:center;justify-content:center;gap:10px;">
+        <span>⚡ Generate Video ClipCut Parts Now</span>
+      </button>
+
+      <!-- Live Progress -->
+      <div id="nc-progress-box" style="display:none;margin-top:20px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:16px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#475569;margin-bottom:8px;">
+          <span id="nc-progress-status">Processing video slices...</span>
+          <span id="nc-progress-pct">0%</span>
+        </div>
+        <div style="width:100%;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+          <div id="nc-progress-bar" style="width:5%;height:100%;background:linear-gradient(90deg,#7c3aed,#0284c7);transition:width 0.3s ease;"></div>
+        </div>
+      </div>
+
+      <!-- Results Grid (4-parts grid) -->
+      <div id="nc-results-wrap" style="display:none;margin-top:30px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1.5px solid #e2e8f0;padding-bottom:10px;">
+          <h3 style="font-size:18px;font-weight:800;color:#0f172a;margin:0;">🎬 Generated Clips (<span id="nc-results-count">0</span>)</h3>
+          <button type="button" onclick="document.querySelector('[data-view=\'library\']').click()" style="padding:6px 14px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;font-size:13px;color:#334155;cursor:pointer;">▦ Open in My Clips →</button>
+        </div>
+        <div id="nc-grid" class="make-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;"></div>
       </div>
     </section>
   </section>
@@ -767,7 +1165,6 @@
   <section id="guide-view" hidden>
     <section class="library-heading">
       <h2 id="i18n-guide-title">Studio Mastery Guide &amp; <em>Creator Blog</em></h2>
-      <button onclick="document.querySelector('[data-view=\'editor\']').click()" style="background:#7c3aed;color:#fff;border:0;padding:8px 16px;border-radius:10px;font-weight:700;cursor:pointer;">← Back to Studio</button>
     </section>
     <p class="muted" id="i18n-guide-desc">Every single step, viral clipping technique, and automation architecture explained in plain detail.</p>
 
@@ -777,7 +1174,7 @@
       <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
         <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">STEP-BY-STEP WORKFLOW</span>
         <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">1 · The 5-Step Viral Engine Architecture</h3>
-        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">Why does PANSUM ClipCut follow this exact sequence? Because professional short-form mastering requires a strict dependency flow:</p>
+        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">Why does ClipCut Studio follow this exact sequence? Because professional short-form mastering requires a strict dependency flow:</p>
         <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
           <li><b>01 Bring video:</b> Input your YouTube/Twitch link or raw video. Extracts video metadata and speech tracks in 5s.</li>
           <li><b>02 Format:</b> Lock your canvas (9:16 Shorts / 1:1 / 16:9) and set high-clarity <b>1440p (2K)</b> with Lanczos filters.</li>
@@ -809,7 +1206,7 @@
       <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
         <span style="display:inline-block;padding:3px 10px;background:#fef3c7;color:#d97706;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">STREAMER SPECIALTY</span>
         <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">3 · Live Chat Spike Detection &amp; ⚡ Punch-Zoom</h3>
-        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">How does PANSUM ClipCut identify viral moments from 3-hour Twitch / YouTube streams automatically?</p>
+        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">How does ClipCut Studio identify viral moments from 3-hour Twitch / YouTube streams automatically?</p>
         <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
           <li><b>Chat Velocity Monitoring:</b> When chat messages spike (e.g. "LOL", "OMG", "W", "CLIP IT"), it automatically cuts 24s before and 14s after the spike.</li>
           <li><b>Dynamic Punch-Zoom (Cutawan style):</b> When sound energy rises, a 1.12x punch zoom activates to pull the viewer's focus right into the streamer's reaction.</li>
@@ -873,7 +1270,7 @@
       <h3 style="margin:0 0 16px;font-size:18px;color:#0f172a;">Frequently Asked Questions (FAQ) &amp; Quick Troubleshooting</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:20px;">
         <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
-          <b style="display:block;margin-bottom:6px;color:#7c3aed;font-size:13px;">Q: Why does PANSUM ClipCut render faster than cloud tools?</b>
+          <b style="display:block;margin-bottom:6px;color:#7c3aed;font-size:13px;">Q: Why does ClipCut Studio render faster than cloud tools?</b>
           <p style="margin:0;font-size:12px;line-height:1.6;color:#64748b;">Because it renders directly on your computer's GPU hardware encoder (AMD AMF, NVIDIA NVENC, Intel QSV). No queuing, no cloud uploads, zero wait times.</p>
         </div>
         <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
@@ -891,14 +1288,14 @@
   </section>
 
   <footer>
-    PANSUM CLIPCUT STUDIO <span id="i18n-footer-desc">Review your moment. AI-Powered Local Viral Video Studio · Built by Sumit Pandey</span>
+    CLIPCUT STUDIO <span id="i18n-footer-desc">Review your moment. AI-Powered Local Viral Video Studio · Built by Sumit Pandey</span>
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261122-upload-fix-v4"></script>
+<script src="/assets/app.js?v=20261201-clipcut-v1"></script>
 <script src="/assets/extras.js?v=20261122-export-fix-v8"></script>
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>
-<script src="/assets/report.js?v=20261122-r7"></script>
+<script src="/assets/report.js?v=20261123-clean-v1"></script>
 </body>
 </html>
