@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ClipCut Studio · AI Viral Clip Engine</title>
   <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
-  <link rel="stylesheet" href="/assets/style.css?v=20261201-clipcut-v1">
+  <link rel="stylesheet" href="/assets/style.css?v=20261201-clipcut-v2">
 </head>
 <body>
 
@@ -41,7 +41,7 @@
     <header>
       <div class="header-top-bar" style="display:flex;justify-content:flex-end;align-items:center;gap:12px;">
         <div class="theme-switch" style="display:inline-flex;align-items:center;gap:6px;">
-          <label for="bg-theme-select" style="font-size:12px;font-weight:700;color:#64748b;margin:0;">🎨 <span id="i18n-bg-lbl">Theme:</span></label>
+          <label for="bg-theme-select" style="display:inline-flex;flex-direction:row;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:700;color:#64748b;margin:0;">🎨 <span id="i18n-bg-lbl">Theme:</span></label>
           <select id="bg-theme-select" class="theme-dropdown" style="padding:6px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;color:#334155;cursor:pointer;outline:none;">
             <option value="plain-slate" id="opt-theme-slate" selected>Plain Slate</option>
             <option value="pure-white" id="opt-theme-white">Pure White</option>
@@ -953,13 +953,13 @@
       <!-- Mode Selector: Equal Slices vs Viral AI Highlights (Aligned in straight lines) -->
       <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:20px;">
         <label style="display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:12px;">STEP 2 · CHOOSE CLIPPING MODE</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:14px;margin-bottom:16px;">
           <button type="button" id="nc-mode-interval" class="nc-mode-card active" style="display:flex;flex-direction:column;justify-content:flex-start;padding:16px 18px;border-radius:14px;border:2px solid #7c3aed;background:#f5f3ff;text-align:left;cursor:pointer;min-height:96px;box-sizing:border-box;">
-            <div style="font-weight:800;font-size:15px;color:#6d28d9;margin-bottom:6px;white-space:nowrap;" id="nc-mode-interval-title">⏱ Equal Slices (Sequential Parts)</div>
+            <div style="font-weight:800;font-size:15px;color:#6d28d9;margin-bottom:6px;" id="nc-mode-interval-title">⏱ Equal Slices (Sequential Parts)</div>
             <div style="font-size:12.5px;color:#64748b;line-height:1.45;" id="nc-mode-interval-desc">Splits full video into consecutive parts (Part 1, Part 2, Part 3...). Best for TikTok/Reels series.</div>
           </button>
           <button type="button" id="nc-mode-viral" class="nc-mode-card" style="display:flex;flex-direction:column;justify-content:flex-start;padding:16px 18px;border-radius:14px;border:1.5px solid #cbd5e1;background:#fff;text-align:left;cursor:pointer;min-height:96px;box-sizing:border-box;">
-            <div style="font-weight:800;font-size:15px;color:#334155;margin-bottom:6px;white-space:nowrap;" id="nc-mode-viral-title">🔥 Viral AI Highlights</div>
+            <div style="font-weight:800;font-size:15px;color:#334155;margin-bottom:6px;" id="nc-mode-viral-title">🔥 Viral AI Highlights</div>
             <div style="font-size:12.5px;color:#64748b;line-height:1.45;" id="nc-mode-viral-desc">AI detects high energy moments, speech peaks and funny/exciting hooks. Best for stand-alone viral shorts.</div>
           </button>
         </div>
@@ -1033,7 +1033,7 @@
               <div style="font-size:13px;font-weight:800;color:#334155;margin-bottom:6px;">🖼 Custom Background Photo / Logo (Optional)</div>
               <p style="margin:0 0 10px;font-size:12px;color:#64748b;">Upload your own branded image, poster, or wallpaper to replace the auto blur pad behind the video.</p>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <label style="padding:8px 14px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-weight:700;font-size:12.5px;color:#334155;display:inline-flex;align-items:center;gap:6px;">
+                <label style="padding:8px 14px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;font-weight:700;font-size:12.5px;color:#334155;display:inline-flex;flex-direction:row;align-items:center;gap:6px;">
                   ↑ Upload Background <input type="file" id="nc-bg-upload" accept="image/*" style="display:none;">
                 </label>
                 <button type="button" id="nc-bg-reset" style="padding:8px 12px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;color:#64748b;cursor:pointer;">✕ Reset to Default Blur</button>
@@ -1052,11 +1052,11 @@
               <div style="position:absolute;top:6px;width:50px;height:12px;background:#1e293b;border-radius:999px;z-index:10;"></div>
               
               <!-- Background Layer (Blur Pad or Custom Photo) -->
-              <div id="nc-mock-bg" style="position:absolute;inset:0;background-image:url('/assets/pansum_hero_bg.png');background-size:cover;background-position:center;filter:blur(10px) brightness(0.65);transform:scale(1.15);"></div>
+              <div id="nc-mock-bg" style="position:absolute;inset:0;background-image:url('/assets/mock_sample.jpg');background-size:cover;background-position:center;filter:blur(10px) brightness(0.65);transform:scale(1.15);"></div>
               
               <!-- Foreground 16:9 Sharp Video Box -->
               <div id="nc-mock-fg" style="position:relative;z-index:4;width:94%;aspect-ratio:16/9;background:#090d16;border-radius:6px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;">
-                <img id="nc-mock-thumb" src="/assets/pansum_hero_bg.png" alt="Preview Video" style="width:100%;height:100%;object-fit:cover;">
+                <img id="nc-mock-thumb" src="/assets/mock_sample.jpg" alt="Preview Video" style="width:100%;height:100%;object-fit:cover;">
                 <div style="position:absolute;font-size:16px;">▶</div>
               </div>
 
@@ -1078,16 +1078,16 @@
       <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:24px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
           <label style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;">STEP 4 · AUTO VOICE-OVER SUBTITLES &amp; STROKE</label>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:14px;color:#334155;">
+          <label style="display:inline-flex;flex-direction:row;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:14px;color:#334155;">
             <input type="checkbox" id="nc-subs-toggle" checked style="width:18px;height:18px;accent-color:#7c3aed;">
             <span>Generate &amp; Burn Subtitles</span>
           </label>
         </div>
 
         <!-- Explanatory Tooltip Banner -->
-        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:12.5px;color:#1e40af;line-height:1.55;">
-          💡 <b>बर्न सबटाइटल्स (Burned Subtitles):</b> यह टेक्स्ट वीडियो में हमेशा के लिए एम्बेड हो जाता है ताकि बिना आवाज़ के भी आपकी रील पूरी तरह समझ आ सके।<br>
-          ✍ <b>स्ट्रोक (Stroke Outline):</b> अक्षरों के चारों तरफ की बोल्ड आउटलाइन बॉर्डर, जो किसी भी बैकग्राउंड पर आपके शब्दों को 100% साफ और वायरल दिखाती है।
+        <div id="i18n-nc-sub-guide" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:12.5px;color:#1e40af;line-height:1.55;">
+          💡 <b>Burned Subtitles:</b> Text is permanently embedded onto the video so viewers can follow your Short/Reel even on mute.<br>
+          ✍ <b>Stroke Outline:</b> A crisp bold border around every letter that keeps words 100% readable over any gameplay or background.
         </div>
 
         <!-- Live Subtitle & Stroke Visualizer -->
@@ -1112,7 +1112,7 @@
 
         <!-- Viral Background Music Option -->
         <div style="padding-top:14px;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:13.5px;color:#334155;">
+          <label style="display:inline-flex;flex-direction:row;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:13.5px;color:#334155;">
             <input type="checkbox" id="nc-music-toggle" style="width:18px;height:18px;accent-color:#7c3aed;">
             <span>🎵 Add Viral Background Music (Auto-ducked)</span>
           </label>
@@ -1292,7 +1292,7 @@
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261201-clipcut-v1"></script>
+<script src="/assets/app.js?v=20261201-clipcut-v2"></script>
 <script src="/assets/extras.js?v=20261122-export-fix-v8"></script>
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>

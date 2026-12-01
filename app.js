@@ -595,6 +595,7 @@ const PANSUM_I18N = {
     nc_viral_title: "🔥 Viral AI Highlights",
     nc_viral_desc: "AI detects high energy moments, speech peaks and funny/exciting hooks. Best for stand-alone shorts.",
     nc_dur_lbl: "SLICE DURATION",
+    nc_sub_guide: "💡 <b>Burned Subtitles:</b> Text is permanently embedded onto the video so viewers can follow your Short/Reel even on mute.<br>✍ <b>Stroke Outline:</b> A crisp bold border around every letter that keeps words 100% readable over any gameplay or background.",
     theme_slate: "Plain Slate",
     theme_white: "Pure White",
     theme_warm: "Warm Neutral",
@@ -828,6 +829,7 @@ const PANSUM_I18N = {
     nc_viral_title: "🔥 वायरल AI हाइलाइट्स",
     nc_viral_desc: "AI हाई एनर्जी मोमेंट्स, स्पीच पीक्स और रोमांचक हुक्स खुद पहचानता है। स्टैंडअलोन वायरल शॉर्ट्स के लिए सर्वोत्तम।",
     nc_dur_lbl: "हर क्लिप की लंबाई",
+    nc_sub_guide: "💡 <b>बर्न सबटाइटल्स (Burned Subtitles):</b> यह टेक्स्ट वीडियो में हमेशा के लिए एम्बेड हो जाता है ताकि बिना आवाज़ के भी आपकी रील पूरी तरह समझ आ सके।<br>✍ <b>स्ट्रोक (Stroke Outline):</b> अक्षरों के चारों तरफ की बोल्ड आउटलाइन बॉर्डर, जो किसी भी बैकग्राउंड पर आपके शब्दों को 100% साफ दिखाती है।",
     theme_slate: "प्लेन स्लेट",
     theme_white: "प्योर व्हाइट",
     theme_warm: "वॉर्म न्यूट्रल",
@@ -1092,6 +1094,7 @@ function setPansumLanguage(lang) {
   setT('nc-mode-viral-title', t.nc_viral_title);
   setT('nc-mode-viral-desc', t.nc_viral_desc);
   setT('nc-dur-lbl', t.nc_dur_lbl);
+  setT('i18n-nc-sub-guide', t.nc_sub_guide, true);
 
   // Background Theme Dropdown options
   const bgSel = document.getElementById('bg-theme-select');
@@ -1994,7 +1997,7 @@ function initNormalClipCut() {
     bgReset.onclick = () => {
       if (bgUpload) bgUpload.value = '';
       if (mockBg) {
-        mockBg.style.backgroundImage = "url('/assets/pansum_hero_bg.png')";
+        mockBg.style.backgroundImage = "url('/assets/mock_sample.jpg')";
         mockBg.style.filter = 'blur(10px) brightness(0.65)';
       }
       if (bgFilename) bgFilename.textContent = '';
