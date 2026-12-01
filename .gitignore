@@ -10,6 +10,7 @@
 !index.html
 !app.js
 !style.css
+!vercel.json
 !docs/
 !docs/*.jpg
 !docs/*.pdf

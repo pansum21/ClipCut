@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/assets/app.js", "destination": "/app.js" },
+    { "source": "/assets/style.css", "destination": "/style.css" },
+    { "source": "/assets/extras.js", "destination": "/extras.js" },
+    { "source": "/assets/transcripts.js", "destination": "/transcripts.js" },
+    { "source": "/assets/vision.js", "destination": "/vision.js" },
+    { "source": "/assets/report.js", "destination": "/report.js" }
+  ]
+}
