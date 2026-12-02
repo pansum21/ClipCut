@@ -1519,7 +1519,9 @@ canvas#preview {
   margin-top: 12px;
 }
 
-textarea#post-caption {
+textarea#post-caption,
+#ai-panel textarea,
+#queue-panel textarea {
   width: 100%;
   margin-top: 6px;
   box-sizing: border-box;
