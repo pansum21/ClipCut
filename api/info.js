@@ -1,7 +1,14 @@
 const https = require('https');
 
-function httpGetText(url, timeoutMs = 6000) {
+function httpGetText(url, timeoutMs = 3500, maxBytes = 900000) {
   return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (fn, val) => {
+      if (!settled) {
+        settled = true;
+        fn(val);
+      }
+    };
     const req = https.get(
       url,
       {
@@ -12,20 +19,30 @@ function httpGetText(url, timeoutMs = 6000) {
       },
       (res) => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-          return httpGetText(res.headers.location, timeoutMs).then(resolve, reject);
+          res.resume();
+          return httpGetText(res.headers.location, timeoutMs, maxBytes).then(
+            (v) => finish(resolve, v),
+            (e) => finish(reject, e)
+          );
         }
         let data = '';
         res.on('data', (chunk) => {
           data += chunk;
-          if (data.length > 1500000) res.destroy();
+          if (data.length >= maxBytes) {
+            finish(resolve, { status: res.statusCode, body: data });
+            try { req.destroy(); } catch (_) {}
+          }
         });
-        res.on('end', () => resolve({ status: res.statusCode, body: data }));
+        res.on('end', () => finish(resolve, { status: res.statusCode, body: data }));
+        res.on('close', () => finish(resolve, { status: res.statusCode, body: data }));
+        res.on('error', (err) => finish(reject, err));
       }
     );
     req.setTimeout(timeoutMs, () => {
-      req.destroy(new Error('Request timeout'));
+      finish(reject, new Error('Request timeout'));
+      try { req.destroy(); } catch (_) {}
     });
-    req.on('error', reject);
+    req.on('error', (err) => finish(reject, err));
   });
 }
 
@@ -94,18 +111,20 @@ module.exports = async (req, res) => {
       const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}`;
       const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`;
       const [oeRes, htmlRes] = await Promise.allSettled([
-        httpGetText(oembedUrl, 5000),
-        httpGetText(watchUrl, 6000),
+        httpGetText(oembedUrl, 4000, 100000),
+        httpGetText(watchUrl, 3500, 900000),
       ]);
 
       let title = '';
       let uploader = '';
       let thumb = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
       if (oeRes.status === 'fulfilled' && oeRes.value.status === 200) {
-        const oe = JSON.parse(oeRes.value.body);
-        title = oe.title || '';
-        uploader = oe.author_name || '';
-        thumb = oe.thumbnail_url || thumb;
+        try {
+          const oe = JSON.parse(oeRes.value.body);
+          title = oe.title || '';
+          uploader = oe.author_name || '';
+          thumb = oe.thumbnail_url || thumb;
+        } catch (_) {}
       }
 
       let isLive = parsed.pathname.startsWith('/live/');
