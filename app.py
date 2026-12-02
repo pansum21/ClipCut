@@ -730,32 +730,68 @@ def downloader_info(b: dict):
    'url': url
   }
  except Exception as e:
-  import json as _json, re as _re, urllib.parse as _up, urllib.request as _ur
+  import html as _html, json as _json, re as _re, urllib.parse as _up, urllib.request as _ur
   yt_m = _re.search(r'(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|live/|shorts/|embed/))([A-Za-z0-9_-]{11})', url)
   if yt_m:
    yt_id = yt_m.group(1)
    is_live_hint = '/live/' in url
+   title = ''
+   uploader = ''
+   thumb = f'https://i.ytimg.com/vi/{yt_id}/hqdefault.jpg'
+   dur = 0.0
+   view_count = None
    try:
     oe_url = 'https://www.youtube.com/oembed?url=' + _up.quote(f'https://www.youtube.com/watch?v={yt_id}', safe='') + '&format=json'
     req = _ur.Request(oe_url, headers={'User-Agent': 'Mozilla/5.0'})
     with _ur.urlopen(req, timeout=5) as resp:
      oe = _json.loads(resp.read().decode('utf-8'))
+    title = (oe.get('title') or '').strip()
+    if not title and oe.get('html'):
+     im = _re.search(r'title="([^"]+)"', str(oe.get('html')))
+     if im:
+      title = _html.unescape(im.group(1)).strip()
+    uploader = (oe.get('author_name') or '').strip()
+    thumb = oe.get('thumbnail_url') or thumb
+   except Exception:
+    pass
+   try:
+    wreq = _ur.Request(f'https://www.youtube.com/watch?v={yt_id}', headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9'})
+    with _ur.urlopen(wreq, timeout=5) as wresp:
+     whtml = wresp.read(900000).decode('utf-8', 'ignore')
+    lm = _re.search(r'"isLive(?:Now)?"\s*:\s*(true|false)', whtml)
+    if lm:
+     is_live_hint = lm.group(1) == 'true'
+    dm = _re.search(r'"lengthSeconds"\s*:\s*"(\d+)"', whtml)
+    if dm:
+     dur = float(dm.group(1))
+    vm = _re.search(r'"viewCount"\s*:\s*"(\d+)"', whtml)
+    if vm:
+     view_count = int(vm.group(1))
+    if not title:
+     tm = _re.search(r'<meta\s+name="title"\s+content="([^"]+)"', whtml, _re.I) or _re.search(r'<title>([^<]+)</title>', whtml, _re.I)
+     if tm:
+      title = _html.unescape(_re.sub(r'\s*-\s*YouTube\s*$', '', tm.group(1), flags=_re.I)).strip()
+    if not uploader:
+     cm = _re.search(r'"ownerChannelName"\s*:\s*"([^"]+)"', whtml)
+     if cm:
+      uploader = _html.unescape(cm.group(1)).strip()
+   except Exception:
+    pass
+   if title or uploader:
     return {
      'ok': True,
-     'title': oe.get('title') or 'YouTube Video',
-     'thumbnail': oe.get('thumbnail_url') or f'https://i.ytimg.com/vi/{yt_id}/hqdefault.jpg',
-     'duration': 0,
-     'duration_formatted': '🔴 LIVE' if is_live_hint else '–',
+     'title': title or 'YouTube Video',
+     'thumbnail': thumb,
+     'duration': 0 if is_live_hint else dur,
+     'duration_formatted': '🔴 LIVE' if is_live_hint else (_format_dur(dur) if dur else '–'),
      'is_live': is_live_hint,
-     'uploader': oe.get('author_name') or '',
-     'view_count': None,
-     'resolutions': [1080, 720, 480, 360],
+     'uploader': uploader or 'YouTube Creator',
+     'view_count': view_count,
+     'resolutions': [720, 480, 360] if is_live_hint else [1080, 720, 480, 360],
      'embed_url': f'https://www.youtube.com/embed/{yt_id}?rel=0',
      'url': url,
      'note': str(e)[:140]
     }
-   except Exception:
-    pass
   raise HTTPException(400, f'Could not read link info: {str(e)[:180]}')
 
 @app.post('/downloader/start')
