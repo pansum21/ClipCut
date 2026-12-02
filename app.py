@@ -730,6 +730,32 @@ def downloader_info(b: dict):
    'url': url
   }
  except Exception as e:
+  import json as _json, re as _re, urllib.parse as _up, urllib.request as _ur
+  yt_m = _re.search(r'(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|live/|shorts/|embed/))([A-Za-z0-9_-]{11})', url)
+  if yt_m:
+   yt_id = yt_m.group(1)
+   is_live_hint = '/live/' in url
+   try:
+    oe_url = 'https://www.youtube.com/oembed?url=' + _up.quote(f'https://www.youtube.com/watch?v={yt_id}', safe='') + '&format=json'
+    req = _ur.Request(oe_url, headers={'User-Agent': 'Mozilla/5.0'})
+    with _ur.urlopen(req, timeout=5) as resp:
+     oe = _json.loads(resp.read().decode('utf-8'))
+    return {
+     'ok': True,
+     'title': oe.get('title') or 'YouTube Video',
+     'thumbnail': oe.get('thumbnail_url') or f'https://i.ytimg.com/vi/{yt_id}/hqdefault.jpg',
+     'duration': 0,
+     'duration_formatted': '🔴 LIVE' if is_live_hint else '–',
+     'is_live': is_live_hint,
+     'uploader': oe.get('author_name') or '',
+     'view_count': None,
+     'resolutions': [1080, 720, 480, 360],
+     'embed_url': f'https://www.youtube.com/embed/{yt_id}?rel=0',
+     'url': url,
+     'note': str(e)[:140]
+    }
+   except Exception:
+    pass
   raise HTTPException(400, f'Could not read link info: {str(e)[:180]}')
 
 @app.post('/downloader/start')
