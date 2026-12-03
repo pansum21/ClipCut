@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ClipCut Studio · AI Viral Clip Engine</title>
   <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
-  <link rel="stylesheet" href="/assets/style.css?v=20261203-clipcut-v6">
+  <link rel="stylesheet" href="/assets/style.css?v=20261203-clipcut-v7">
 </head>
 <body>
 
@@ -288,44 +288,6 @@
           <button class="primary" id="link">Get preview ↗</button>
           <button class="primary make" id="make">⚡ Make clips</button>
         </div>
-      </div>
-
-      <!-- TAB B: LIVE STREAM (REAL-TIME) IN THE SAME UNIFIED PANEL -->
-      <div id="sc-pane-live" hidden>
-        <div class="url-row">
-          <input id="live-url" type="text" placeholder="Paste active YouTube Live link or Twitch channel URL...">
-          <button class="primary" id="live-start">● Start live clipping</button>
-        </div>
-        <div id="live-preview-card" style="display:none;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:14px;margin-top:12px;">
-          <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
-            <div style="position:relative;width:240px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0f172a;flex-shrink:0;">
-              <img id="live-preview-thumb" src="" alt="Live stream preview" style="width:100%;height:100%;object-fit:cover;display:block;">
-              <iframe id="live-preview-iframe" src="" style="display:none;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-              <button id="live-preview-play" type="button" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:6px 14px;border-radius:999px;background:rgba(15,23,42,0.86);color:#fff;border:1.5px solid rgba(255,255,255,0.45);font-size:12px;font-weight:800;cursor:pointer;">▶ Play</button>
-              <span id="live-preview-dur" style="position:absolute;bottom:6px;right:6px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px;pointer-events:none;">🔴 LIVE</span>
-            </div>
-            <div style="flex:1;min-width:220px;">
-              <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:6px;">
-                ✓ <span id="live-preview-badge">Stream Preview Ready</span>
-              </div>
-              <h3 id="live-preview-title" style="font-size:16px;font-weight:800;color:#0f172a;line-height:1.35;margin:0 0 4px;">Live Stream Title</h3>
-              <div style="font-size:12.5px;color:#64748b;display:flex;gap:12px;flex-wrap:wrap;">
-                <span>👤 <b id="live-preview-author" style="color:#334155;">Channel</b></span>
-                <span>👁 <span id="live-preview-meta">Live</span></span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="import-note" id="i18n-live-note" style="margin-top:10px;">Records the active live broadcast, watches chat velocity, and cuts clips automatically around hype spikes (~24s before the spike). Works while the stream is live.</div>
-        <div id="live-box" hidden style="margin-top:12px;">
-          <div class="live-stats" id="live-stats"></div>
-          <div class="live-actions">
-            <button class="secondary" id="live-now">✂ Clip the last 30 s now</button>
-            <button class="secondary" id="live-stop">■ Stop</button>
-          </div>
-          <div id="live-grid" class="make-grid"></div>
-        </div>
-      </div>
 
       <!-- Live Source Video Preview Card (Streamer ClipCut) -->
       <div id="editor-preview-card" style="display:none;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 4px 16px rgba(0,0,0,0.04);">
@@ -411,6 +373,44 @@
       <label class="toggle" style="margin-top:12px">
         <input id="auto-analyze" type="checkbox" checked> <span id="i18n-auto-analyze-span">Find highlights automatically when the source is ready</span>
       </label>
+      </div>
+
+      <!-- TAB B: LIVE STREAM (REAL-TIME) IN THE SAME UNIFIED PANEL -->
+      <div id="sc-pane-live" hidden>
+        <div class="url-row">
+          <input id="live-url" type="text" placeholder="Paste active YouTube Live link or Twitch channel URL...">
+          <button class="primary" id="live-start">● Start live clipping</button>
+        </div>
+        <div id="live-preview-card" style="display:none;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:14px;margin-top:12px;">
+          <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+            <div style="position:relative;width:240px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0f172a;flex-shrink:0;">
+              <img id="live-preview-thumb" src="" alt="Live stream preview" style="width:100%;height:100%;object-fit:cover;display:block;">
+              <iframe id="live-preview-iframe" src="" style="display:none;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              <button id="live-preview-play" type="button" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:6px 14px;border-radius:999px;background:rgba(15,23,42,0.86);color:#fff;border:1.5px solid rgba(255,255,255,0.45);font-size:12px;font-weight:800;cursor:pointer;">▶ Play</button>
+              <span id="live-preview-dur" style="position:absolute;bottom:6px;right:6px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px;pointer-events:none;">🔴 LIVE</span>
+            </div>
+            <div style="flex:1;min-width:220px;">
+              <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:6px;">
+                ✓ <span id="live-preview-badge">Stream Preview Ready</span>
+              </div>
+              <h3 id="live-preview-title" style="font-size:16px;font-weight:800;color:#0f172a;line-height:1.35;margin:0 0 4px;">Live Stream Title</h3>
+              <div style="font-size:12.5px;color:#64748b;display:flex;gap:12px;flex-wrap:wrap;">
+                <span>👤 <b id="live-preview-author" style="color:#334155;">Channel</b></span>
+                <span>👁 <span id="live-preview-meta">Live</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="import-note" id="i18n-live-note" style="margin-top:10px;">Records the active live broadcast, watches chat velocity, and cuts clips automatically around hype spikes (~24s before the spike). Works while the stream is live.</div>
+        <div id="live-box" hidden style="margin-top:12px;">
+          <div class="live-stats" id="live-stats"></div>
+          <div class="live-actions">
+            <button class="secondary" id="live-now">✂ Clip the last 30 s now</button>
+            <button class="secondary" id="live-stop">■ Stop</button>
+          </div>
+          <div id="live-grid" class="make-grid"></div>
+        </div>
+      </div>
     </section>
 
     <!-- PROCESSING QUEUE -->
@@ -1602,7 +1602,7 @@
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261203-clipcut-v6"></script>
+<script src="/assets/app.js?v=20261203-clipcut-v7"></script>
 <script src="/assets/extras.js?v=20261201-clipcut-v5"></script>
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>

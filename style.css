@@ -2693,4 +2693,11 @@ body.theme-matte-dark .uv-upload-title {
   color: #f8fafc !important;
 }
 
+.live-stats,
+.import-note,
+#link-status {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 
