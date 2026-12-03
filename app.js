@@ -2200,6 +2200,39 @@ function initNormalClipCut() {
     };
   });
 
+  if (startBtn) {
+    startBtn.onclick = async () => {
+      const url = urlInput ? urlInput.value.trim() : '';
+      if (!url && !ncCurrentSourceId) {
+        alert('Please paste a video link first.');
+        return;
+      }
+      const intervalCount = document.getElementById('nc-interval-count');
+      const startAtInp = document.getElementById('nc-start-at');
+      const countVal = ncSelectedMode === 'interval'
+        ? (intervalCount ? Number(intervalCount.value) : 3)
+        : (clipCount ? Number(clipCount.value) : 5);
+      const payload = {
+        source_id: ncCurrentSourceId || undefined,
+        url: url || undefined,
+        mode: ncSelectedMode,
+        interval: ncSelectedDur,
+        aspect: ncSelectedAspect,
+        subtitles: subsToggle ? subsToggle.checked : false,
+        caption_style: ncSelectedStyle,
+        count: countVal,
+        start_at: startAtInp ? startAtInp.value.trim() : '',
+        bg_image: ncCustomBgDataUrl || undefined
+      };
+      try {
+        await runNormalClipJob(payload, { startBtn, progressBox, progressBar, progressStatus, progressPct, resultsWrap, resultsCount, grid: ncGrid });
+      } catch (e) {
+        alert(e.message || 'Error running Video Link Clipping');
+      }
+    };
+  }
+}
+
 async function runNormalClipJob(payload, ui) {
   const { startBtn, progressBox, progressBar, progressStatus, progressPct, resultsWrap, resultsCount, grid } = ui;
   startBtn.disabled = true;
@@ -2247,39 +2280,6 @@ async function runNormalClipJob(payload, ui) {
     }
   } finally {
     startBtn.disabled = false;
-  }
-}
-
-  if (startBtn) {
-    startBtn.onclick = async () => {
-      const url = urlInput ? urlInput.value.trim() : '';
-      if (!url && !ncCurrentSourceId) {
-        alert('Please paste a video link first.');
-        return;
-      }
-      const intervalCount = document.getElementById('nc-interval-count');
-      const startAtInp = document.getElementById('nc-start-at');
-      const countVal = ncSelectedMode === 'interval'
-        ? (intervalCount ? Number(intervalCount.value) : 3)
-        : (clipCount ? Number(clipCount.value) : 5);
-      const payload = {
-        source_id: ncCurrentSourceId || undefined,
-        url: url || undefined,
-        mode: ncSelectedMode,
-        interval: ncSelectedDur,
-        aspect: ncSelectedAspect,
-        subtitles: subsToggle ? subsToggle.checked : false,
-        caption_style: ncSelectedStyle,
-        count: countVal,
-        start_at: startAtInp ? startAtInp.value.trim() : '',
-        bg_image: ncCustomBgDataUrl || undefined
-      };
-      try {
-        await runNormalClipJob(payload, { startBtn, progressBox, progressBar, progressStatus, progressPct, resultsWrap, resultsCount, grid: ncGrid });
-      } catch (e) {
-        alert(e.message || 'Error running Video Link Clipping');
-      }
-    };
   }
 }
 
