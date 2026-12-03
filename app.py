@@ -1000,16 +1000,51 @@ def normal_clipcut_start(b: dict):
  caption_style = str(b.get('caption_style', 'hormozi')).lower()
  if caption_style not in ('gta', 'bold', 'hormozi', 'mrbeast', 'clean'): caption_style = 'hormozi'
  max_count = max(1, min(30, int(b.get('count', 12))))
+ def _parse_start(v):
+  if v is None or v == '': return 0.0
+  try: return max(0.0, float(v))
+  except Exception: pass
+  parts = [p for p in str(v).strip().split(':') if p]
+  try:
+   nums = [float(p) for p in parts]
+   if len(nums) == 2: return max(0.0, nums[0] * 60 + nums[1])
+   if len(nums) == 3: return max(0.0, nums[0] * 3600 + nums[1] * 60 + nums[2])
+  except Exception: pass
+  return 0.0
+ start_at = _parse_start(b.get('start_at'))
 
  parent_job = uuid.uuid4().hex
- state[parent_job] = {'status': 'running', 'stage': 'Preparing Normal ClipCut...', 'progress': 0.05, 'clips': []}
+ state[parent_job] = {'status': 'running', 'stage': 'Preparing Video ClipCut...', 'progress': 0.05, 'clips': []}
 
  def normal_worker():
   try:
    nonlocal sid, src_path
+   window = None
+   display_offset = 0.0
    if url:
-    state[parent_job].update(stage='Downloading source video...', progress=0.1)
-    sid, src_path = app.clipcut['download'](url, parent_job, 1080)
+    vid_dur = 0.0
+    try:
+     state[parent_job].update(stage='Checking video length...', progress=0.07)
+     with _yt({'skip_download': True}) as y_meta:
+      m_info = y_meta.extract_info(url, download=False)
+     vid_dur = float(m_info.get('duration') or 0)
+    except Exception:
+     vid_dur = 0.0
+    if mode == 'interval':
+     need_dur = max_count * interval + 12.0
+     if vid_dur > 0 and (start_at > 0 or vid_dur > need_dur + 30.0):
+      w_start = min(start_at, max(0.0, vid_dur - 15.0))
+      w_end = min(vid_dur, w_start + need_dur)
+      window = (w_start, w_end)
+      display_offset = w_start
+    elif vid_dur > 3600 or start_at > 0:
+     w_start = min(start_at, max(0.0, (vid_dur - 60.0) if vid_dur > 60 else start_at))
+     w_end = min(vid_dur, w_start + 1800.0) if vid_dur > 0 else (w_start + 1800.0)
+     window = (w_start, w_end)
+     display_offset = w_start
+    stage_msg = f"Downloading segment ({_format_dur(window[0])} – {_format_dur(window[1])})..." if window else 'Downloading source video...'
+    state[parent_job].update(stage=stage_msg, progress=0.1)
+    sid, src_path = app.clipcut['download'](url, parent_job, 1080, window=window)
 
    meta = probe(src_path)
    dur = meta['duration']
@@ -1028,11 +1063,11 @@ def normal_clipcut_start(b: dict):
      slices = []
 
    if not slices:
-    t = 0.0
+    t = 0.0 if window else min(start_at, max(0.0, dur - 5.0))
     idx = 1
     while t < dur - 2.0 and len(slices) < max_count:
      t_end = min(dur, t + interval)
-     slices.append((t, t_end, f"Part {idx} ({_format_dur(t)} - {_format_dur(t_end)})"))
+     slices.append((t, t_end, f"Part {idx} ({_format_dur(t + display_offset)} - {_format_dur(t_end + display_offset)})"))
      t += interval
      idx += 1
 

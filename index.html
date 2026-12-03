@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ClipCut Studio · AI Viral Clip Engine</title>
   <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
-  <link rel="stylesheet" href="/assets/style.css?v=20261201-clipcut-v5">
+  <link rel="stylesheet" href="/assets/style.css?v=20261203-clipcut-v6">
 </head>
 <body>
 
@@ -22,8 +22,9 @@
   </a>
   <div class="nav-label" id="i18n-nav-ws">WORKSPACE</div>
   <button class="nav active" data-view="home" id="i18n-nav-home">🏠 &nbsp; Home &amp; Guide</button>
-  <button class="nav" data-view="editor" id="i18n-nav-editor">🎮 &nbsp; Streamer ClipCut</button>
-  <button class="nav" data-view="normal" id="i18n-nav-normal">✂ &nbsp; Video ClipCut</button>
+  <button class="nav" data-view="editor" id="i18n-nav-editor">🎮 &nbsp; Stream Clipping</button>
+  <button class="nav" data-view="normal" id="i18n-nav-normal">🔗 &nbsp; Video Link Clipping</button>
+  <button class="nav" data-view="upload" id="i18n-nav-upload">📤 &nbsp; Your Video Clipping</button>
   <button class="nav" data-view="downloader" id="i18n-nav-downloader">📥 &nbsp; Link Downloader</button>
   <button class="nav" data-view="library" id="i18n-nav-library">▦ &nbsp; My clips <span id="library-count">0</span></button>
   <button class="nav" data-view="guide" id="i18n-nav-guide" style="display:none;">📖 &nbsp; Studio Guide &amp; Blog</button>
@@ -247,14 +248,15 @@
     <!-- STEP 01 -->
     <section class="panel import-panel" id="step-01">
       <div class="section-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <h2><span class="step">01</span> <span id="i18n-step1-title">Bring your video</span></h2>
+        <h2><span class="step">01</span> <span id="i18n-step1-title">Stream Link (Live &amp; Gaming)</span></h2>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-          <label for="file" class="upload" id="i18n-upload-label">↑ Upload video</label>
+          <span class="stream-only-pill" id="i18n-stream-pill">🎮 Live &amp; Gaming Streams</span>
+          <button type="button" class="live-jump-pill" id="jump-live-btn" onclick="document.querySelector('.live-panel')?.scrollIntoView({behavior:'smooth'})">🔴 Live Stream Mode ↓</button>
           <input id="file" type="file" accept="video/*" hidden>
         </div>
       </div>
       <div class="url-row">
-        <input id="url" type="url" placeholder="Paste a YouTube, Twitch or Kick replay link">
+        <input id="url" type="url" placeholder="Paste YouTube Live, Twitch or Kick gaming stream link...">
         <input id="srcq" type="hidden" value="1080">
         <button class="primary" id="link">Get preview ↗</button>
         <button class="primary make" id="make">⚡ Make clips</button>
@@ -442,8 +444,8 @@
     <!-- LIVE CLIPPING PANEL -->
     <section class="panel live-panel">
       <div class="section-head">
-        <h2>⚡ <span id="i18n-live-h2">Live clipping</span> <span class="pill">NEW</span></h2>
-        <span class="muted" id="i18n-live-sub">clips while the stream is on</span>
+        <h2>⚡ <span id="i18n-live-h2">Live Stream Clipping (Real-Time)</span> <span class="pill">LIVE</span></h2>
+        <span class="muted" id="i18n-live-sub">cuts clips automatically while stream is on</span>
       </div>
       <div class="url-row">
         <input id="live-url" type="text" placeholder="Twitch channel link or YouTube Live link">
@@ -988,19 +990,18 @@
     <section class="panel normal-clipcut-panel" style="max-width:960px;margin:0 auto 30px;">
       <div class="section-head" style="margin-bottom:18px;">
         <div>
-          <h2 style="font-size:24px;font-weight:800;color:#0f172a;margin-bottom:6px;">✂ <span id="i18n-nc-title">Video ClipCut</span></h2>
-          <p class="muted" style="margin:0;font-size:14px;" id="i18n-nc-subtitle">Cut any normal video, podcast, tutorial or long gameplay into viral vertical shorts or equal consecutive parts (15s, 30s, 60s, custom).</p>
+          <h2 style="font-size:24px;font-weight:800;color:#0f172a;margin-bottom:6px;">🔗 <span id="i18n-nc-title">Video Link Clipping</span></h2>
+          <p class="muted" style="margin:0;font-size:14px;" id="i18n-nc-subtitle">Paste any YouTube video, movie, podcast, tutorial or vlog link to cut into viral vertical shorts or equal consecutive parts (15s, 30s, 60s, custom).</p>
         </div>
       </div>
 
-      <!-- Video Source Input -->
+      <!-- Video Source Input (Link Only - No File Upload Here) -->
       <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:20px;">
-        <label style="display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:10px;">STEP 1 · SELECT SOURCE VIDEO</label>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
-          <input id="nc-url-input" type="url" placeholder="Paste YouTube, Twitch, Kick or public video link..." style="flex:1;min-width:280px;height:46px;box-sizing:border-box;padding:0 16px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;outline:none;font-size:14px;">
-          <label style="height:46px;box-sizing:border-box;padding:0 18px;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;cursor:pointer;font-weight:700;font-size:14px;color:#334155;display:inline-flex;flex-direction:row;align-items:center;gap:6px;margin:0;white-space:nowrap;">
-            📁 Upload MP4 <input type="file" id="nc-file-input" accept="video/mp4,video/*" style="display:none;">
-          </label>
+        <label style="display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:10px;" id="i18n-nc-step1">STEP 1 · PASTE VIDEO LINK (YOUTUBE / MOVIE / PODCAST / VLOG)</label>
+        <div class="nc-link-row" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+          <input id="nc-url-input" type="url" placeholder="Paste YouTube video, movie, podcast or public link..." style="flex:1;min-width:260px;height:46px;box-sizing:border-box;padding:0 16px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;outline:none;font-size:14px;">
+          <button id="nc-fetch-btn" type="button" class="primary" style="height:46px;padding:0 20px;border-radius:10px;font-weight:700;font-size:14px;white-space:nowrap;">🔍 Preview</button>
+          <input type="file" id="nc-file-input" accept="video/mp4,video/*" style="display:none;">
         </div>
         <div id="nc-source-badge" style="display:none;font-size:12px;font-weight:700;color:#047857;background:#d1fae5;padding:6px 12px;border-radius:8px;">✓ Source loaded: <span id="nc-source-name">2e766f31dc71458c94ca728797a3890c.mp4</span></div>
 
@@ -1071,6 +1072,25 @@
             <div id="nc-timer-display" style="font-size:12.5px;font-weight:700;color:#7c3aed;background:#f5f3ff;padding:5px 12px;border-radius:8px;border:1px solid #ddd6fe;">
               Selected Duration: 30 seconds
             </div>
+          </div>
+
+          <!-- Uniform Clips Count & Optional Start Timestamp (for 1-hr+ Movies) -->
+          <div class="nc-range-bar">
+            <label class="nc-range-field">
+              <span>🎬 Clips to Generate</span>
+              <select id="nc-interval-count">
+                <option value="2">2 Clips</option>
+                <option value="3" selected>3 Clips (Fast)</option>
+                <option value="5">5 Clips</option>
+                <option value="8">8 Clips</option>
+                <option value="12">12 Clips</option>
+                <option value="20">20 Clips</option>
+              </select>
+            </label>
+            <label class="nc-range-field">
+              <span>⏩ Start From (Optional · h:mm:ss)</span>
+              <input id="nc-start-at" type="text" placeholder="0:00 (from start)">
+            </label>
           </div>
         </div>
 
@@ -1229,6 +1249,129 @@
     </section>
   </section>
 
+  <!-- UPLOAD YOUR VIDEO CLIPPING VIEW (NO LINK BOX - DEVICE FILE ONLY) -->
+  <section id="upload-view" hidden>
+    <section class="panel upload-clipcut-panel" style="max-width:960px;margin:0 auto 30px;">
+      <div class="section-head" style="margin-bottom:18px;">
+        <div>
+          <h2 style="font-size:24px;font-weight:800;color:#0f172a;margin-bottom:6px;">📤 <span id="i18n-uv-title">Your Video Clipping</span></h2>
+          <p class="muted" style="margin:0;font-size:14px;" id="i18n-uv-subtitle">Upload your own video directly from your device (MP4, MOV, MKV, WebM). No link needed — cut into Shorts/Reels, equal parts, or open Facecam + Gameplay Split Studio.</p>
+        </div>
+      </div>
+
+      <!-- Step 1: Device File Upload Only -->
+      <div class="uv-card">
+        <label class="uv-step-label" id="i18n-uv-step1">STEP 1 · UPLOAD VIDEO FROM YOUR DEVICE (NO LINK REQUIRED)</label>
+        <label for="uv-file-input" class="uv-dropzone" id="uv-dropzone">
+          <div class="uv-drop-icon">📁</div>
+          <div class="uv-drop-text">
+            <b id="i18n-uv-drop-title">Click to Choose Video File or Drag &amp; Drop</b>
+            <small id="i18n-uv-drop-sub">Supports MP4, MOV, MKV, WebM · Processed safely on ClipCut engine</small>
+          </div>
+          <span class="uv-browse-btn" id="i18n-uv-browse">Browse File</span>
+          <input type="file" id="uv-file-input" accept="video/mp4,video/*" style="display:none;">
+        </label>
+
+        <div id="uv-preview-card" style="display:none;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:14px;padding:16px;margin-top:14px;">
+          <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
+            <div style="width:260px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0f172a;flex-shrink:0;">
+              <video id="uv-video-preview" controls style="width:100%;height:100%;object-fit:cover;display:block;"></video>
+            </div>
+            <div style="flex:1;min-width:220px;">
+              <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:8px;">
+                ✓ <span id="uv-badge">Uploaded Video Ready</span>
+              </div>
+              <h3 id="uv-file-title" style="font-size:16px;font-weight:800;color:#0f172a;margin:0 0 6px;">video.mp4</h3>
+              <div id="uv-file-meta" style="font-size:13px;color:#64748b;">Ready for clipping</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Uniform Aligned Clipping Options -->
+      <div class="uv-card">
+        <label class="uv-step-label" id="i18n-uv-step2">STEP 2 · CLIPPING SETTINGS &amp; OUTPUT FORMAT</label>
+        <div class="uv-grid-controls">
+          <label class="nc-range-field">
+            <span>⚡ Mode</span>
+            <select id="uv-mode">
+              <option value="interval" selected>⏱ Equal Slices (Sequential Parts)</option>
+              <option value="viral">🔥 Viral AI Highlights</option>
+            </select>
+          </label>
+          <label class="nc-range-field">
+            <span>🕒 Slice Length</span>
+            <select id="uv-dur">
+              <option value="15">15 seconds</option>
+              <option value="30" selected>30 seconds</option>
+              <option value="60">60 seconds (1 Min)</option>
+              <option value="120">2 Minutes</option>
+            </select>
+          </label>
+          <label class="nc-range-field">
+            <span>🎬 Max Clips</span>
+            <select id="uv-count">
+              <option value="2">2 Clips</option>
+              <option value="3" selected>3 Clips</option>
+              <option value="5">5 Clips</option>
+              <option value="8">8 Clips</option>
+              <option value="12">12 Clips</option>
+            </select>
+          </label>
+          <label class="nc-range-field">
+            <span>📱 Aspect Format</span>
+            <select id="uv-aspect">
+              <option value="9:16" selected>9:16 Shorts / Reels</option>
+              <option value="1:1">1:1 Square Post</option>
+              <option value="16:9">16:9 Landscape</option>
+            </select>
+          </label>
+          <label class="nc-range-field">
+            <span>✨ Subtitle Style</span>
+            <select id="uv-style">
+              <option value="hormozi" selected>⚡ Hormozi (Yellow + Black)</option>
+              <option value="mrbeast">💥 MrBeast (White + Orange)</option>
+              <option value="gta">🎮 GTA Glow (Cyan + Magenta)</option>
+              <option value="bold">🔥 Bold Green</option>
+              <option value="clean">✨ Clean Minimal</option>
+            </select>
+          </label>
+          <label class="nc-range-field uv-check-field">
+            <span>✍ Subtitles</span>
+            <span class="uv-inline-check">
+              <input type="checkbox" id="uv-subs-toggle" checked>
+              <span>Burn Voice Subtitles</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="uv-actions-row">
+          <button id="uv-start-btn" type="button" class="uv-primary-btn">⚡ Cut Uploaded Video Now</button>
+          <button id="uv-split-btn" type="button" class="uv-secondary-btn">🎮 Open in Facecam Split Studio →</button>
+        </div>
+      </div>
+
+      <!-- Upload Clipping Progress & Output -->
+      <div id="uv-progress-box" style="display:none;margin-top:16px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:16px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#475569;margin-bottom:8px;">
+          <span id="uv-progress-status">Processing uploaded video...</span>
+          <span id="uv-progress-pct">0%</span>
+        </div>
+        <div style="width:100%;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+          <div id="uv-progress-bar" style="width:5%;height:100%;background:linear-gradient(90deg,#7c3aed,#0284c7);transition:width 0.3s ease;"></div>
+        </div>
+      </div>
+
+      <div id="uv-results-wrap" style="display:none;margin-top:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1.5px solid #e2e8f0;padding-bottom:10px;">
+          <h3 style="font-size:18px;font-weight:800;color:#0f172a;margin:0;">🎬 Generated Clips (<span id="uv-results-count">0</span>)</h3>
+          <button type="button" onclick="document.querySelector('[data-view=\'library\']').click()" style="padding:6px 14px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;font-size:13px;color:#334155;cursor:pointer;">▦ Open in My Clips →</button>
+        </div>
+        <div id="uv-grid" class="make-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;"></div>
+      </div>
+    </section>
+  </section>
+
   <!-- LIBRARY VIEW -->
   <section id="library-view" hidden>
     <section class="library-heading">
@@ -1370,7 +1513,7 @@
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261201-clipcut-v5"></script>
+<script src="/assets/app.js?v=20261203-clipcut-v6"></script>
 <script src="/assets/extras.js?v=20261201-clipcut-v5"></script>
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>

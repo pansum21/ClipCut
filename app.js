@@ -293,7 +293,7 @@ function ratingMessage(result){return 'Saved · '+result.ratings+' different mom
 function appendVisualReview(parent,review){if(!review?.frames?.length)return;const details=document.createElement('details'),title=document.createElement('summary');title.textContent='AI frame observations';details.append(title);const grid=document.createElement('div');grid.className='vision-grid';review.frames.forEach((frame,index)=>{const figure=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');image.loading='lazy';if(/^\/vision\/frame\/[a-f0-9]{64}\/[012]$/.test(frame.image||''))image.src=frame.image;image.alt='Scene sample '+(index+1);caption.textContent=frame.description;figure.append(image,caption);grid.append(figure);});details.append(grid);parent.append(details);}
 function lazyVideo(v){if(lazyObserver){v.preload='none';lazyObserver.observe(v);}else v.preload='metadata';}
 async function refreshLibrary(){const clips=await request('/library');$('library-count').textContent=clips.length;const host=$('library');host.replaceChildren();if(!clips.length){const empty=document.createElement('div');empty.className='empty-library';empty.textContent='Your first clip belongs here. Export a moment to start your library.';host.append(empty);}for(const clip of clips){const card=document.createElement('article');card.className='clip-card';const video=document.createElement('video');video.src='/media/'+clip.id;video.controls=true;lazyVideo(video);const title=document.createElement('h3');title.textContent=clip.title;const meta=document.createElement('p');meta.textContent=(clip.meta.duration||0).toFixed(1)+' seconds · '+(clip.settings.layout||'stack')+' · '+new Date(clip.created*1000).toLocaleDateString();const links=document.createElement('div');links.className='card-links';const download=document.createElement('a');download.className='capsule-link dl-btn';download.href='/media/'+clip.id;download.download='pansum-clipcut-'+clip.id+'.mp4';download.textContent='↓ MP4';links.append(download);if(clip.srt){const sub=document.createElement('a');sub.className='capsule-link srt-btn';sub.href='/text/'+clip.id+'/srt';sub.textContent='↓ SRT';links.append(sub);}const cover=document.createElement('a');cover.className='capsule-link cover-btn';cover.href='/cover/'+clip.id;cover.target='_blank';cover.rel='noopener';cover.textContent='🖼 Cover';links.append(cover);const edit=document.createElement('button');edit.className='capsule-link edit-btn';edit.type='button';edit.textContent='✏ Edit clip';edit.onclick=()=>openSavedClip(clip.id).catch(e=>status(e.message));links.append(edit);card.append(video,title,meta,links);appendVisualReview(card,clip.settings.visual_review);if(clip.settings.features)liveStars(card,clip.id);host.append(card);}}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;if($('home-view'))$('home-view').hidden=(v!=='home'&&v!=='guide');if($('editor-view'))$('editor-view').hidden=v!=='editor';if($('normal-view'))$('normal-view').hidden=v!=='normal';if($('downloader-view'))$('downloader-view').hidden=v!=='downloader';if($('library-view'))$('library-view').hidden=v!=='library';if($('guide-view'))$('guide-view').hidden=true;if(v==='library')refreshLibrary().catch(e=>status(e.message));if(v==='guide'){const g=document.getElementById('home-guide-section');if(g)g.scrollIntoView({behavior:'smooth'});}else{window.scrollTo({top:0,behavior:'smooth'});}});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;if($('home-view'))$('home-view').hidden=(v!=='home'&&v!=='guide');if($('editor-view'))$('editor-view').hidden=v!=='editor';if($('normal-view'))$('normal-view').hidden=v!=='normal';if($('upload-view'))$('upload-view').hidden=v!=='upload';if($('downloader-view'))$('downloader-view').hidden=v!=='downloader';if($('library-view'))$('library-view').hidden=v!=='library';if($('guide-view'))$('guide-view').hidden=true;if(v==='library')refreshLibrary().catch(e=>status(e.message));if(v==='guide'){const g=document.getElementById('home-guide-section');if(g)g.scrollIntoView({behavior:'smooth'});}else{window.scrollTo({top:0,behavior:'smooth'});}});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
 document.querySelectorAll('.step-link').forEach(link=>{link.onclick=(e)=>{e.preventDefault();const edBtn=document.querySelector('[data-view="editor"]');if(edBtn&&!edBtn.classList.contains('active'))edBtn.click();const targetId=link.dataset.step;const targetEl=document.getElementById(targetId);if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.step-link').forEach(x=>x.classList.toggle('active',x===link));}};});
 window.addEventListener('scroll',()=>{const steps=['step-01','step-02','step-03','step-04','style-panel'];const cur=steps.find(id=>{const el=document.getElementById(id);if(!el)return false;const r=el.getBoundingClientRect();return r.top<=240&&r.bottom>240;});if(cur){document.querySelectorAll('.step-link').forEach(l=>l.classList.toggle('active',l.dataset.step===cur));}},{passive:true});
 request('/highlights').then(showHighlights).catch(e=>{if(!String(e.message).includes('STATIC_PREVIEW_MODE'))status(e.message);});refreshLibrary().catch(e=>{if(!String(e.message).includes('STATIC_PREVIEW_MODE'))status(e.message);});
@@ -613,8 +613,9 @@ const PANSUM_I18N = {
     brand_sub: "AI VIRAL CLIP ENGINE",
     nav_ws: "WORKSPACE",
     nav_home: "🏠 &nbsp; Home & Guide",
-    nav_editor: "🎮 &nbsp; Streamer ClipCut",
-    nav_normal: "✂ &nbsp; Video ClipCut",
+    nav_editor: "🎮 &nbsp; Stream Clipping",
+    nav_normal: "🔗 &nbsp; Video Link Clipping",
+    nav_upload: "📤 &nbsp; Your Video Clipping",
     nav_downloader: "📥 &nbsp; Link Downloader",
     nav_library: "▦ &nbsp; My clips",
     nav_guide: "📖 &nbsp; Studio Guide & Blog",
@@ -632,8 +633,11 @@ const PANSUM_I18N = {
     dl_vidq_lbl: "VIDEO RESOLUTION / QUALITY",
     dl_audq_lbl: "AUDIO BITRATE / QUALITY (MP3)",
     dl_start_text: "⬇ Download Media Now",
-    nc_title: "Video ClipCut",
-    nc_subtitle: "Cut any normal video, podcast, tutorial or long gameplay into viral vertical shorts or equal consecutive parts (15s, 30s, 60s, custom).",
+    nc_title: "Video Link Clipping",
+    nc_subtitle: "Paste any YouTube video, movie, podcast, tutorial or vlog link to cut into viral vertical shorts or equal consecutive parts (15s, 30s, 60s, custom).",
+    nc_step1: "STEP 1 · PASTE VIDEO LINK (YOUTUBE / MOVIE / PODCAST / VLOG)",
+    uv_title: "Your Video Clipping",
+    uv_subtitle: "Upload your own video directly from your device (MP4, MOV, MKV, WebM). No link needed — cut into Shorts/Reels, equal parts, or open Facecam + Gameplay Split Studio.",
     nc_slices_title: "⏱ Equal Slices (Sequential Parts)",
     nc_slices_desc: "Splits full video into consecutive parts (Part 1, Part 2, Part 3...). Best for multi-part TikTok/Reels series.",
     nc_viral_title: "🔥 Viral AI Highlights",
@@ -682,9 +686,9 @@ const PANSUM_I18N = {
     modal_star_note: 'Cannot donate? A ⭐ on <a href="https://github.com/pansum21/ClipCut" target="_blank" rel="noopener" style="color:#00f0ff">GitHub</a> helps just as much. Thank you!',
     modal_close: "Close",
 
-    step1_title: "Bring your video",
-    upload_label: "↑ Upload video",
-    url_placeholder: "Paste a YouTube, Twitch or Kick replay link",
+    step1_title: "Stream Link (Live & Gaming)",
+    stream_pill: "🎮 Live & Gaming Streams",
+    url_placeholder: "Paste YouTube Live, Twitch or Kick gaming stream link...",
     srcq_span: "Download quality",
     preview_btn: "Get preview ↗",
     make_btn: "⚡ Make clips",
@@ -847,8 +851,9 @@ const PANSUM_I18N = {
     brand_sub: "AI वायरल क्लिप इंजन",
     nav_ws: "कार्यक्षेत्र",
     nav_home: "🏠 &nbsp; होम & गाइड",
-    nav_editor: "🎮 &nbsp; स्ट्रीमर क्लिप कट",
-    nav_normal: "✂ &nbsp; वीडियो क्लिप कट",
+    nav_editor: "🎮 &nbsp; स्ट्रीम क्लिपिंग",
+    nav_normal: "🔗 &nbsp; वीडियो लिंक क्लिपिंग",
+    nav_upload: "📤 &nbsp; अपलोड वीडियो क्लिपिंग",
     nav_downloader: "📥 &nbsp; लिंक डाउनलोडर",
     nav_library: "▦ &nbsp; मेरी क्लिप्स",
     nav_guide: "📖 &nbsp; स्टूडियो गाइड व ब्लॉग",
@@ -866,8 +871,11 @@ const PANSUM_I18N = {
     dl_vidq_lbl: "वीडियो रेजोल्यूशन / क्वालिटी",
     dl_audq_lbl: "ऑडियो बिटरेट / क्वालिटी (MP3)",
     dl_start_text: "⬇ अभी डाउनलोड करें",
-    nc_title: "वीडियो क्लिप कट",
-    nc_subtitle: "किसी भी सामान्य वीडियो, पॉडकास्ट, ट्यूटोरियल या गेमप्ले को वायरल वर्टिकल शॉर्ट्स या बराबर लगातार भागों में काटें (15s, 30s, 60s, कस्टम)।",
+    nc_title: "वीडियो लिंक क्लिपिंग",
+    nc_subtitle: "किसी भी YouTube वीडियो, मूवी, पॉडकास्ट, ट्यूटोरियल या व्लॉग का लिंक पेस्ट करें और वायरल शॉर्ट्स/रील्स या बराबर भागों में काटें (15s, 30s, 60s, कस्टम)।",
+    nc_step1: "STEP 1 · वीडियो लिंक पेस्ट करें (YOUTUBE / मूवी / पॉडकास्ट)",
+    uv_title: "अपलोड वीडियो क्लिपिंग",
+    uv_subtitle: "अपने फोन या कंप्यूटर से सीधे वीडियो फ़ाइल अपलोड करें (MP4, MOV, MKV, WebM)। किसी लिंक की ज़रूरत नहीं — शॉर्ट्स/रील्स या फेसकैम स्प्लिट स्टूडियो में काटें।",
     nc_slices_title: "⏱ बराबर टुकड़े (लगातार भाग)",
     nc_slices_desc: "पूरी वीडियो को लगातार हिस्सों (Part 1, Part 2, Part 3...) में बाँटता है। मल्टी-पार्ट रील्स व शॉर्ट्स के लिए सर्वोत्तम।",
     nc_viral_title: "🔥 वायरल AI हाइलाइट्स",
@@ -916,9 +924,9 @@ const PANSUM_I18N = {
     modal_star_note: 'डोनेट नहीं कर सकते? <a href="https://github.com/pansum21/ClipCut" target="_blank" rel="noopener" style="color:#00f0ff">GitHub</a> पर एक ⭐ स्टार देना भी उतनी ही बड़ी मदद है। धन्यवाद!',
     modal_close: "बंद करें",
 
-    step1_title: "अपनी वीडियो लाएँ",
-    upload_label: "↑ वीडियो अपलोड करें",
-    url_placeholder: "YouTube, Twitch या Kick वीडियो का लिंक यहाँ पेस्ट करें",
+    step1_title: "स्ट्रीम लिंक (लाइव व गेमिंग)",
+    stream_pill: "🎮 लाइव व गेमिंग स्ट्रीम्स",
+    url_placeholder: "YouTube Live, Twitch या Kick गेमिंग स्ट्रीम लिंक यहाँ पेस्ट करें...",
     srcq_span: "डाउनलोड क्वालिटी",
     preview_btn: "प्रीव्यू देखें ↗",
     make_btn: "⚡ क्लिप्स काटें",
@@ -1102,6 +1110,7 @@ function setPansumLanguage(lang) {
   setT('i18n-nav-home', t.nav_home, true);
   setT('i18n-nav-editor', t.nav_editor, true);
   setT('i18n-nav-normal', t.nav_normal, true);
+  setT('i18n-nav-upload', t.nav_upload, true);
   setT('i18n-nav-downloader', t.nav_downloader, true);
   const libCountEl = document.getElementById('library-count');
   const countText = libCountEl ? libCountEl.outerHTML : '<span id="library-count">0</span>';
@@ -1130,9 +1139,13 @@ function setPansumLanguage(lang) {
   setT('i18n-sample-stream-btn', t.sample_stream_btn);
   setT('i18n-bg-lbl', t.bg_lbl);
 
-  // Video ClipCut (Normal View)
+  // Video ClipCut (Normal View) & Upload View
   setT('i18n-nc-title', t.nc_title);
   setT('i18n-nc-subtitle', t.nc_subtitle);
+  setT('i18n-nc-step1', t.nc_step1);
+  setT('i18n-uv-title', t.uv_title);
+  setT('i18n-uv-subtitle', t.uv_subtitle);
+  setT('i18n-stream-pill', t.stream_pill);
   setT('nc-mode-interval-title', t.nc_slices_title);
   setT('nc-mode-interval-desc', t.nc_slices_desc);
   setT('nc-mode-viral-title', t.nc_viral_title);
@@ -1463,6 +1476,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initDownloader();
   initNormalClipCut();
+  initUploadClipCut();
 });
 
 // Universal Link Downloader Logic
@@ -1859,6 +1873,13 @@ function initNormalClipCut() {
     };
   }
 
+  const fetchBtn = document.getElementById('nc-fetch-btn');
+  if (fetchBtn && urlInput) {
+    fetchBtn.onclick = () => {
+      if (urlInput._ensurePreviewLoaded) urlInput._ensurePreviewLoaded();
+    };
+  }
+
   attachAutoFetch('nc-url-input', 'nc', (info) => {
     // When URL info is loaded in Video ClipCut
     ncCurrentSourceId = null;
@@ -2119,77 +2140,188 @@ function initNormalClipCut() {
     };
   });
 
+async function runNormalClipJob(payload, ui) {
+  const { startBtn, progressBox, progressBar, progressStatus, progressPct, resultsWrap, resultsCount, grid } = ui;
+  startBtn.disabled = true;
+  if (progressBox) progressBox.style.display = 'block';
+  if (resultsWrap) resultsWrap.style.display = 'none';
+  if (progressBar) progressBar.style.width = '5%';
+  if (progressStatus) progressStatus.textContent = 'Initializing ClipCut engine...';
+  if (progressPct) progressPct.textContent = '5%';
+  try {
+    const res = await request('/normal-clipcut/start', payload);
+    const jobId = res.job;
+    for (;;) {
+      const s = await request('/status/' + jobId);
+      if (progressStatus) progressStatus.textContent = s.stage || 'Rendering clips...';
+      const pct = Math.round((s.progress || 0) * 100);
+      if (progressBar) progressBar.style.width = Math.max(5, pct) + '%';
+      if (progressPct) progressPct.textContent = pct + '%';
+      if (s.clips && s.clips.length) {
+        if (resultsWrap) resultsWrap.style.display = 'block';
+        if (resultsCount) resultsCount.textContent = s.clips.length;
+        if (grid) {
+          grid.innerHTML = s.clips.map(c => `
+            <article class="clip-card" style="margin:0;">
+              <div style="position:relative;width:100%;aspect-ratio:${c.aspect === '9:16' ? '9/16' : c.aspect === '1:1' ? '1/1' : '16/9'};background:#000;border-radius:10px;overflow:hidden;">
+                <video src="${c.url}" controls preload="metadata" style="width:100%;height:100%;object-fit:cover;"></video>
+                <span style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.85);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;">${c.duration}s</span>
+              </div>
+              <h3 style="font-size:14px;font-weight:800;color:#0f172a;margin:8px 0 4px;line-height:1.3;">${c.title}</h3>
+              <div class="card-links" style="margin-top:8px;">
+                <a class="capsule-link dl-btn" href="${c.download_url}" download="${c.file}">↓ MP4</a>
+                <button class="capsule-link cover-btn" type="button" onclick="document.querySelector('[data-view=\\'library\\']').click()">▦ My Clips</button>
+              </div>
+            </article>
+          `).join('');
+        }
+      }
+      if (s.status === 'error') throw Error(s.error || 'ClipCut process failed');
+      if (s.status === 'done') {
+        if (progressStatus) progressStatus.textContent = 'All clips exported and added to My Clips!';
+        refreshLibrary().catch(() => {});
+        status('ClipCut complete! ' + (s.total_clips || s.clips.length) + ' clips generated.');
+        break;
+      }
+      await sleep(1200);
+    }
+  } finally {
+    startBtn.disabled = false;
+  }
+}
+
   if (startBtn) {
     startBtn.onclick = async () => {
       const url = urlInput ? urlInput.value.trim() : '';
       if (!url && !ncCurrentSourceId) {
-        alert('Please paste a video link or upload an MP4 video first.');
+        alert('Please paste a video link first.');
         return;
       }
-
-      startBtn.disabled = true;
-      if (progressBox) progressBox.style.display = 'block';
-      if (resultsWrap) resultsWrap.style.display = 'none';
-      if (progressBar) progressBar.style.width = '5%';
-      if (progressStatus) progressStatus.textContent = 'Initializing Video ClipCut engine...';
-      if (progressPct) progressPct.textContent = '5%';
-
+      const intervalCount = document.getElementById('nc-interval-count');
+      const startAtInp = document.getElementById('nc-start-at');
+      const countVal = ncSelectedMode === 'interval'
+        ? (intervalCount ? Number(intervalCount.value) : 3)
+        : (clipCount ? Number(clipCount.value) : 5);
+      const payload = {
+        source_id: ncCurrentSourceId || undefined,
+        url: url || undefined,
+        mode: ncSelectedMode,
+        interval: ncSelectedDur,
+        aspect: ncSelectedAspect,
+        subtitles: subsToggle ? subsToggle.checked : false,
+        caption_style: ncSelectedStyle,
+        count: countVal,
+        start_at: startAtInp ? startAtInp.value.trim() : ''
+      };
       try {
-        const payload = {
-          source_id: ncCurrentSourceId || undefined,
-          url: url || undefined,
-          mode: ncSelectedMode,
-          interval: ncSelectedDur,
-          aspect: ncSelectedAspect,
-          subtitles: subsToggle ? subsToggle.checked : false,
-          caption_style: ncSelectedStyle,
-          count: clipCount ? Number(clipCount.value) : 10
-        };
-
-        const res = await request('/normal-clipcut/start', payload);
-        const jobId = res.job;
-
-        for (;;) {
-          const s = await request('/status/' + jobId);
-          if (progressStatus) progressStatus.textContent = s.stage || 'Rendering clips...';
-          const pct = Math.round((s.progress || 0) * 100);
-          if (progressBar) progressBar.style.width = Math.max(5, pct) + '%';
-          if (progressPct) progressPct.textContent = pct + '%';
-
-          if (s.clips && s.clips.length) {
-            if (resultsWrap) resultsWrap.style.display = 'block';
-            if (resultsCount) resultsCount.textContent = s.clips.length;
-            if (ncGrid) {
-              ncGrid.innerHTML = s.clips.map(c => `
-                <article class="clip-card" style="margin:0;">
-                  <div style="position:relative;width:100%;aspect-ratio:${c.aspect === '9:16' ? '9/16' : c.aspect === '1:1' ? '1/1' : '16/9'};background:#000;border-radius:10px;overflow:hidden;">
-                    <video src="${c.url}" controls preload="metadata" style="width:100%;height:100%;object-fit:cover;"></video>
-                    <span style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.85);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;">${c.duration}s</span>
-                  </div>
-                  <h3 style="font-size:14px;font-weight:800;color:#0f172a;margin:8px 0 4px;line-height:1.3;">${c.title}</h3>
-                  <div class="card-links" style="margin-top:8px;">
-                    <a class="capsule-link dl-btn" href="${c.download_url}" download="${c.file}">↓ MP4</a>
-                    <button class="capsule-link cover-btn" type="button" onclick="document.querySelector('[data-view=\\'library\\']').click()">▦ My Clips</button>
-                  </div>
-                </article>
-              `).join('');
-            }
-          }
-
-          if (s.status === 'error') throw Error(s.error || 'ClipCut process failed');
-          if (s.status === 'done') {
-            if (progressStatus) progressStatus.textContent = 'All ClipCut parts exported and added to My Clips!';
-            refreshLibrary().catch(() => {});
-            status('ClipCut processing complete! ' + (s.total_clips || s.clips.length) + ' clips generated.');
-            break;
-          }
-          await sleep(1200);
-        }
+        await runNormalClipJob(payload, { startBtn, progressBox, progressBar, progressStatus, progressPct, resultsWrap, resultsCount, grid: ncGrid });
       } catch (e) {
-        alert(e.message || 'Error running Video ClipCut');
-      } finally {
-        startBtn.disabled = false;
+        alert(e.message || 'Error running Video Link Clipping');
       }
+    };
+  }
+}
+
+// Dedicated Upload Your Video Clipping View (Zero Link Input)
+let uvSourceMeta = null;
+function initUploadClipCut() {
+  const dropzone = document.getElementById('uv-dropzone');
+  const fileInp = document.getElementById('uv-file-input');
+  const card = document.getElementById('uv-preview-card');
+  const vidPrev = document.getElementById('uv-video-preview');
+  const fileTitle = document.getElementById('uv-file-title');
+  const fileMeta = document.getElementById('uv-file-meta');
+  const badge = document.getElementById('uv-badge');
+  const startBtn = document.getElementById('uv-start-btn');
+  const splitBtn = document.getElementById('uv-split-btn');
+  const progressBox = document.getElementById('uv-progress-box');
+  const progressBar = document.getElementById('uv-progress-bar');
+  const progressStatus = document.getElementById('uv-progress-status');
+  const progressPct = document.getElementById('uv-progress-pct');
+  const resultsWrap = document.getElementById('uv-results-wrap');
+  const resultsCount = document.getElementById('uv-results-count');
+  const uvGrid = document.getElementById('uv-grid');
+
+  const handleUpload = async (fileObj) => {
+    if (!fileObj) return;
+    if (card) card.style.display = 'block';
+    if (badge) badge.textContent = 'Uploading video...';
+    if (fileTitle) fileTitle.textContent = fileObj.name;
+    if (fileMeta) fileMeta.textContent = 'Preparing local upload...';
+    try {
+      const form = new FormData();
+      form.append('file', fileObj);
+      const res = await fetch('/upload', { method: 'POST', body: form });
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (!ct.includes('application/json')) throw Error('Start local ClipCut engine (http://127.0.0.1:8770) to upload and cut local MP4 files.');
+      const j = await res.json();
+      if (!res.ok) throw Error(j.detail || 'Upload failed');
+      uvSourceMeta = j;
+      if (vidPrev) vidPrev.src = '/media/' + j.id;
+      if (badge) badge.textContent = 'Uploaded Video Ready';
+      if (fileMeta) fileMeta.textContent = (j.w || 1920) + '×' + (j.h || 1080) + ' · ' + Math.round(j.duration || 0) + 's';
+    } catch (e) {
+      uvSourceMeta = null;
+      if (badge) badge.textContent = '⚠ Upload paused';
+      if (fileMeta) fileMeta.textContent = e.message;
+    }
+  };
+
+  if (fileInp) {
+    fileInp.onchange = () => { if (fileInp.files && fileInp.files[0]) handleUpload(fileInp.files[0]); };
+  }
+  if (dropzone) {
+    dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add('dragover'); };
+    dropzone.ondragleave = () => dropzone.classList.remove('dragover');
+    dropzone.ondrop = (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer?.files?.[0]) handleUpload(e.dataTransfer.files[0]);
+    };
+  }
+
+  if (startBtn) {
+    startBtn.onclick = async () => {
+      if (!uvSourceMeta || !uvSourceMeta.id) {
+        alert('Please upload a video file first.');
+        return;
+      }
+      const modeEl = document.getElementById('uv-mode');
+      const durEl = document.getElementById('uv-dur');
+      const cntEl = document.getElementById('uv-count');
+      const aspEl = document.getElementById('uv-aspect');
+      const styEl = document.getElementById('uv-style');
+      const subEl = document.getElementById('uv-subs-toggle');
+      const payload = {
+        source_id: uvSourceMeta.id,
+        mode: modeEl ? modeEl.value : 'interval',
+        interval: durEl ? Number(durEl.value) : 30,
+        count: cntEl ? Number(cntEl.value) : 3,
+        aspect: aspEl ? aspEl.value : '9:16',
+        caption_style: styEl ? styEl.value : 'hormozi',
+        subtitles: subEl ? subEl.checked : false
+      };
+      try {
+        await runNormalClipJob(payload, { startBtn, progressBox, progressBar, progressStatus, progressPct, resultsWrap, resultsCount, grid: uvGrid });
+      } catch (e) {
+        alert(e.message || 'Error clipping uploaded video');
+      }
+    };
+  }
+
+  if (splitBtn) {
+    splitBtn.onclick = () => {
+      if (!uvSourceMeta || !uvSourceMeta.id) {
+        alert('Please upload a video file first.');
+        return;
+      }
+      setSource(uvSourceMeta);
+      const edNav = document.querySelector('[data-view="editor"]');
+      if (edNav) edNav.click();
+      setTimeout(() => {
+        const s2 = document.getElementById('step-02');
+        if (s2) s2.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
     };
   }
 }
