@@ -157,9 +157,33 @@
     <!-- Studio Mastery Guide & Creator Blog Section (Integrated directly inside Home & Guide) -->
     <section id="home-guide-section" class="home-guide-section" style="margin-top:36px;border-top:1.5px solid #e2e8f0;padding-top:28px;">
       <div style="margin-bottom:20px;">
-        <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:6px;">MASTER THE STUDIO</span>
-        <h2 style="font-size:24px;font-weight:800;color:#0f172a;margin:0;" id="i18n-guide-title">Studio Mastery Guide &amp; <em>Creator Blog</em></h2>
-        <p class="muted" style="margin:4px 0 0;font-size:14px;" id="i18n-guide-desc">Every single step, viral clipping technique, and automation architecture explained in plain detail.</p>
+        <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:6px;">COMPLETE STUDIO GUIDE</span>
+        <h2 style="font-size:24px;font-weight:800;color:#0f172a;margin:0;" id="i18n-guide-title">How Every ClipCut Tool Works · <em>Quick Guide</em></h2>
+        <p class="muted" style="margin:4px 0 0;font-size:14px;" id="i18n-guide-desc">Pick the exact tool for your job — Live/Gaming Stream links, Normal Video/Movie links, Device MP4 uploads, or Full Downloads.</p>
+      </div>
+
+      <!-- Clear 4-Tool Directory Grid -->
+      <div class="tool-guide-grid">
+        <article class="tool-guide-card">
+          <div class="tg-head"><span class="tg-badge tg-purple">1 · STREAMERS &amp; LIVE</span><b>🎮 Stream Clipping</b></div>
+          <p id="i18n-tg-1-desc">For Twitch, Kick, and YouTube Gaming streams (both recorded replay links and live broadcasts). Auto-splits Facecam + Gameplay (11 layouts), tracks chat spikes, and auto-watches Creators.</p>
+          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'editor\']').click()">Open Stream Clipping →</button>
+        </article>
+        <article class="tool-guide-card">
+          <div class="tg-head"><span class="tg-badge tg-blue">2 · MOVIES &amp; VIDEOS</span><b>🔗 Video Link Clipping</b></div>
+          <p id="i18n-tg-2-desc">Paste any normal YouTube link, 1-hour+ movie, podcast, or vlog. Cut fast equal parts (15s/30s/60s) or AI viral highlights from any start timestamp with custom background &amp; clean subtitles.</p>
+          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'normal\']').click()">Open Video Link Clipping →</button>
+        </article>
+        <article class="tool-guide-card">
+          <div class="tg-head"><span class="tg-badge tg-emerald">3 · OWN VIDEO FILES</span><b>📤 Your Video Clipping</b></div>
+          <p id="i18n-tg-3-desc">Upload MP4, MOV, or MKV directly from your phone or PC (no URL needed). Add your own background photo &amp; brand logo watermark, cut shorts, or send straight into Facecam Split Studio.</p>
+          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'upload\']').click()">Open Your Video Clipping →</button>
+        </article>
+        <article class="tool-guide-card">
+          <div class="tg-head"><span class="tg-badge tg-amber">4 · FULL MEDIA SAVE</span><b>📥 Link Downloader</b></div>
+          <p id="i18n-tg-4-desc">Save full MP4 video (up to 4K/1080p/480p) or MP3 audio (320 kbps) from YouTube, Twitch, Kick, and public links, or batch-download multiple URLs together.</p>
+          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'downloader\']').click()">Open Link Downloader →</button>
+        </article>
       </div>
 
       <div class="guide-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(340px, 1fr));gap:20px;">
@@ -245,21 +269,62 @@
 
   <!-- STUDIO WORKSPACE (STEPS 01 TO 05) -->
   <section id="editor-view" hidden>
-    <!-- STEP 01 -->
+    <!-- STEP 01: UNIFIED STREAM REPLAY + REAL-TIME LIVE STREAM CLIPPING -->
     <section class="panel import-panel" id="step-01">
-      <div class="section-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <h2><span class="step">01</span> <span id="i18n-step1-title">Stream Link (Live &amp; Gaming)</span></h2>
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-          <span class="stream-only-pill" id="i18n-stream-pill">🎮 Live &amp; Gaming Streams</span>
-          <button type="button" class="live-jump-pill" id="jump-live-btn" onclick="document.querySelector('.live-panel')?.scrollIntoView({behavior:'smooth'})">🔴 Live Stream Mode ↓</button>
-          <input id="file" type="file" accept="video/*" hidden>
+      <div class="section-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <h2><span class="step">01</span> <span id="i18n-step1-title">Stream Link &amp; Live Clipping</span></h2>
+        <div class="sc-mode-tabs" role="tablist">
+          <button type="button" id="sc-tab-vod" class="sc-mode-tab active">🎬 Stream Replay / VOD</button>
+          <button type="button" id="sc-tab-live" class="sc-mode-tab">🔴 Live Stream (Real-Time)</button>
+        </div>
+        <input id="file" type="file" accept="video/*" hidden>
+      </div>
+
+      <!-- TAB A: STREAM REPLAY / VOD LINK -->
+      <div id="sc-pane-vod">
+        <div class="url-row">
+          <input id="url" type="url" placeholder="Paste YouTube Live replay, Twitch VOD or Kick stream link...">
+          <input id="srcq" type="hidden" value="1080">
+          <button class="primary" id="link">Get preview ↗</button>
+          <button class="primary make" id="make">⚡ Make clips</button>
         </div>
       </div>
-      <div class="url-row">
-        <input id="url" type="url" placeholder="Paste YouTube Live, Twitch or Kick gaming stream link...">
-        <input id="srcq" type="hidden" value="1080">
-        <button class="primary" id="link">Get preview ↗</button>
-        <button class="primary make" id="make">⚡ Make clips</button>
+
+      <!-- TAB B: LIVE STREAM (REAL-TIME) IN THE SAME UNIFIED PANEL -->
+      <div id="sc-pane-live" hidden>
+        <div class="url-row">
+          <input id="live-url" type="text" placeholder="Paste active YouTube Live link or Twitch channel URL...">
+          <button class="primary" id="live-start">● Start live clipping</button>
+        </div>
+        <div id="live-preview-card" style="display:none;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:14px;margin-top:12px;">
+          <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
+            <div style="position:relative;width:240px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0f172a;flex-shrink:0;">
+              <img id="live-preview-thumb" src="" alt="Live stream preview" style="width:100%;height:100%;object-fit:cover;display:block;">
+              <iframe id="live-preview-iframe" src="" style="display:none;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              <button id="live-preview-play" type="button" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:6px 14px;border-radius:999px;background:rgba(15,23,42,0.86);color:#fff;border:1.5px solid rgba(255,255,255,0.45);font-size:12px;font-weight:800;cursor:pointer;">▶ Play</button>
+              <span id="live-preview-dur" style="position:absolute;bottom:6px;right:6px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px;pointer-events:none;">🔴 LIVE</span>
+            </div>
+            <div style="flex:1;min-width:220px;">
+              <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:6px;">
+                ✓ <span id="live-preview-badge">Stream Preview Ready</span>
+              </div>
+              <h3 id="live-preview-title" style="font-size:16px;font-weight:800;color:#0f172a;line-height:1.35;margin:0 0 4px;">Live Stream Title</h3>
+              <div style="font-size:12.5px;color:#64748b;display:flex;gap:12px;flex-wrap:wrap;">
+                <span>👤 <b id="live-preview-author" style="color:#334155;">Channel</b></span>
+                <span>👁 <span id="live-preview-meta">Live</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="import-note" id="i18n-live-note" style="margin-top:10px;">Records the active live broadcast, watches chat velocity, and cuts clips automatically around hype spikes (~24s before the spike). Works while the stream is live.</div>
+        <div id="live-box" hidden style="margin-top:12px;">
+          <div class="live-stats" id="live-stats"></div>
+          <div class="live-actions">
+            <button class="secondary" id="live-now">✂ Clip the last 30 s now</button>
+            <button class="secondary" id="live-stop">■ Stop</button>
+          </div>
+          <div id="live-grid" class="make-grid"></div>
+        </div>
       </div>
 
       <!-- Live Source Video Preview Card (Streamer ClipCut) -->
@@ -426,11 +491,11 @@
       </div>
     </details>
 
-    <!-- CREATORS PANEL -->
+    <!-- CREATORS PANEL (AUTO-WATCH CHANNELS) -->
     <section class="panel creators-panel">
       <div class="section-head">
-        <h2>👥 <span id="i18n-creators-h2">Creators</span> <span class="pill">NEW</span></h2>
-        <span class="muted" id="i18n-creators-sub">add a streamer once, clips start by themselves when they go live</span>
+        <h2>👥 <span id="i18n-creators-h2">Creators Auto-Watch</span> <span class="pill">AUTO</span></h2>
+        <span class="muted" id="i18n-creators-sub">add a streamer once, clips start by themselves whenever they go live</span>
       </div>
       <div class="url-row">
         <input id="creator-url" type="text" placeholder="Twitch name (kaicenat) or Twitch / YouTube channel link (youtube.com/@name)">
@@ -439,47 +504,6 @@
       <div class="import-note" id="i18n-creators-note">ClipCut Studio checks every minute. When a creator on your list goes live, it records the stream and clips the chat spikes with the layout, facecam boxes and caption style you had selected when you added them. Unattended recordings stop after 3 hours.</div>
       <div id="creator-note" class="muted"></div>
       <div id="creator-list"></div>
-    </section>
-
-    <!-- LIVE CLIPPING PANEL -->
-    <section class="panel live-panel">
-      <div class="section-head">
-        <h2>⚡ <span id="i18n-live-h2">Live Stream Clipping (Real-Time)</span> <span class="pill">LIVE</span></h2>
-        <span class="muted" id="i18n-live-sub">cuts clips automatically while stream is on</span>
-      </div>
-      <div class="url-row">
-        <input id="live-url" type="text" placeholder="Twitch channel link or YouTube Live link">
-        <button class="primary" id="live-start">● Start live clipping</button>
-      </div>
-      <div id="live-preview-card" style="display:none;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:14px;margin-top:12px;">
-        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
-          <div style="position:relative;width:240px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0f172a;flex-shrink:0;">
-            <img id="live-preview-thumb" src="" alt="Live stream preview" style="width:100%;height:100%;object-fit:cover;display:block;">
-            <iframe id="live-preview-iframe" src="" style="display:none;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-            <button id="live-preview-play" type="button" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:6px 14px;border-radius:999px;background:rgba(15,23,42,0.86);color:#fff;border:1.5px solid rgba(255,255,255,0.45);font-size:12px;font-weight:800;cursor:pointer;">▶ Play</button>
-            <span id="live-preview-dur" style="position:absolute;bottom:6px;right:6px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px;pointer-events:none;">🔴 LIVE</span>
-          </div>
-          <div style="flex:1;min-width:220px;">
-            <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:6px;">
-              ✓ <span id="live-preview-badge">Stream Preview Ready</span>
-            </div>
-            <h3 id="live-preview-title" style="font-size:16px;font-weight:800;color:#0f172a;line-height:1.35;margin:0 0 4px;">Live Stream Title</h3>
-            <div style="font-size:12.5px;color:#64748b;display:flex;gap:12px;flex-wrap:wrap;">
-              <span>👤 <b id="live-preview-author" style="color:#334155;">Channel</b></span>
-              <span>👁 <span id="live-preview-meta">Live</span></span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="import-note" id="i18n-live-note">Records the stream, watches chat speed and cuts a clip around every chat spike (starting ~24 s before it). Works only while the stream is live.</div>
-      <div id="live-box" hidden>
-        <div class="live-stats" id="live-stats"></div>
-        <div class="live-actions">
-          <button class="secondary" id="live-now">✂ Clip the last 30 s now</button>
-          <button class="secondary" id="live-stop">■ Stop</button>
-        </div>
-        <div id="live-grid" class="make-grid"></div>
-      </div>
     </section>
 
     <!-- STEP 02 -->
@@ -667,15 +691,15 @@
     <!-- STEP 04 -->
     <section class="panel" id="step-04">
       <div class="section-head">
-        <h2><span class="step">04</span> <span id="i18n-step4-title">Give it a voice</span></h2>
+        <h2><span class="step">04</span> <span id="i18n-step4-title">Voice &amp; Subtitles (Live Preview)</span></h2>
         <label class="toggle"><input id="captions" type="checkbox" checked> <span id="i18n-burn-captions">Burn in subtitles</span></label>
       </div>
       <div class="caption-styles">
-        <button class="caption-choice active gta" data-style="gta"><span>THIS IS <strong>WILD</strong></span><b>GTA Glow</b><small id="i18n-cap-gta-s">Pink / cyan / electric lime</small></button>
-        <button class="caption-choice bold" data-style="bold"><span>THIS IS <strong>WILD</strong></span><b>Impact</b><small id="i18n-cap-impact-s">Bold active-word highlight</small></button>
-        <button class="caption-choice hormozi" data-style="hormozi"><span>THIS IS <strong style="color:#00ffff">WILD</strong></span><b>Hormozi</b><small id="i18n-cap-hormozi-s">White + cyan pop, thick outline</small></button>
-        <button class="caption-choice mrbeast" data-style="mrbeast"><span style="color:#ffff00">THIS IS <strong style="color:#ff6600">WILD</strong></span><b>MrBeast</b><small id="i18n-cap-mrbeast-s">Yellow + orange, huge outline</small></button>
-        <button class="caption-choice clean" data-style="clean"><span>This is wild.</span><b>Clean</b><small id="i18n-cap-clean-s">Quiet, readable subtitles</small></button>
+        <button class="caption-choice active gta" data-style="gta"><span>THIS IS <strong>WILD</strong></span><b>Cyan Glow</b><small id="i18n-cap-gta-s">Bright cyan &amp; magenta gaming look</small></button>
+        <button class="caption-choice bold" data-style="bold"><span>THIS IS <strong>WILD</strong></span><b>Bold Green</b><small id="i18n-cap-impact-s">Active-word lime highlight</small></button>
+        <button class="caption-choice hormozi" data-style="hormozi"><span>THIS IS <strong style="color:#00ffff">WILD</strong></span><b>White &amp; Cyan</b><small id="i18n-cap-hormozi-s">White text + cyan emphasis</small></button>
+        <button class="caption-choice mrbeast" data-style="mrbeast"><span style="color:#ffff00">THIS IS <strong style="color:#ff6600">WILD</strong></span><b>Yellow &amp; Orange</b><small id="i18n-cap-mrbeast-s">High-energy yellow &amp; orange</small></button>
+        <button class="caption-choice clean" data-style="clean"><span>This is wild.</span><b>Clean White</b><small id="i18n-cap-clean-s">Minimal readable subtitles</small></button>
       </div>
       <div class="controls">
         <label id="i18n-lang-lbl">Spoken language
@@ -1172,10 +1196,10 @@
         </div>
       </div>
 
-      <!-- Subtitles, Stroke & Music Explanation and Live Preview -->
+      <!-- Subtitles & Style Picker (Clean White Frame Preview) -->
       <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:24px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-          <label style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;">STEP 4 · AUTO VOICE-OVER SUBTITLES &amp; STROKE</label>
+          <label style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;" id="i18n-nc-step4">STEP 4 · VOICE SUBTITLES &amp; TEXT STYLE</label>
           <label style="display:inline-flex;flex-direction:row;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:14px;color:#334155;">
             <input type="checkbox" id="nc-subs-toggle" checked style="width:18px;height:18px;accent-color:#7c3aed;">
             <span>Generate &amp; Burn Subtitles</span>
@@ -1184,28 +1208,42 @@
 
         <!-- Explanatory Tooltip Banner -->
         <div id="i18n-nc-sub-guide" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:12.5px;color:#1e40af;line-height:1.55;">
-          💡 <b>Burned Subtitles:</b> Text is permanently embedded onto the video so viewers can follow your Short/Reel even on mute.<br>
-          ✍ <b>Stroke Outline:</b> A crisp bold border around every letter that keeps words 100% readable over any gameplay or background.
+          💡 <b>Auto Subtitles:</b> Spoken words appear neatly embedded onto the clip so viewers can follow easily even when muted. Pick any colour style below and preview how it looks inside the frame.
         </div>
 
-        <!-- Live Subtitle & Stroke Visualizer -->
-        <div id="nc-subtitle-preview-box" style="margin:14px 0;padding:20px 16px;background:radial-gradient(circle at center, #1e293b 0%, #090d16 100%);border-radius:12px;text-align:center;border:1.5px solid #334155;box-shadow:inset 0 2px 10px rgba(0,0,0,0.5);">
-          <small style="display:block;font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;">LIVE SUBTITLE &amp; STROKE PREVIEW</small>
-          <div id="nc-subtitle-sample-text" style="font-family:'Montserrat', Impact, sans-serif;font-size:22px;font-weight:900;text-transform:uppercase;letter-spacing:0.04em;color:#facc15;-webkit-text-stroke:2px #000000;text-shadow:3px 3px 0 #000000;display:inline-block;padding:6px 14px;line-height:1.2;">
-            VIRAL MOMENT 🔥
+        <!-- Clean White Frame Subtitle Preview -->
+        <div id="nc-subtitle-preview-box" class="nc-sub-white-frame">
+          <div class="nc-sub-frame-label">SUBTITLE PREVIEW ON LIGHT / WHITE FRAME</div>
+          <div class="nc-sub-sample-pill" id="nc-subtitle-pill-bg">
+            <span id="nc-subtitle-sample-text">Watch what happens in the next 5 seconds!</span>
           </div>
-          <div id="nc-subtitle-style-info" style="margin-top:6px;font-size:11.5px;color:#94a3b8;font-weight:600;">
-            ⚡ Hormozi Style · Bold Yellow with Deep Black Outline Stroke
+          <div id="nc-subtitle-style-info" class="nc-sub-style-caption">
+            🟡 Bold Yellow · Crisp high-contrast yellow caption text
           </div>
         </div>
 
-        <!-- Caption Style Pills -->
-        <div id="nc-styles-wrap" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
-          <button type="button" class="nc-style-pill active" data-style="hormozi" style="padding:10px 16px;border-radius:8px;border:2px solid #eab308;background:#fefce8;color:#a16207;font-weight:800;cursor:pointer;">⚡ Hormozi (Yellow + Black Stroke)</button>
-          <button type="button" class="nc-style-pill" data-style="mrbeast" style="padding:10px 16px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;">💥 MrBeast (White + Orange Stroke)</button>
-          <button type="button" class="nc-style-pill" data-style="gta" style="padding:10px 16px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;">🎮 GTA Glow (Cyan Glow + Magenta)</button>
-          <button type="button" class="nc-style-pill" data-style="bold" style="padding:10px 16px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;">🔥 Bold Green (Lime + Black Stroke)</button>
-          <button type="button" class="nc-style-pill" data-style="clean" style="padding:10px 16px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer;">✨ Clean Minimal (White + Soft Shadow)</button>
+        <!-- Uniform Aligned Caption Style Swatches -->
+        <div id="nc-styles-wrap" class="nc-style-swatch-grid">
+          <button type="button" class="nc-style-pill active" data-style="hormozi">
+            <span class="nc-swatch-dot" style="background:#facc15;border-color:#ca8a04;"></span>
+            <span><b>Bold Yellow</b><small>High-visibility yellow</small></span>
+          </button>
+          <button type="button" class="nc-style-pill" data-style="mrbeast">
+            <span class="nc-swatch-dot" style="background:#f97316;border-color:#c2410c;"></span>
+            <span><b>White &amp; Orange</b><small>Crisp warm accent</small></span>
+          </button>
+          <button type="button" class="nc-style-pill" data-style="gta">
+            <span class="nc-swatch-dot" style="background:#06b6d4;border-color:#0e7490;"></span>
+            <span><b>Neon Cyan</b><small>Bright gaming style</small></span>
+          </button>
+          <button type="button" class="nc-style-pill" data-style="bold">
+            <span class="nc-swatch-dot" style="background:#22c55e;border-color:#15803d;"></span>
+            <span><b>Fresh Green</b><small>Vivid lime highlight</small></span>
+          </button>
+          <button type="button" class="nc-style-pill" data-style="clean">
+            <span class="nc-swatch-dot" style="background:#f8fafc;border-color:#94a3b8;"></span>
+            <span><b>Clean White</b><small>Minimal readable text</small></span>
+          </button>
         </div>
 
         <!-- Viral Background Music Option -->
@@ -1329,11 +1367,11 @@
           <label class="nc-range-field">
             <span>✨ Subtitle Style</span>
             <select id="uv-style">
-              <option value="hormozi" selected>⚡ Hormozi (Yellow + Black)</option>
-              <option value="mrbeast">💥 MrBeast (White + Orange)</option>
-              <option value="gta">🎮 GTA Glow (Cyan + Magenta)</option>
-              <option value="bold">🔥 Bold Green</option>
-              <option value="clean">✨ Clean Minimal</option>
+              <option value="hormozi" selected>🟡 Bold Yellow</option>
+              <option value="mrbeast">🟠 White &amp; Orange</option>
+              <option value="gta">🩵 Neon Cyan</option>
+              <option value="bold">🟢 Fresh Green</option>
+              <option value="clean">⚪ Clean White</option>
             </select>
           </label>
           <label class="nc-range-field uv-check-field">
@@ -1344,10 +1382,61 @@
             </span>
           </label>
         </div>
+      </div>
 
-        <div class="uv-actions-row">
-          <button id="uv-start-btn" type="button" class="uv-primary-btn">⚡ Cut Uploaded Video Now</button>
-          <button id="uv-split-btn" type="button" class="uv-secondary-btn">🎮 Open in Facecam Split Studio →</button>
+      <!-- Step 3: Custom Background Photo, Logo Watermark & Live Phone Mockup -->
+      <div class="uv-card">
+        <label class="uv-step-label" id="i18n-uv-step3">STEP 3 · BACKGROUND PHOTO, BRAND LOGO &amp; PHONE PREVIEW (OPTIONAL)</label>
+        <div class="uv-step3-grid">
+          <div class="uv-media-controls">
+            <div class="uv-upload-box">
+              <div class="uv-upload-title">🖼 Custom Background Photo</div>
+              <p class="uv-upload-hint">Upload your wallpaper, banner, or poster behind 9:16 / 1:1 videos instead of blur pad.</p>
+              <div class="uv-btn-line">
+                <label class="uv-mini-upload">
+                  ↑ Upload Background <input type="file" id="uv-bg-upload" accept="image/*" style="display:none;">
+                </label>
+                <span id="uv-bg-filename" class="uv-file-badge"></span>
+              </div>
+            </div>
+            <div class="uv-upload-box">
+              <div class="uv-upload-title">🏷 Brand Logo / Watermark</div>
+              <p class="uv-upload-hint">Upload your channel logo (PNG/JPG) and pick which corner it appears on inside exported clips.</p>
+              <div class="uv-btn-line">
+                <label class="uv-mini-upload">
+                  ↑ Upload Logo <input type="file" id="uv-logo-upload" accept="image/*" style="display:none;">
+                </label>
+                <select id="uv-logo-pos" class="uv-pos-select">
+                  <option value="tr" selected>Top-Right Corner</option>
+                  <option value="tl">Top-Left Corner</option>
+                  <option value="br">Bottom-Right Corner</option>
+                  <option value="bl">Bottom-Left Corner</option>
+                </select>
+                <button type="button" id="uv-media-reset" class="uv-reset-btn">✕ Reset</button>
+              </div>
+              <span id="uv-logo-filename" class="uv-file-badge"></span>
+            </div>
+
+            <div class="uv-actions-row">
+              <button id="uv-start-btn" type="button" class="uv-primary-btn">⚡ Cut Uploaded Video Now</button>
+              <button id="uv-split-btn" type="button" class="uv-secondary-btn">🎮 Open in Facecam Split Studio →</button>
+            </div>
+          </div>
+
+          <div class="uv-phone-card">
+            <div class="uv-phone-label">📱 LIVE PHONE PREVIEW</div>
+            <div id="uv-phone-mockup" class="uv-phone-frame">
+              <div class="uv-phone-notch"></div>
+              <div id="uv-mock-bg" class="uv-phone-bg"></div>
+              <img id="uv-mock-logo" src="" alt="" hidden class="uv-phone-logo">
+              <div id="uv-mock-fg" class="uv-phone-fg">
+                <img id="uv-mock-thumb" src="/assets/mock_sample.jpg" alt="Uploaded clip preview" style="width:100%;height:100%;object-fit:cover;display:block;">
+              </div>
+              <div id="uv-mock-sub" class="uv-phone-sub">Sample caption text</div>
+              <div class="uv-phone-home"></div>
+            </div>
+            <small id="uv-mock-note" style="display:block;margin-top:8px;font-size:11px;color:#64748b;font-weight:700;">9:16 Shorts · Blur Pad</small>
+          </div>
         </div>
       </div>
 

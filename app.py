@@ -1016,6 +1016,22 @@ def normal_clipcut_start(b: dict):
  parent_job = uuid.uuid4().hex
  state[parent_job] = {'status': 'running', 'stage': 'Preparing Video ClipCut...', 'progress': 0.05, 'clips': []}
 
+ def _save_data_img(raw_val, suffix):
+  if not raw_val or not isinstance(raw_val, str) or ',' not in raw_val: return None
+  try:
+   import base64
+   head, b64 = raw_val.split(',', 1)
+   if 'image/' not in head: return None
+   p = DATA / f'{parent_job}_{suffix}.png'
+   p.write_bytes(base64.b64decode(b64))
+   return p
+  except Exception:
+   return None
+
+ bg_img_path = _save_data_img(b.get('bg_image'), 'bg')
+ logo_img_path = _save_data_img(b.get('logo_image'), 'logo')
+ logo_pos = str(b.get('logo_pos') or 'tr').lower()
+
  def normal_worker():
   try:
    nonlocal sid, src_path
@@ -1097,24 +1113,40 @@ def normal_clipcut_start(b: dict):
      except Exception:
       ass_file = None
 
-    if aspect == '9:16':
+    extra_inputs = []
+    out_w, out_h = (1080, 1920) if aspect == '9:16' else ((1080, 1080) if aspect == '1:1' else (1920, 1080))
+    if bg_img_path and bg_img_path.exists() and aspect in ('9:16', '1:1'):
+     bg_idx = 1
+     extra_inputs.extend(['-i', str(bg_img_path)])
+     filter_str = f'[{bg_idx}:v]scale={out_w}:{out_h}:force_original_aspect_ratio=increase,crop={out_w}:{out_h}[bg_b];[0:v]scale={out_w}:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
+    elif aspect == '9:16':
      filter_str = '[0:v]split=2[bg][fg];[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:5[bg_b];[fg]scale=1080:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
     elif aspect == '1:1':
      filter_str = '[0:v]split=2[bg][fg];[bg]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,boxblur=25:5[bg_b];[fg]scale=1080:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
     else:
      filter_str = '[0:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2[base]'
 
+    cur_stream = '[base]'
+    if logo_img_path and logo_img_path.exists():
+     logo_idx = 1 + (len(extra_inputs) // 2)
+     extra_inputs.extend(['-i', str(logo_img_path)])
+     pos_map = {'tl': '36:36', 'tr': 'W-w-36:36', 'bl': '36:H-h-36', 'br': 'W-w-36:H-h-36'}
+     xy = pos_map.get(logo_pos, 'W-w-36:36')
+     filter_str += f';[{logo_idx}:v]scale=160:-1[wm];{cur_stream}[wm]overlay={xy}[wm_out]'
+     cur_stream = '[wm_out]'
+
     if ass_file and (DATA / ass_file).exists():
      clean_ass = str(ass_file).replace('\\', '/').replace(':', '\\:')
-     filter_str += f';[base]ass={clean_ass}[v]'
+     filter_str += f';{cur_stream}ass={clean_ass}[v]'
      vmap = '[v]'
     else:
-     vmap = '[base]'
+     vmap = cur_stream
 
     base_cmd = [
      'ffmpeg', '-y', '-v', 'error',
      '-ss', f'{s_start:.2f}', '-t', f'{clip_dur:.2f}',
      '-i', str(src_path),
+     *extra_inputs,
      '-filter_complex', filter_str,
      '-map', vmap, '-map', '0:a?',
      '-c:a', 'aac', '-b:a', '160k',
