@@ -4,11 +4,13 @@ let rectEdited=false,layoutClicked=false,layoutSpecs={},editingClip=null,layoutL
 let rect={cam:{x:0,y:0,w:.25,h:.3},game:{x:.25,y:0,w:.75,h:1}};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const status=t=>$('status').textContent=t;
-async function request(path,body){let response;try{response=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}catch(e){throw Error('Cannot reach the ClipCut Studio engine. Start app.py locally or connect a backend server.');}const ct=(response.headers.get('content-type')||'').toLowerCase();if(!ct.includes('application/json')){throw Error('STATIC_PREVIEW_MODE: Local Python engine required for video processing.');}const data=await response.json();if(!response.ok)throw Error(data.detail||'Request failed');return data;}
+const _qsApi=new URLSearchParams(location.search).get('api');if(_qsApi)try{localStorage.setItem('clipcut_api_base',_qsApi.replace(/\/+$/,''));}catch(_){}
+const apiUrl=p=>{if(!p||/^https?:\/\//i.test(p))return p;const base=(window.CLIPCUT_API_BASE||localStorage.getItem('clipcut_api_base')||'').replace(/\/+$/,'');return base?base+p:p;};
+async function request(path,body){let response;try{response=await fetch(apiUrl(path),body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}catch(e){throw Error('Cannot reach the ClipCut Studio engine. Start app.py locally or connect a backend server.');}const ct=(response.headers.get('content-type')||'').toLowerCase();if(!ct.includes('application/json')){throw Error('STATIC_PREVIEW_MODE: Cloud or local Python engine required for video processing.');}const data=await response.json();if(!response.ok)throw Error(data.detail||'Request failed');return data;}
 function signature(){return [id,Number($('start').value),Number($('end').value),$('language').value].join(':');}
 function clearWords(){words=null;wordRange='';$('words').replaceChildren();}
 function setRange(start,end){$('start').value=start;$('end').value=end;clearWords();}
-function setSource(j,seek=0){editingClip=null;$('saved-edit').hidden=true;id=j.id;sourceW=j.w;sourceH=j.h;sourceDuration=j.duration;still=null;v.onloadeddata=()=>{if(seek>0&&seek<v.duration)v.currentTime=seek;};v.src='/media/'+id;c.width=j.w;c.height=j.h;$('empty-source').hidden=true;$('source-mode').textContent='SOURCE READY';}
+function setSource(j,seek=0){editingClip=null;$('saved-edit').hidden=true;id=j.id;sourceW=j.w;sourceH=j.h;sourceDuration=j.duration;still=null;v.onloadeddata=()=>{if(seek>0&&seek<v.duration)v.currentTime=seek;};v.src=apiUrl('/media/'+id);c.width=j.w;c.height=j.h;$('empty-source').hidden=true;$('source-mode').textContent='SOURCE READY';}
 async function requireSource(){if(pendingImport&&!id){status('Source is downloading. Your layout is saved; this step will continue when ready.');await pendingImport;}if(!id)throw Error('Add a video link or upload a file first.');}
 function showFrame(frame,meta,button){const image=new Image();image.onload=()=>{still=image;sourceW=image.naturalWidth;sourceH=image.naturalHeight;c.width=sourceW;c.height=sourceH;sourceDuration=meta.duration;selectedTime=frame.time;$('empty-source').hidden=true;$('source-mode').textContent=frame.kind.includes('storyboard')?'EARLY FRAME · LOW RES':'PREVIEW FRAME';v.pause();document.querySelectorAll('.frame-btn').forEach(b=>b.classList.remove('active'));button.classList.add('active');};image.src=frame.url;}
 function addFrames(frames,meta){const current=$('frames').children.length;frames.slice(current).forEach((frame,index)=>{const button=document.createElement('button');button.className='frame-btn';const image=document.createElement('img');image.src=frame.url;image.alt='Source frame at '+frame.time+' seconds';const label=document.createElement('small');label.textContent=frame.time+'s';button.append(image,label);button.onclick=()=>showFrame(frame,meta,button);$('frames').append(button);if(current===0&&index===0&&!id){showFrame(frame,meta,button);if(Number($('end').value)>meta.duration)$('end').value=meta.duration;}});}
@@ -2257,12 +2259,12 @@ async function runNormalClipJob(payload, ui) {
           grid.innerHTML = s.clips.map(c => `
             <article class="clip-card" style="margin:0;">
               <div style="position:relative;width:100%;aspect-ratio:${c.aspect === '9:16' ? '9/16' : c.aspect === '1:1' ? '1/1' : '16/9'};background:#000;border-radius:10px;overflow:hidden;">
-                <video src="${c.url}" controls preload="metadata" style="width:100%;height:100%;object-fit:cover;"></video>
+                <video src="${apiUrl(c.url)}" controls preload="metadata" style="width:100%;height:100%;object-fit:cover;"></video>
                 <span style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.85);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;">${c.duration}s</span>
               </div>
               <h3 style="font-size:14px;font-weight:800;color:#0f172a;margin:8px 0 4px;line-height:1.3;">${c.title}</h3>
               <div class="card-links" style="margin-top:8px;">
-                <a class="capsule-link dl-btn" href="${c.download_url}" download="${c.file}">↓ MP4</a>
+                <a class="capsule-link dl-btn" href="${apiUrl(c.download_url)}" download="${c.file}">↓ MP4</a>
                 <button class="capsule-link cover-btn" type="button" onclick="document.querySelector('[data-view=\\'library\\']').click()">▦ My Clips</button>
               </div>
             </article>
@@ -2412,13 +2414,13 @@ function initUploadClipCut() {
     try {
       const form = new FormData();
       form.append('file', fileObj);
-      const res = await fetch('/upload', { method: 'POST', body: form });
+      const res = await fetch(apiUrl('/upload'), { method: 'POST', body: form });
       const ct = (res.headers.get('content-type') || '').toLowerCase();
-      if (!ct.includes('application/json')) throw Error('Start local ClipCut engine (http://127.0.0.1:8770) to upload and cut local MP4 files.');
+      if (!ct.includes('application/json')) throw Error('Connect cloud backend or start local ClipCut engine to upload and cut local MP4 files.');
       const j = await res.json();
       if (!res.ok) throw Error(j.detail || 'Upload failed');
       uvSourceMeta = j;
-      if (vidPrev) vidPrev.src = '/media/' + j.id;
+      if (vidPrev) vidPrev.src = apiUrl('/media/' + j.id);
       if (badge) badge.textContent = 'Uploaded Video Ready';
       if (fileMeta) fileMeta.textContent = (j.w || 1920) + '×' + (j.h || 1080) + ' · ' + Math.round(j.duration || 0) + 's';
     } catch (e) {

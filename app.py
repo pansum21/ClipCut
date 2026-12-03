@@ -12,6 +12,7 @@ import yt_dlp
 from standalone import attach, source_height, source_format, quality_label
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 import math
 from layouts import CATALOG, geometry, render_graph, text_positions, output_settings
@@ -24,8 +25,45 @@ import facecam_detect
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ.get('CLIPCUT_DATA_DIR',str(ROOT/'data'))).resolve();DATA.mkdir(parents=True,exist_ok=True)
 app=FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=['*'], allow_credentials=False, allow_methods=['*'], allow_headers=['*'])
 state={}
 import watchdog;watchdog.start(state,report.log_error)      # flags a job that has not moved for 15 minutes and logs where it waits
+
+def _start_retention_cleaner():
+ """Automatically prune temporary files (6h) and clips/uploads older than CLIPCUT_RETENTION_HOURS (default 48h) so disk never fills up."""
+ retention_h = max(1.0, float(os.environ.get('CLIPCUT_RETENTION_HOURS', '48')))
+ temp_h = max(0.5, float(os.environ.get('CLIPCUT_TEMP_HOURS', '6')))
+ def _loop():
+  while True:
+   try:
+    now = time.time()
+    active_ids = {k for k, v in list(state.items()) if isinstance(v, dict) and v.get('status') in ('running', 'starting', 'recording')}
+    active_ids.update(k for k, v in list(globals().get('LIVE', {}).items()) if getattr(v, 'state', {}).get('status') in ('starting', 'recording'))
+    for p in list(DATA.iterdir()):
+     try:
+      name = p.name
+      if any(aid in name for aid in active_ids):
+       continue
+      age_h = (now - p.stat().st_mtime) / 3600.0
+      is_temp = p.is_dir() or name.startswith(('dl_', 'live_')) or name.endswith(('_bg.png', '_logo.png', '.request.json', '.ass', '.words.json', '.part'))
+      limit = temp_h if is_temp else retention_h
+      if age_h >= limit:
+       if p.is_dir(): shutil.rmtree(p, ignore_errors=True)
+       else: p.unlink(missing_ok=True)
+     except Exception:
+      pass
+   except Exception:
+    pass
+   time.sleep(900)
+ threading.Thread(target=_loop, daemon=True).start()
+
+_start_retention_cleaner()
+
+@app.get('/cloud/status')
+def cloud_status():
+ disk = shutil.disk_usage(DATA)
+ active = sum(1 for v in list(state.values()) if isinstance(v, dict) and v.get('status') in ('running', 'starting', 'recording'))
+ return {'ok': True, 'retention_hours': float(os.environ.get('CLIPCUT_RETENTION_HOURS', '48')), 'active_jobs': active, 'disk_free_gb': round(disk.free / (1024**3), 2)}
 def probe(p):
  r=subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p)],capture_output=True,text=True,check=True)
  j=json.loads(r.stdout);v=next(x for x in j['streams'] if x['codec_type']=='video')
@@ -1231,7 +1269,8 @@ import creators
 creators.attach(app,DATA,LIVE,lambda target,opts,cid:start_live(target,opts,cid))
 
 if __name__=='__main__':
- lan=os.environ.get('CLIPCUT_LAN')=='1'      # phone remote: listen on the home network (PIN required, see phone.py); default is this PC only
- if lan:
-  import phone as _ph;print('Phone access ON. Open one of these on your phone (same Wi-Fi):',', '.join(f"http://{ip}:{os.environ.get('CLIPCUT_PORT','8770')}/m" for ip in _ph.lan_ips()) or '(no Wi-Fi address found)')
- uvicorn.run(app,host='0.0.0.0' if lan else '127.0.0.1',port=int(os.environ.get('CLIPCUT_PORT','8770')))
+ port=int(os.environ.get('PORT') or os.environ.get('CLIPCUT_PORT','8770'))
+ lan=os.environ.get('CLIPCUT_LAN')=='1' or bool(os.environ.get('PORT'))      # phone remote / cloud server: listen on 0.0.0.0 when CLIPCUT_LAN=1 or PORT is set
+ if os.environ.get('CLIPCUT_LAN')=='1':
+  import phone as _ph;print('Phone access ON. Open one of these on your phone (same Wi-Fi):',', '.join(f"http://{ip}:{port}/m" for ip in _ph.lan_ips()) or '(no Wi-Fi address found)')
+ uvicorn.run(app,host='0.0.0.0' if lan else '127.0.0.1',port=port)
