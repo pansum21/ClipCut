@@ -4,6 +4,7 @@ services:
     runtime: docker
     plan: free
     region: singapore
+    healthCheckPath: /healthz
     envVars:
       - key: CLIPCUT_RETENTION_HOURS
         value: "48"
@@ -11,3 +12,13 @@ services:
         value: "6"
       - key: CLIPCUT_DATA_DIR
         value: "/app/data"
+      - key: CLIPCUT_CPU
+        value: "1"
+      - key: FACECAM_ASR_MODEL
+        value: "tiny"
+      - key: CLIPCUT_ENCODER
+        value: "x264"
+      - key: CLIPCUT_X264_PRESET
+        value: "ultrafast"
+      - key: CLIPCUT_X264_THREADS
+        value: "2"

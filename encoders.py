@@ -36,12 +36,17 @@ def works(name):
 def h264(cq=20, x264_preset='fast', nv_preset='p5', vt_bitrate='14M'):
     """Encoder argument lists to try in order. The last one (libx264) always exists."""
     pick = os.environ.get('CLIPCUT_ENCODER', 'auto').strip().lower()
+    preset_override = os.environ.get('CLIPCUT_X264_PRESET', '').strip()
+    x264_args = ['-c:v', 'libx264', '-crf', str(cq), '-preset', preset_override or x264_preset]
+    threads = os.environ.get('CLIPCUT_X264_THREADS', '').strip()
+    if threads:
+        x264_args.extend(['-threads', threads])
     options = {
         'nvenc': ['-c:v', 'h264_nvenc', '-preset', nv_preset, '-cq', str(cq)],
         'amf': ['-c:v', 'h264_amf', '-quality', 'quality', '-rc', 'cqp', '-qp_i', str(cq), '-qp_p', str(cq)],
         'qsv': ['-c:v', 'h264_qsv', '-global_quality', str(cq), '-preset', 'medium'],
         'videotoolbox': ['-c:v', 'h264_videotoolbox', '-b:v', vt_bitrate, '-allow_sw', '1'],
-        'x264': ['-c:v', 'libx264', '-crf', str(cq), '-preset', x264_preset],
+        'x264': x264_args,
     }
     names = {'nvenc': 'h264_nvenc', 'amf': 'h264_amf', 'qsv': 'h264_qsv', 'videotoolbox': 'h264_videotoolbox', 'x264': 'libx264'}
     order = [pick] if pick in options else ['nvenc', 'amf', 'qsv', 'videotoolbox']
