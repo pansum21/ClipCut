@@ -327,7 +327,12 @@ const lazyObserver=('IntersectionObserver' in window)?new IntersectionObserver(e
 function ratingMessage(result){return 'Saved · '+result.ratings+' different moment'+(result.ratings===1?'':'s')+' · '+(result.message||(result.fitted?'Preferences updated.':'Rate at least eight different moments.'));}
 function appendVisualReview(parent,review){if(!review?.frames?.length)return;const details=document.createElement('details'),title=document.createElement('summary');title.textContent='AI frame observations';details.append(title);const grid=document.createElement('div');grid.className='vision-grid';review.frames.forEach((frame,index)=>{const figure=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');image.loading='lazy';if(/^\/vision\/frame\/[a-f0-9]{64}\/[012]$/.test(frame.image||''))image.src=apiUrl(frame.image);image.alt='Scene sample '+(index+1);caption.textContent=frame.description;figure.append(image,caption);grid.append(figure);});details.append(grid);parent.append(details);}
 function lazyVideo(v){if(lazyObserver){v.preload='none';lazyObserver.observe(v);}else v.preload='metadata';}
-async function refreshLibrary(){const clips=await request('/library');$('library-count').textContent=clips.length;const host=$('library');host.replaceChildren();if(!clips.length){const empty=document.createElement('div');empty.className='empty-library';empty.textContent='Your first clip belongs here. Export a moment to start your library.';host.append(empty);}for(const clip of clips){const card=document.createElement('article');card.className='clip-card';const video=document.createElement('video');video.src=apiUrl('/media/'+clip.id);video.controls=true;lazyVideo(video);const title=document.createElement('h3');title.textContent=clip.title;const meta=document.createElement('p');meta.textContent=(clip.meta.duration||0).toFixed(1)+' seconds · '+(clip.settings.layout||'stack')+' · '+new Date(clip.created*1000).toLocaleDateString();const links=document.createElement('div');links.className='card-links';const download=document.createElement('a');download.className='capsule-link dl-btn';download.href=apiUrl('/media/'+clip.id);download.download='pansum-clipcut-'+clip.id+'.mp4';download.textContent='↓ MP4';links.append(download);if(clip.srt){const sub=document.createElement('a');sub.className='capsule-link srt-btn';sub.href=apiUrl('/text/'+clip.id+'/srt');sub.textContent='↓ SRT';links.append(sub);}const cover=document.createElement('a');cover.className='capsule-link cover-btn';cover.href=apiUrl('/cover/'+clip.id);cover.target='_blank';cover.rel='noopener';cover.textContent='🖼 Cover';links.append(cover);const edit=document.createElement('button');edit.className='capsule-link edit-btn';edit.type='button';edit.textContent='✏ Edit clip';edit.onclick=()=>openSavedClip(clip.id).catch(e=>status(e.message));links.append(edit);card.append(video,title,meta,links);appendVisualReview(card,clip.settings.visual_review);if(clip.settings.features)liveStars(card,clip.id);host.append(card);}}
+let cloudRetentionHours=48;
+fetch(apiUrl('/cloud/status')).then(r=>r.ok?r.json():null).then(j=>{if(j&&Number(j.retention_hours)>0){cloudRetentionHours=Number(j.retention_hours);tickClipTimers();}}).catch(()=>{});
+function formatRemaining(sec){const s=Math.max(0,Math.floor(sec));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60;return `${h}h ${String(m).padStart(2,'0')}m ${String(r).padStart(2,'0')}s`;}
+function tickClipTimers(){const now=Date.now()/1000;document.querySelectorAll('.clip-ttl-timer[data-expires]').forEach(el=>{const exp=Number(el.dataset.expires)||0;const rem=exp-now;el.textContent=rem>0?('⏳ Auto-deletes in '+formatRemaining(rem)):'⏳ Expiring soon (cleanup pending)';});}
+setInterval(()=>{if(!document.hidden&&document.querySelector('.clip-ttl-timer'))tickClipTimers();},1000);
+async function refreshLibrary(){const clips=await request('/library');$('library-count').textContent=clips.length;const host=$('library');host.replaceChildren();if(!clips.length){const empty=document.createElement('div');empty.className='empty-library';empty.textContent='Your first clip belongs here. Export a moment to start your library.';host.append(empty);}for(const clip of clips){const card=document.createElement('article');card.className='clip-card';const video=document.createElement('video');video.src=apiUrl('/media/'+clip.id);video.controls=true;lazyVideo(video);const title=document.createElement('h3');title.textContent=clip.title;const meta=document.createElement('p');meta.textContent=(clip.meta.duration||0).toFixed(1)+' seconds · '+(clip.settings.layout||'stack')+' · '+new Date(clip.created*1000).toLocaleDateString();const timer=document.createElement('span');timer.className='clip-ttl-timer';timer.dataset.expires=String((Number(clip.created)||Date.now()/1000)+cloudRetentionHours*3600);const links=document.createElement('div');links.className='card-links';const download=document.createElement('a');download.className='capsule-link dl-btn';download.href=apiUrl('/media/'+clip.id);download.download='pansum-clipcut-'+clip.id+'.mp4';download.textContent='↓ MP4';links.append(download);if(clip.srt){const sub=document.createElement('a');sub.className='capsule-link srt-btn';sub.href=apiUrl('/text/'+clip.id+'/srt');sub.textContent='↓ SRT';links.append(sub);}const cover=document.createElement('a');cover.className='capsule-link cover-btn';cover.href=apiUrl('/cover/'+clip.id);cover.target='_blank';cover.rel='noopener';cover.textContent='🖼 Cover';links.append(cover);const edit=document.createElement('button');edit.className='capsule-link edit-btn';edit.type='button';edit.textContent='✏ Edit clip';edit.onclick=()=>openSavedClip(clip.id).catch(e=>status(e.message));links.append(edit);card.append(video,title,meta,timer,links);appendVisualReview(card,clip.settings.visual_review);if(clip.settings.features)liveStars(card,clip.id);host.append(card);}tickClipTimers();}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;if($('home-view'))$('home-view').hidden=(v!=='home'&&v!=='guide');if($('editor-view'))$('editor-view').hidden=v!=='editor';if($('normal-view'))$('normal-view').hidden=v!=='normal';if($('upload-view'))$('upload-view').hidden=v!=='upload';if($('downloader-view'))$('downloader-view').hidden=v!=='downloader';if($('library-view'))$('library-view').hidden=v!=='library';if($('guide-view'))$('guide-view').hidden=true;if(v==='library')refreshLibrary().catch(e=>status(e.message));if(v==='guide'){const g=document.getElementById('home-guide-section');if(g)g.scrollIntoView({behavior:'smooth'});}else{window.scrollTo({top:0,behavior:'smooth'});}});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));
 document.querySelectorAll('.step-link').forEach(link=>{link.onclick=(e)=>{e.preventDefault();const edBtn=document.querySelector('[data-view="editor"]');if(edBtn&&!edBtn.classList.contains('active'))edBtn.click();const targetId=link.dataset.step;const targetEl=document.getElementById(targetId);if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.step-link').forEach(x=>x.classList.toggle('active',x===link));}};});
 window.addEventListener('scroll',()=>{const steps=['step-01','step-02','step-03','step-04','style-panel'];const cur=steps.find(id=>{const el=document.getElementById(id);if(!el)return false;const r=el.getBoundingClientRect();return r.top<=240&&r.bottom>240;});if(cur){document.querySelectorAll('.step-link').forEach(l=>l.classList.toggle('active',l.dataset.step===cur));}},{passive:true});
@@ -355,7 +360,7 @@ const PRESETS={tl:{cam:{x:0,y:0,w:.24,h:.32},game:{x:.24,y:0,w:.76,h:1}},tr:{cam
 let preset=null;
 function applyPreset(k,save=true){preset=k;document.querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('on',b.dataset.preset===k));
  if(k==='none'){$('preset-note').textContent='Blurred full frame, no separate facecam.';document.querySelector('[data-layout=blur]')?.click();}
- else{rectEdited=true;rect={cam:{...PRESETS[k].cam},game:{...PRESETS[k].game}};$('preset-note').textContent='Preset set. Fine-tune by drawing in step 03 if your cam sits a bit differently.';document.querySelector('[data-layout=stack]')?.click();}
+ else{rectEdited=true;rect={cam:{...PRESETS[k].cam},game:{...PRESETS[k].game}};$('preset-note').textContent='Preset set. Fine-tune by drawing in step 03 if your cam sits a bit differently.';if(['blur','fill','game'].includes(layout))document.querySelector('[data-layout=stack]')?.click();}
  if(save)try{localStorage.setItem('clipcut-preset',k);}catch(e){}}
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
 try{const k=localStorage.getItem('clipcut-preset');if(k)applyPreset(k,false);}catch(e){}
@@ -364,40 +369,41 @@ try{const k=localStorage.getItem('clipcut-preset');if(k)applyPreset(k,false);}ca
 function makeLayout(){return (layoutClicked||rectEdited)?layout:'blur';}
 
 const PANSUM_LAYOUT_I18N = {
-  stack: { hi_name: 'फेस + गेमप्ले', hi_desc: 'एक्शन के ऊपर कैमरा · दोनों क्षेत्र चुनें', en_name: 'Face + gameplay', en_desc: 'Camera above the action · Choose both areas' },
-  game_face: { hi_name: 'गेमप्ले + फेस', hi_desc: 'एक्शन नीचे फेसकैम', en_name: 'Gameplay + face', en_desc: 'Camera below the action' },
-  blur: { hi_name: 'ब्लर बैकग्राउंड', hi_desc: 'पूरा चौड़ा फ्रेम रखें · ब्लर बैकग्राउंड', en_name: 'Blurred fill', en_desc: 'Keep wider frame · Blurred background' },
-  fill: { hi_name: 'पूरी स्क्रीन भरें', hi_desc: 'बोल्ड सेंटर क्रॉप · फुल 9:16 वर्टिकल', en_name: 'Fill screen', en_desc: 'Bold centre crop · Full 9:16 vertical' },
-  game: { hi_name: 'केवल गेमप्ले', hi_desc: 'चुना हुआ एरिया इस्तेमाल करें · क्लीन फोकस', en_name: 'Gameplay only', en_desc: 'Use your selected area · Clean focus' },
-  pip_tr: { hi_name: 'PiP (ऊपर-दाएँ)', hi_desc: 'गेमप्ले पर ऊपर-दाएँ फेसकैम', en_name: 'PiP Top-right', en_desc: 'Floating facecam top-right' },
-  pip_tl: { hi_name: 'PiP (ऊपर-बाएँ)', hi_desc: 'गेमप्ले पर ऊपर-बाएँ फेसकैम', en_name: 'PiP Top-left', en_desc: 'Floating facecam top-left' },
-  pip_br: { hi_name: 'PiP (नीचे-दाएँ)', hi_desc: 'गेमप्ले पर नीचे-दाएँ फेसकैम', en_name: 'PiP Bottom-right', en_desc: 'Floating facecam bottom-right' },
-  pip_bl: { hi_name: 'PiP (नीचे-बाएँ)', hi_desc: 'गेमप्ले पर नीचे-बाएँ फेसकैम', en_name: 'PiP Bottom-left', en_desc: 'Floating facecam bottom-left' },
-  circle_tr: { hi_name: 'सर्कल PiP (ऊपर-दाएँ)', hi_desc: 'गोल फेसकैम ऊपर-दाएँ', en_name: 'Circle Top-right', en_desc: 'Round facecam top-right' },
-  circle_br: { hi_name: 'सर्कल PiP (नीचे-दाएँ)', hi_desc: 'गोल फेसकैम नीचे-दाएँ', en_name: 'Circle Bottom-right', en_desc: 'Round facecam bottom-right' }
+  stack: { hi_name: 'फेस + गेमप्ले', hi_desc: 'कैमरा ऊपर, गेमप्ले नीचे', en_name: 'Face + gameplay', en_desc: 'Camera above the action' },
+  bottom: { hi_name: 'गेमप्ले + फेस (बॉटम)', hi_desc: 'गेमप्ले ऊपर, कैमरा नीचे', en_name: 'Gameplay + face', en_desc: 'Camera below the action' },
+  blur: { hi_name: 'ब्लर बैकग्राउंड', hi_desc: 'पूरा फ्रेम रखें · ब्लर बैकग्राउंड', en_name: 'Blurred fill', en_desc: 'Keep the complete source' },
+  fill: { hi_name: 'पूरी स्क्रीन भरें', hi_desc: 'बोल्ड सेंटर क्रॉप · फुल फ्रेम', en_name: 'Fill screen', en_desc: 'Full-frame centre crop' },
+  game: { hi_name: 'केवल गेमप्ले', hi_desc: 'सिर्फ चुना हुआ गेमप्ले एरिया', en_name: 'Gameplay only', en_desc: 'Use your selected game area' },
+  pip_tl: { hi_name: 'कैमरा ऊपर-बाएँ', hi_desc: 'फ्लोटिंग फेसकैम ऊपर-बाएँ', en_name: 'Camera top-left', en_desc: 'Floating selected facecam' },
+  pip_tr: { hi_name: 'कैमरा ऊपर-दाएँ', hi_desc: 'फ्लोटिंग फेसकैम ऊपर-दाएँ', en_name: 'Camera top-right', en_desc: 'Floating selected facecam' },
+  pip_bl: { hi_name: 'कैमरा नीचे-बाएँ', hi_desc: 'फ्लोटिंग फेसकैम नीचे-बाएँ', en_name: 'Camera bottom-left', en_desc: 'Floating selected facecam' },
+  pip_br: { hi_name: 'कैमरा नीचे-दाएँ', hi_desc: 'फ्लोटिंग फेसकैम नीचे-दाएँ', en_name: 'Camera bottom-right', en_desc: 'Floating selected facecam' },
+  circle: { hi_name: 'सर्कल कैमरा (ऊपर-मध्य)', hi_desc: 'गेमप्ले के ऊपर गोल फेसकैम', en_name: 'Circle camera', en_desc: 'Round facecam above gameplay' },
+  side: { hi_name: 'साइड बाय साइड', hi_desc: 'बाएँ कैमरा, दाएँ गेमप्ले कॉलम', en_name: 'Side by side', en_desc: 'Camera and gameplay columns' }
 };
 
 function buildStaticLayoutEntries(topFrac, aspectKey){
   const dims={vertical:[1080,1920],square:[1080,1080],portrait:[1080,1350],threefour:[1080,1440],landscape:[1920,1080]};
   const [W,H]=dims[aspectKey]||[1080,1920];
-  const topH=Math.round(H*Math.max(0.2,Math.min(0.5,topFrac||0.32)));
-  const botH=H-topH;
-  const pipW=Math.round(W*0.32),pipH=Math.round(pipW*0.75),pad=36;
+  const f=Math.max(0.2,Math.min(0.5,topFrac||0.32));
+  const topH=Math.round(H*f),botH=H-topH,sideW=Math.round(W*f);
+  const w=Math.min(Math.round(W*f),Math.round(H*0.45)),size=Math.round(w*0.9),margin=Math.round(W*36/1080);
+  const topY=Math.round(72*H/1920),botY=H-size-Math.round(180*H/1920);
   const layersMap={
-    stack:{mode:'split',layers:[{source:'cam',x:0,y:0,w:W,h:topH},{source:'game',x:0,y:topH,w:W,h:botH}]},
-    game_face:{mode:'split',layers:[{source:'game',x:0,y:0,w:W,h:botH},{source:'cam',x:0,y:botH,w:W,h:topH}]},
+    stack:{mode:'layers',layers:[{source:'game',x:0,y:topH,w:W,h:botH},{source:'cam',x:0,y:0,w:W,h:topH}]},
+    bottom:{mode:'layers',layers:[{source:'game',x:0,y:0,w:W,h:botH},{source:'cam',x:0,y:botH,w:W,h:topH}]},
     blur:{mode:'blur',layers:[]},
-    fill:{mode:'split',layers:[{source:'full',x:0,y:0,w:W,h:H}]},
-    game:{mode:'split',layers:[{source:'game',x:0,y:0,w:W,h:H}]},
-    pip_tr:{mode:'split',layers:[{source:'game',x:0,y:0,w:W,h:H},{source:'cam',x:W-pipW-pad,y:pad+30,w:pipW,h:pipH}]},
-    pip_tl:{mode:'split',layers:[{source:'game',x:0,y:0,w:W,h:H},{source:'cam',x:pad,y:pad+30,w:pipW,h:pipH}]},
-    pip_br:{mode:'split',layers:[{source:'game',x:0,y:0,w:W,h:H},{source:'cam',x:W-pipW-pad,y:H-pipH-pad-60,w:pipW,h:pipH}]},
-    pip_bl:{mode:'split',layers:[{source:'game',x:0,y:0,w:W,h:H},{source:'cam',x:pad,y:H-pipH-pad-60,w:pipW,h:pipH}]},
-    circle_tr:{mode:'split',layers:[{source:'game',x:0,y:0,w:W,h:H},{source:'cam',x:W-pipW-pad,y:pad+30,w:pipW,h:pipW,circle:true}]},
-    circle_br:{mode:'split',layers:[{source:'game',x:0,y:0,w:W,h:H},{source:'cam',x:W-pipW-pad,y:H-pipW-pad-60,w:pipW,h:pipW,circle:true}]}
+    fill:{mode:'layers',layers:[{source:'full',x:0,y:0,w:W,h:H}]},
+    game:{mode:'layers',layers:[{source:'game',x:0,y:0,w:W,h:H}]},
+    pip_tl:{mode:'layers',layers:[{source:'game',x:0,y:0,w:W,h:H},{source:'cam',x:margin,y:topY,w:w,h:size}]},
+    pip_tr:{mode:'layers',layers:[{source:'game',x:0,y:0,w:W,h:H},{source:'cam',x:W-w-margin,y:topY,w:w,h:size}]},
+    pip_bl:{mode:'layers',layers:[{source:'game',x:0,y:0,w:W,h:H},{source:'cam',x:margin,y:botY,w:w,h:size}]},
+    pip_br:{mode:'layers',layers:[{source:'game',x:0,y:0,w:W,h:H},{source:'cam',x:W-w-margin,y:botY,w:w,h:size}]},
+    circle:{mode:'layers',layers:[{source:'game',x:0,y:0,w:W,h:H},{source:'cam',x:Math.round((W-w)/2),y:topY,w:w,h:w,circle:true}]},
+    side:{mode:'layers',layers:[{source:'game',x:sideW,y:0,w:W-sideW,h:H},{source:'cam',x:0,y:0,w:sideW,h:H}]}
   };
   return Object.entries(PANSUM_LAYOUT_I18N).map(([id,v])=>{
-    const geom=layersMap[id]||{mode:'split',layers:[{source:'full',x:0,y:0,w:W,h:H}]};
+    const geom=layersMap[id]||{mode:'layers',layers:[{source:'full',x:0,y:0,w:W,h:H}]};
     return {id,name:v.en_name,description:v.en_desc,width:W,height:H,caption_y:Math.round(H*0.76),hook_y:Math.round(H*0.14),mode:geom.mode,layers:geom.layers};
   });
 }
@@ -1593,30 +1599,14 @@ function initDownloader() {
   if (tabSingle && tabBatch && singleContainer && batchContainer) {
     tabSingle.onclick = () => {
       tabSingle.classList.add('active');
-      tabSingle.style.background = '#0284c7';
-      tabSingle.style.color = '#fff';
-      tabSingle.style.border = 'none';
-
       tabBatch.classList.remove('active');
-      tabBatch.style.background = '#fff';
-      tabBatch.style.color = '#475569';
-      tabBatch.style.border = '1.5px solid #cbd5e1';
-
       singleContainer.style.display = 'block';
       batchContainer.style.display = 'none';
     };
 
     tabBatch.onclick = () => {
       tabBatch.classList.add('active');
-      tabBatch.style.background = '#0284c7';
-      tabBatch.style.color = '#fff';
-      tabBatch.style.border = 'none';
-
       tabSingle.classList.remove('active');
-      tabSingle.style.background = '#fff';
-      tabSingle.style.color = '#475569';
-      tabSingle.style.border = '1.5px solid #cbd5e1';
-
       singleContainer.style.display = 'none';
       batchContainer.style.display = 'block';
     };
@@ -1655,17 +1645,7 @@ function initDownloader() {
     modeVidBtn.onclick = () => {
       dlSelectedMode = 'video';
       modeVidBtn.classList.add('active');
-      modeVidBtn.style.border = '2px solid #0284c7';
-      modeVidBtn.style.background = '#0284c7';
-      modeVidBtn.style.color = '#ffffff';
-      modeVidBtn.style.boxShadow = '0 4px 12px rgba(2,132,199,0.35)';
-
       modeAudBtn.classList.remove('active');
-      modeAudBtn.style.border = '1.5px solid #cbd5e1';
-      modeAudBtn.style.background = '#f8fafc';
-      modeAudBtn.style.color = '#64748b';
-      modeAudBtn.style.boxShadow = 'none';
-
       if (vidWrap) vidWrap.style.display = 'block';
       if (audWrap) audWrap.style.display = 'none';
     };
@@ -1673,17 +1653,7 @@ function initDownloader() {
     modeAudBtn.onclick = () => {
       dlSelectedMode = 'audio';
       modeAudBtn.classList.add('active');
-      modeAudBtn.style.border = '2px solid #7c3aed';
-      modeAudBtn.style.background = '#7c3aed';
-      modeAudBtn.style.color = '#ffffff';
-      modeAudBtn.style.boxShadow = '0 4px 12px rgba(124,58,237,0.35)';
-
       modeVidBtn.classList.remove('active');
-      modeVidBtn.style.border = '1.5px solid #cbd5e1';
-      modeVidBtn.style.background = '#f8fafc';
-      modeVidBtn.style.color = '#64748b';
-      modeVidBtn.style.boxShadow = 'none';
-
       if (vidWrap) vidWrap.style.display = 'none';
       if (audWrap) audWrap.style.display = 'block';
     };
@@ -1999,15 +1969,7 @@ function initNormalClipCut() {
     modeIntervalBtn.onclick = () => {
       ncSelectedMode = 'interval';
       modeIntervalBtn.classList.add('active');
-      modeIntervalBtn.style.border = '2px solid #7c3aed';
-      modeIntervalBtn.style.background = '#f5f3ff';
-      modeIntervalBtn.querySelector('div').style.color = '#6d28d9';
-
       modeViralBtn.classList.remove('active');
-      modeViralBtn.style.border = '2px solid #e2e8f0';
-      modeViralBtn.style.background = '#fff';
-      modeViralBtn.querySelector('div').style.color = '#334155';
-
       if (intervalWrap) intervalWrap.style.display = 'block';
       if (viralWrap) viralWrap.style.display = 'none';
     };
@@ -2015,15 +1977,7 @@ function initNormalClipCut() {
     modeViralBtn.onclick = () => {
       ncSelectedMode = 'viral';
       modeViralBtn.classList.add('active');
-      modeViralBtn.style.border = '2px solid #7c3aed';
-      modeViralBtn.style.background = '#f5f3ff';
-      modeViralBtn.querySelector('div').style.color = '#6d28d9';
-
       modeIntervalBtn.classList.remove('active');
-      modeIntervalBtn.style.border = '2px solid #e2e8f0';
-      modeIntervalBtn.style.background = '#fff';
-      modeIntervalBtn.querySelector('div').style.color = '#334155';
-
       if (intervalWrap) intervalWrap.style.display = 'none';
       if (viralWrap) viralWrap.style.display = 'block';
     };
@@ -2046,11 +2000,7 @@ function initNormalClipCut() {
     // Update active pill state
     durPills.forEach(p => {
       const pDur = Number(p.dataset.dur);
-      const isMatch = pDur === totalSec;
-      p.classList.toggle('active', isMatch);
-      p.style.border = isMatch ? '2px solid #7c3aed' : '1.5px solid #cbd5e1';
-      p.style.background = isMatch ? '#7c3aed' : '#fff';
-      p.style.color = isMatch ? '#fff' : '#334155';
+      p.classList.toggle('active', pDur === totalSec);
     });
 
     if (timerDisplay) {
@@ -2092,16 +2042,8 @@ function initNormalClipCut() {
 
   aspectPills.forEach(pill => {
     pill.onclick = () => {
-      aspectPills.forEach(p => {
-        p.classList.remove('active');
-        p.style.border = '1.5px solid #cbd5e1';
-        p.style.background = '#fff';
-        p.style.color = '#64748b';
-      });
+      aspectPills.forEach(p => p.classList.remove('active'));
       pill.classList.add('active');
-      pill.style.border = '2px solid #7c3aed';
-      pill.style.background = '#f5f3ff';
-      pill.style.color = '#6d28d9';
       ncSelectedAspect = pill.dataset.aspect || '9:16';
 
       if (phoneMockup) {
@@ -2213,6 +2155,7 @@ function initNormalClipCut() {
       }
       const intervalCount = document.getElementById('nc-interval-count');
       const startAtInp = document.getElementById('nc-start-at');
+      const partLabelChk = document.getElementById('nc-part-label');
       const countVal = ncSelectedMode === 'interval'
         ? (intervalCount ? Number(intervalCount.value) : 3)
         : (clipCount ? Number(clipCount.value) : 5);
@@ -2223,6 +2166,7 @@ function initNormalClipCut() {
         interval: ncSelectedDur,
         aspect: ncSelectedAspect,
         subtitles: subsToggle ? subsToggle.checked : false,
+        show_part_label: partLabelChk ? partLabelChk.checked : (ncSelectedMode === 'interval'),
         caption_style: ncSelectedStyle,
         count: countVal,
         start_at: startAtInp ? startAtInp.value.trim() : '',
@@ -2454,6 +2398,7 @@ function initUploadClipCut() {
       const modeEl = document.getElementById('uv-mode');
       const durEl = document.getElementById('uv-dur');
       const cntEl = document.getElementById('uv-count');
+      const partChk = document.getElementById('uv-part-label');
       const payload = {
         source_id: uvSourceMeta.id,
         mode: modeEl ? modeEl.value : 'interval',
@@ -2462,6 +2407,7 @@ function initUploadClipCut() {
         aspect: aspSel ? aspSel.value : '9:16',
         caption_style: stySel ? stySel.value : 'hormozi',
         subtitles: subChk ? subChk.checked : false,
+        show_part_label: partChk ? partChk.checked : true,
         bg_image: uvBgDataUrl || undefined,
         logo_image: uvLogoDataUrl || undefined,
         logo_pos: logoPosSel ? logoPosSel.value : 'tr'

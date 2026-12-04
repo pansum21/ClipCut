@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ClipCut Studio · AI Viral Clip Engine</title>
   <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
-  <link rel="stylesheet" href="/assets/style.css?v=20261203-clipcut-v7">
+  <link rel="stylesheet" href="/assets/style.css?v=20261204-clipcut-v8">
 </head>
 <body>
 
@@ -879,10 +879,9 @@
         </div>
       </div>
 
-      <!-- Tabs: Single Link vs Batch Links -->
-      <div style="display:flex;gap:12px;margin-bottom:20px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">
-        <button type="button" id="dl-tab-single" class="active" style="padding:10px 18px;border-radius:10px;border:none;background:#0284c7;color:#fff;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;">🔗 Single Link</button>
-        <button type="button" id="dl-tab-batch" style="padding:10px 18px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#475569;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;">📋 Batch Multi-Link</button>
+        <div style="display:flex;gap:12px;margin-bottom:20px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">
+        <button type="button" id="dl-tab-single" class="active">🔗 Single Link</button>
+        <button type="button" id="dl-tab-batch">📋 Batch Multi-Link</button>
       </div>
 
       <!-- SINGLE LINK CONTAINER -->
@@ -915,8 +914,8 @@
               <div style="margin-bottom:16px;">
                 <label style="display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:8px;" id="i18n-dl-type-lbl">DOWNLOAD TYPE</label>
                 <div style="display:flex;gap:10px;">
-                  <button type="button" id="dl-mode-video" class="dl-mode-pill active" style="flex:1;padding:12px 14px;border-radius:10px;border:2px solid #0284c7;background:#0284c7;color:#ffffff;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 12px rgba(2,132,199,0.35);">📹 <span id="i18n-dl-vid-opt">Video + Audio (MP4)</span></button>
-                  <button type="button" id="dl-mode-audio" class="dl-mode-pill" style="flex:1;padding:12px 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#64748b;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">🎵 <span id="i18n-dl-aud-opt">Audio Only (MP3)</span></button>
+                  <button type="button" id="dl-mode-video" class="dl-mode-pill active">📹 <span id="i18n-dl-vid-opt">Video + Audio (MP4)</span></button>
+                  <button type="button" id="dl-mode-audio" class="dl-mode-pill">🎵 <span id="i18n-dl-aud-opt">Audio Only (MP3)</span></button>
                 </div>
               </div>
 
@@ -1057,12 +1056,12 @@
       <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:20px;">
         <label style="display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;margin-bottom:12px;">STEP 2 · CHOOSE CLIPPING MODE</label>
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:14px;margin-bottom:16px;">
-          <button type="button" id="nc-mode-interval" class="nc-mode-card active" style="display:flex;flex-direction:column;justify-content:flex-start;padding:16px 18px;border-radius:14px;border:2px solid #7c3aed;background:#f5f3ff;text-align:left;cursor:pointer;min-height:96px;box-sizing:border-box;">
-            <div style="font-weight:800;font-size:15px;color:#6d28d9;margin-bottom:6px;" id="nc-mode-interval-title">⏱ Equal Slices (Sequential Parts)</div>
+          <button type="button" id="nc-mode-interval" class="nc-mode-card active" style="display:flex;flex-direction:column;justify-content:flex-start;padding:16px 18px;border-radius:14px;text-align:left;cursor:pointer;min-height:96px;box-sizing:border-box;">
+            <div style="font-weight:800;font-size:15px;margin-bottom:6px;" id="nc-mode-interval-title">⏱ Equal Slices (Sequential Parts)</div>
             <div style="font-size:12.5px;color:#64748b;line-height:1.45;" id="nc-mode-interval-desc">Splits full video into consecutive parts (Part 1, Part 2, Part 3...). Best for TikTok/Reels series.</div>
           </button>
-          <button type="button" id="nc-mode-viral" class="nc-mode-card" style="display:flex;flex-direction:column;justify-content:flex-start;padding:16px 18px;border-radius:14px;border:1.5px solid #cbd5e1;background:#fff;text-align:left;cursor:pointer;min-height:96px;box-sizing:border-box;">
-            <div style="font-weight:800;font-size:15px;color:#334155;margin-bottom:6px;" id="nc-mode-viral-title">🔥 Viral AI Highlights</div>
+          <button type="button" id="nc-mode-viral" class="nc-mode-card" style="display:flex;flex-direction:column;justify-content:flex-start;padding:16px 18px;border-radius:14px;text-align:left;cursor:pointer;min-height:96px;box-sizing:border-box;">
+            <div style="font-weight:800;font-size:15px;margin-bottom:6px;" id="nc-mode-viral-title">🔥 Viral AI Highlights</div>
             <div style="font-size:12.5px;color:#64748b;line-height:1.45;" id="nc-mode-viral-desc">AI detects high energy moments, speech peaks and funny/exciting hooks. Best for stand-alone viral shorts.</div>
           </button>
         </div>
@@ -1071,11 +1070,11 @@
         <div id="nc-interval-wrap">
           <label style="display:block;font-size:12px;font-weight:700;color:#64748b;margin-bottom:8px;" id="nc-dur-lbl">SLICE DURATION PRESETS</label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
-            <button type="button" class="nc-dur-pill" data-dur="15" style="padding:8px 14px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;font-size:13px;cursor:pointer;">15s</button>
-            <button type="button" class="nc-dur-pill active" data-dur="30" style="padding:8px 14px;border-radius:8px;border:2px solid #7c3aed;background:#7c3aed;color:#fff;font-weight:700;font-size:13px;cursor:pointer;">30s</button>
-            <button type="button" class="nc-dur-pill" data-dur="60" style="padding:8px 14px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;font-size:13px;cursor:pointer;">1 Min</button>
-            <button type="button" class="nc-dur-pill" data-dur="120" style="padding:8px 14px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;font-size:13px;cursor:pointer;">2 Min</button>
-            <button type="button" class="nc-dur-pill" data-dur="180" style="padding:8px 14px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;font-size:13px;cursor:pointer;">3 Min</button>
+            <button type="button" class="nc-dur-pill" data-dur="15">15s</button>
+            <button type="button" class="nc-dur-pill active" data-dur="30">30s</button>
+            <button type="button" class="nc-dur-pill" data-dur="60">1 Min</button>
+            <button type="button" class="nc-dur-pill" data-dur="120">2 Min</button>
+            <button type="button" class="nc-dur-pill" data-dur="180">3 Min</button>
           </div>
 
           <!-- Custom Clip Timer (Hour, Minute, Second) -->
@@ -1138,14 +1137,14 @@
           <!-- Left: Format Controls & Custom BG -->
           <div>
             <div style="display:flex;gap:10px;flex-direction:column;margin-bottom:16px;">
-              <button type="button" class="nc-aspect-pill active" data-aspect="9:16" style="padding:12px 16px;border-radius:10px;border:2px solid #7c3aed;background:#f5f3ff;color:#6d28d9;font-weight:700;cursor:pointer;text-align:left;display:flex;align-items:center;justify-content:space-between;">
+              <button type="button" class="nc-aspect-pill active" data-aspect="9:16">
                 <span>📱 9:16 Shorts / Reels (Blur Pad)</span>
                 <small style="font-size:11px;background:#ddd6fe;color:#5b21b6;padding:2px 8px;border-radius:6px;font-weight:800;">POPULAR</small>
               </button>
-              <button type="button" class="nc-aspect-pill" data-aspect="1:1" style="padding:12px 16px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#64748b;font-weight:700;cursor:pointer;text-align:left;">
+              <button type="button" class="nc-aspect-pill" data-aspect="1:1">
                 <span>⏹ 1:1 Square (Instagram Feed Post)</span>
               </button>
-              <button type="button" class="nc-aspect-pill" data-aspect="16:9" style="padding:12px 16px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#64748b;font-weight:700;cursor:pointer;text-align:left;">
+              <button type="button" class="nc-aspect-pill" data-aspect="16:9">
                 <span>📺 16:9 Landscape (Widescreen Video)</span>
               </button>
             </div>
@@ -1198,12 +1197,18 @@
 
       <!-- Subtitles & Style Picker (Clean White Frame Preview) -->
       <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:24px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:12px;">
           <label style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#475569;" id="i18n-nc-step4">STEP 4 · VOICE SUBTITLES &amp; TEXT STYLE</label>
-          <label style="display:inline-flex;flex-direction:row;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:14px;color:#334155;">
-            <input type="checkbox" id="nc-subs-toggle" checked style="width:18px;height:18px;accent-color:#7c3aed;">
-            <span>Generate &amp; Burn Subtitles</span>
-          </label>
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+            <label style="display:inline-flex;flex-direction:row;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:14px;color:#334155;">
+              <input type="checkbox" id="nc-part-label" checked style="width:18px;height:18px;accent-color:#7c3aed;">
+              <span>🏷 Show "Part 1, Part 2..." label on video</span>
+            </label>
+            <label style="display:inline-flex;flex-direction:row;align-items:center;gap:8px;cursor:pointer;font-weight:700;font-size:14px;color:#334155;">
+              <input type="checkbox" id="nc-subs-toggle" checked style="width:18px;height:18px;accent-color:#7c3aed;">
+              <span>Generate &amp; Burn Subtitles</span>
+            </label>
+          </div>
         </div>
 
         <!-- Explanatory Tooltip Banner -->
@@ -1379,6 +1384,13 @@
             <span class="uv-inline-check">
               <input type="checkbox" id="uv-subs-toggle" checked>
               <span>Burn Voice Subtitles</span>
+            </span>
+          </label>
+          <label class="nc-range-field uv-check-field">
+            <span>🏷 Part Label</span>
+            <span class="uv-inline-check">
+              <input type="checkbox" id="uv-part-label" checked>
+              <span>Show "Part 1, Part 2..." on video</span>
             </span>
           </label>
         </div>
@@ -1602,7 +1614,7 @@
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261204-clipcut-cloud1"></script>
+<script src="/assets/app.js?v=20261204-clipcut-cloud2"></script>
 <script src="/assets/extras.js?v=20261201-clipcut-v5"></script>
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>

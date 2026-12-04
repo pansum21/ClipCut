@@ -738,7 +738,7 @@ def downloader_info(b: dict):
  url = str(b.get('url') or '').strip()
  if not url:raise HTTPException(400, 'Enter a video URL.')
  try:
-  with _yt({'skip_download': True}) as y:
+  with _yt({'skip_download': True, 'socket_timeout': 8}) as y:
    info = y.extract_info(url, download=False)
   dur = float(info.get('duration') or 0)
   is_live = bool(info.get('is_live'))
@@ -1035,6 +1035,7 @@ def normal_clipcut_start(b: dict):
  interval = max(5, min(600, float(b.get('interval', 30))))
  aspect = b.get('aspect', '9:16')
  subtitles_on = bool(b.get('subtitles', False))
+ show_part_label = bool(b.get('show_part_label', mode == 'interval'))
  caption_style = str(b.get('caption_style', 'hormozi')).lower()
  if caption_style not in ('gta', 'bold', 'hormozi', 'mrbeast', 'clean'): caption_style = 'hormozi'
  max_count = max(1, min(30, int(b.get('count', 12))))
@@ -1121,7 +1122,8 @@ def normal_clipcut_start(b: dict):
     idx = 1
     while t < dur - 2.0 and len(slices) < max_count:
      t_end = min(dur, t + interval)
-     slices.append((t, t_end, f"Part {idx} ({_format_dur(t + display_offset)} - {_format_dur(t_end + display_offset)})"))
+     lbl = f"Part {idx}" if show_part_label else f"Clip {idx}"
+     slices.append((t, t_end, f"{lbl} ({_format_dur(t + display_offset)} - {_format_dur(t_end + display_offset)})"))
      t += interval
      idx += 1
 
@@ -1139,16 +1141,24 @@ def normal_clipcut_start(b: dict):
 
     words = []
     ass_file = None
+    part_hook = f"PART {s_idx + 1}" if show_part_label else ''
+    w_out = 1080 if aspect != '16:9' else 1920
+    h_out = 1920 if aspect == '9:16' else 1080
+    cap_y = 1500 if aspect == '9:16' else (900 if aspect == '16:9' else 850)
+    hook_y = 120 if aspect == '9:16' else 70
     if subtitles_on:
      try:
       state[parent_job].update(stage=f"Generating captions for {s_title} ({s_idx+1}/{total_slices})...", progress=round(0.32 + 0.6 * (s_idx / total_slices), 2))
       trans_res = transcribe(src_path, s_start, s_end, DATA, lambda m: state[parent_job].update(stage=f"{s_title}: {m}"), None)
       words = trans_res.get('words', [])
-      if words:
-       cap_y = 1500 if aspect == '9:16' else (900 if aspect == '16:9' else 850)
-       w_out = 1080 if aspect != '16:9' else 1920
-       h_out = 1920 if aspect == '9:16' else 1080
-       ass_file, _ = write_captions(words, caption_style, DATA, clip_id, '', cap_y, cap_y - 200, w_out, h_out, 'highlight', {})
+     except Exception:
+      words = []
+    if words or part_hook:
+     try:
+      ass_file, _ = write_captions(
+       words, caption_style, DATA, clip_id, part_hook, cap_y, hook_y, w_out, h_out, 'highlight',
+       {'hook_style': 'banner', 'hook_duration': min(60, max(2, round(clip_dur, 1)))} if part_hook else {}
+      )
      except Exception:
       ass_file = None
 

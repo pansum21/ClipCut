@@ -52,7 +52,8 @@ def geometry(name, top=.32, width=1080, height=1920):
         w=min(int(top*width)//2*2,int(height*.45)//2*2)
         size=w if name=='circle' else int(w*.9)//2*2
         margin=int(width*36/1080)//2*2
-        layers=[game,{'source':'cam','x':width-w-margin if name in ('pip_tr','pip_br') else margin,
+        x=((width-w)//2)//2*2 if name=='circle' else (width-w-margin if name in ('pip_tr','pip_br') else margin)
+        layers=[game,{'source':'cam','x':x,
             'y':height-size-round(180*height/1920) if name in ('pip_bl','pip_br') else round(72*height/1920),
             'w':w,'h':size,'circle':name=='circle'}]
     return {'mode':'layers','layers':layers,'width':width,'height':height}
