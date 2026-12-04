@@ -98,6 +98,10 @@ def attach(app, data, root):
 
     @app.middleware('http')
     async def gate(request: Request, call_next):
+        if os.environ.get('CLIPCUT_CLOUD') == '1' or os.environ.get('RENDER'):
+            return await call_next(request)
+        if request.method == 'OPTIONS':
+            return await call_next(request)
         host = request.client.host if request.client else ''
         if is_local(host):
             return await call_next(request)

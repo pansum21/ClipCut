@@ -6,6 +6,8 @@ services:
     region: singapore
     healthCheckPath: /healthz
     envVars:
+      - key: CLIPCUT_CLOUD
+        value: "1"
       - key: CLIPCUT_RETENTION_HOURS
         value: "48"
       - key: CLIPCUT_TEMP_HOURS
