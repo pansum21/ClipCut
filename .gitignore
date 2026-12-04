@@ -68,3 +68,8 @@ __pycache__/
 !.dockerignore
 !deploy/
 !deploy/*
+
+!.github/
+!.github/workflows/
+!.github/workflows/*
+!render.yaml
