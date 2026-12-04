@@ -98,7 +98,8 @@
     nameEl.textContent = 'uploading…';
     const fd = new FormData(); fd.append('file', file);
     try {
-      const r = await fetch('/upload-asset?kind=' + kind, { method: 'POST', body: fd });
+      const u = window.apiUrl ? window.apiUrl('/upload-asset?kind=' + kind) : ('/upload-asset?kind=' + kind);
+      const r = await fetch(u, { method: 'POST', body: fd });
       const j = await r.json();
       if (!r.ok) throw Error(j.detail || 'Upload failed');
       assets[key] = j.id; nameEl.textContent = j.name || 'uploaded';

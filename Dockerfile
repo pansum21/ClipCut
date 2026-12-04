@@ -5,6 +5,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     CLIPCUT_DATA_DIR=/app/data \
     CLIPCUT_RETENTION_HOURS=48 \
     CLIPCUT_TEMP_HOURS=6 \
+    HF_HOME=/app/data/hf \
+    XDG_CACHE_HOME=/app/data/cache \
     PORT=8770
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -26,7 +28,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-RUN mkdir -p /app/data && chmod -R 777 /app/data
+RUN mkdir -p /app/data/hf /app/data/cache && chmod -R 777 /app/data && chmod 777 /app
 
 EXPOSE 8770
 
