@@ -1141,7 +1141,8 @@ def normal_clipcut_start(b: dict):
     ass_file = None
     if subtitles_on:
      try:
-      trans_res = transcribe(src_path, s_start, s_end, DATA, lambda m: None, None)
+      state[parent_job].update(stage=f"Generating captions for {s_title} ({s_idx+1}/{total_slices})...", progress=round(0.32 + 0.6 * (s_idx / total_slices), 2))
+      trans_res = transcribe(src_path, s_start, s_end, DATA, lambda m: state[parent_job].update(stage=f"{s_title}: {m}"), None)
       words = trans_res.get('words', [])
       if words:
        cap_y = 1500 if aspect == '9:16' else (900 if aspect == '16:9' else 850)
@@ -1151,6 +1152,7 @@ def normal_clipcut_start(b: dict):
      except Exception:
       ass_file = None
 
+    state[parent_job].update(stage=f"Rendering video {s_title} ({s_idx+1}/{total_slices})...", progress=round(0.38 + 0.55 * (s_idx / total_slices), 2))
     extra_inputs = []
     out_w, out_h = (1080, 1920) if aspect == '9:16' else ((1080, 1080) if aspect == '1:1' else (1920, 1080))
     if bg_img_path and bg_img_path.exists() and aspect in ('9:16', '1:1'):
@@ -1158,9 +1160,9 @@ def normal_clipcut_start(b: dict):
      extra_inputs.extend(['-i', str(bg_img_path)])
      filter_str = f'[{bg_idx}:v]scale={out_w}:{out_h}:force_original_aspect_ratio=increase,crop={out_w}:{out_h}[bg_b];[0:v]scale={out_w}:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
     elif aspect == '9:16':
-     filter_str = '[0:v]split=2[bg][fg];[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:5[bg_b];[fg]scale=1080:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
+     filter_str = '[0:v]split=2[bg][fg];[bg]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=6:2,scale=1080:1920:flags=fast_bilinear[bg_b];[fg]scale=1080:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
     elif aspect == '1:1':
-     filter_str = '[0:v]split=2[bg][fg];[bg]scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080,boxblur=25:5[bg_b];[fg]scale=1080:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
+     filter_str = '[0:v]split=2[bg][fg];[bg]scale=270:270:force_original_aspect_ratio=increase,crop=270:270,boxblur=6:2,scale=1080:1080:flags=fast_bilinear[bg_b];[fg]scale=1080:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
     else:
      filter_str = '[0:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2[base]'
 

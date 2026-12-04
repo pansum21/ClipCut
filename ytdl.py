@@ -49,10 +49,15 @@ update_ytdlp()          # must run before yt_dlp is imported so the new version 
 import yt_dlp
 
 BLOCK_MARKERS = ('not a bot', 'sign in to confirm', 'cookies-from-browser', 'http error 403', 'http error 429', 'too many requests')
+RETRY_MARKERS = ('failed to extract any player response', 'unable to extract initial data', 'unable to extract player')
 
 def is_blocked(error):
     text = str(error).lower()
     return any(m in text for m in BLOCK_MARKERS)
+
+def _should_retry(error):
+    text = str(error).lower()
+    return any(m in text for m in BLOCK_MARKERS) or any(m in text for m in RETRY_MARKERS)
 
 def _config():
     saved = {}
@@ -86,7 +91,7 @@ def variants(base):
     if browser:
         out.append(({**base, 'cookiesfrombrowser': (browser,)}, False))
     out.append((dict(base), True))
-    for clients in (['tv', 'web_safari'], ['ios'], ['mweb']):
+    for clients in (['tv', 'web_safari'], ['android'], ['ios'], ['mweb']):
         out.append(({**base, 'extractor_args': {'youtube': {'player_client': clients}}}, False))
     return out
 
@@ -119,6 +124,8 @@ class YDL:
                 first = first or e
                 if is_blocked(e):
                     blocked = True
+                    continue
+                if _should_retry(e):
                     continue
                 if not is_default:      # cookies unreadable, client unsupported, ...: just try the next way
                     continue

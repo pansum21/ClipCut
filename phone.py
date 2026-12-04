@@ -139,6 +139,8 @@ def attach(app, data, root):
 
     @app.get('/phone/status')
     def status(request: Request):
+        if os.environ.get('CLIPCUT_CLOUD') == '1' or os.environ.get('RENDER'):
+            return {'enabled': False, 'cloud': True, 'port': port_of(request), 'urls': [], 'pin': None}
         host = request.client.host if request.client else ''
         if not is_local(host):
             raise HTTPException(403, 'This is only available on the PC.')

@@ -2,6 +2,7 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
     CLIPCUT_CLOUD=1 \
     CLIPCUT_DATA_DIR=/app/data \
     CLIPCUT_RETENTION_HOURS=48 \
@@ -29,7 +30,9 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
-RUN mkdir -p /app/data/hf /app/data/cache && chmod -R 777 /app/data && chmod 777 /app
+RUN mkdir -p /app/data/hf /app/data/cache /app/data/models && \
+    python -c "from faster_whisper import WhisperModel; WhisperModel('tiny', device='cpu', compute_type='int8', download_root='/app/data/models')" || true && \
+    chmod -R 777 /app/data && chmod 777 /app
 
 EXPOSE 8770
 
