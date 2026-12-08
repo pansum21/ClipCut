@@ -5,6 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _compat import client_for
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,9 +24,8 @@ class PhoneGate(unittest.TestCase):
         import app as A
         importlib.reload(A)
         cls.A = A
-        from fastapi.testclient import TestClient
-        cls.phone = TestClient(A.app, client=('192.168.1.50', 40000))      # a phone on the Wi-Fi
-        cls.pc = TestClient(A.app, client=('127.0.0.1', 40001))            # the PC itself
+        cls.phone = client_for(A.app, ('192.168.1.50', 40000))      # a phone on the Wi-Fi
+        cls.pc = client_for(A.app, ('127.0.0.1', 40001))            # the PC itself
 
     @classmethod
     def tearDownClass(cls):
@@ -45,13 +47,12 @@ class PhoneGate(unittest.TestCase):
             self.assertEqual(self.phone.get(p).status_code, 401, p)
 
     def test_wrong_pin_then_lockout_then_right_pin_works_for_another_phone(self):
-        from fastapi.testclient import TestClient
-        other = TestClient(self.A.app, client=('192.168.1.99', 40010))
+        other = client_for(self.A.app, ('192.168.1.99', 40010))
         for _ in range(5):
             self.assertEqual(other.post('/m/login', json={'pin': '000000'}).status_code in (401,), True)
         r = other.post('/m/login', json={'pin': self.pin()})
         self.assertEqual(r.status_code, 429)                                  # locked even with the right PIN for 10 minutes
-        fresh = TestClient(self.A.app, client=('192.168.1.77', 40011))
+        fresh = client_for(self.A.app, ('192.168.1.77', 40011))
         ok = fresh.post('/m/login', json={'pin': self.pin()})
         self.assertEqual(ok.status_code, 200)
         self.assertIn('nc_phone', ok.headers.get('set-cookie', ''))
@@ -60,8 +61,7 @@ class PhoneGate(unittest.TestCase):
         self.assertEqual(fresh.get('/live-active').status_code, 200)
 
     def test_pc_only_routes_stay_closed_even_with_the_pin(self):
-        from fastapi.testclient import TestClient
-        c = TestClient(self.A.app, client=('192.168.1.60', 40020))
+        c = client_for(self.A.app, ('192.168.1.60', 40020))
         self.assertEqual(c.post('/m/login', json={'pin': self.pin()}).status_code, 200)
         for method, path in (('get', '/phone/status'), ('post', '/phone/newpin'), ('get', '/queue'), ('post', '/upload'), ('post', '/upload-asset'),
                              ('post', '/facecam/detect'), ('post', '/ai/parts'), ('post', '/export'), ('post', '/captions/parse'), ('get', '/layouts')):
@@ -69,8 +69,7 @@ class PhoneGate(unittest.TestCase):
             self.assertEqual(r.status_code, 403, (method, path, r.status_code))
 
     def test_new_pin_logs_everyone_out(self):
-        from fastapi.testclient import TestClient
-        c = TestClient(self.A.app, client=('192.168.1.61', 40030))
+        c = client_for(self.A.app, ('192.168.1.61', 40030))
         self.assertEqual(c.post('/m/login', json={'pin': self.pin()}).status_code, 200)
         self.assertEqual(c.get('/library').status_code, 200)
         old = self.pin()
@@ -102,11 +101,10 @@ class PhoneOff(unittest.TestCase):
             import importlib
             import app as A
             importlib.reload(A)
-            from fastapi.testclient import TestClient
-            phone = TestClient(A.app, client=('192.168.1.50', 40000))
+            phone = client_for(A.app, ('192.168.1.50', 40000))
             for p in ('/m', '/library', '/live-active'):
                 self.assertEqual(phone.get(p).status_code, 403, p)
-            self.assertFalse(TestClient(A.app, client=('127.0.0.1', 1)).get('/phone/status').json()['enabled'])
+            self.assertFalse(client_for(A.app, ('127.0.0.1', 1)).get('/phone/status').json()['enabled'])
             os.environ.pop('CLIPCUT_DATA_DIR', None)
 
 

@@ -51,6 +51,17 @@ def bucket(monkeypatch):
             self.end_headers()
             self.wfile.write(body)
 
+        def do_DELETE(self):
+            if store.deny:
+                self.send_response(403)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            existed = store.objects.pop(self.path, None) is not None
+            self.send_response(204 if existed else 404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
         def log_message(self, *args):
             pass
 
@@ -142,6 +153,54 @@ def test_restore_of_a_missing_clip_is_a_clear_error(tmp_path, bucket):
     with pytest.raises(ValueError):
         cloudbackup.restore(tmp_path, "empty")
     assert not (tmp_path / "empty.mp4").exists()
+
+
+def test_prune_removes_copies_past_the_keep_window(tmp_path, bucket, monkeypatch):
+    monkeypatch.setenv("BACKUP_S3_KEEP_DAYS", "10")
+    now = time.time()
+    old, fresh = now - 40 * 86400, now - 60
+    make_clip(tmp_path, "old")
+    make_clip(tmp_path, "fresh")
+    bucket.objects["/bucket/clipcut/_index.json"] = json.dumps({
+        "old": {"title": "old", "bytes": 10, "at": old},
+        "fresh": {"title": "fresh", "bytes": 10, "at": fresh}}).encode()
+    for name in ("old.mp4", "old.srt", "old.json", "fresh.mp4", "fresh.srt", "fresh.json"):
+        bucket.objects["/bucket/clipcut/" + name] = b"x"
+    result = cloudbackup.prune(tmp_path)
+    assert result["ok"] is True and result["ids"] == ["old"]
+    assert not [k for k in bucket.objects if k.startswith("/bucket/clipcut/old.")]
+    assert "/bucket/clipcut/fresh.mp4" in bucket.objects
+    assert (tmp_path / "old.mp4").exists()      # the local clip is never deleted
+    assert list(json.loads(bucket.objects["/bucket/clipcut/_index.json"])) == ["fresh"]
+
+
+def test_prune_only_runs_when_the_bucket_is_nearly_full(tmp_path, bucket, monkeypatch):
+    now = time.time()
+    monkeypatch.setenv("BACKUP_S3_KEEP_DAYS", "30")
+    rows = {"a": {"bytes": int(0.5 * 1024 ** 3), "at": now - 3000},
+            "b": {"bytes": int(0.5 * 1024 ** 3), "at": now - 2000}}
+    bucket.objects["/bucket/clipcut/_index.json"] = json.dumps(rows).encode()
+    for job in rows:
+        bucket.objects["/bucket/clipcut/%s.mp4" % job] = b"x"
+    assert cloudbackup.prune(tmp_path)["removed"] == 0        # ~11% of a 9 GB bucket
+    assert cloudbackup.prune(tmp_path, target=0.05)["ids"] == ["a"]   # only the oldest goes
+    assert "/bucket/clipcut/b.mp4" in bucket.objects
+
+
+def test_prune_keeps_a_row_whose_delete_failed(tmp_path, bucket):
+    now = time.time()
+    bucket.objects["/bucket/clipcut/_index.json"] = json.dumps(
+        {"a": {"bytes": 10, "at": now - 90 * 86400}}).encode()
+    bucket.objects["/bucket/clipcut/a.mp4"] = b"x"
+    bucket.deny = True
+    assert cloudbackup.prune(tmp_path)["removed"] == 0
+    assert "a" in json.loads(bucket.objects["/bucket/clipcut/_index.json"])
+
+
+def test_prune_without_config_says_so(tmp_path, monkeypatch):
+    for key in ("BACKUP_S3_ENDPOINT", "BACKUP_S3_BUCKET", "BACKUP_S3_KEY_ID", "BACKUP_S3_SECRET"):
+        monkeypatch.delenv(key, raising=False)
+    assert cloudbackup.prune(tmp_path) == {"ok": False, "removed": 0, "reason": "cloud backup is off"}
 
 
 def test_everything_is_a_no_op_without_config(tmp_path, monkeypatch):

@@ -222,25 +222,55 @@ function uploadFallback(fileObj){
     return j;
   })();
 }
-function uploadFile(fileObj){
+function uploadProgress(sent,total,resumed){
+  const pct=total?Math.min(100,Math.round(sent/total*100)):0;
+  const mb=(sent/1048576).toFixed(0)+' / '+(total/1048576).toFixed(0)+' MB';
+  status((resumed?'Resuming upload ':'Uploading ')+mb+' · '+pct+'%');
+  const bar=$('progress');if(bar)bar.style.width=pct+'%';
+  const flowBar=$('clip-flow-bar');
+  if(flowBar){flowBar.style.width=Math.max(5,pct)+'%';const ft=$('clip-flow-text');if(ft)ft.textContent=(resumed?'↻ Resuming':'⬆ Uploading')+' source · '+mb+' · '+pct+'%';const fp=$('clip-flow-pct');if(fp)fp.textContent=pct+'%';}
+}
+function uploadChunk(fileObj,uploadId,offset){
   return new Promise((resolve,reject)=>{
     const xhr=new XMLHttpRequest();
-    xhr.open('POST',apiUrl('/upload/stream')+'?name='+encodeURIComponent(fileObj.name));
+    const query='?name='+encodeURIComponent(fileObj.name)+'&offset='+offset+'&total='+fileObj.size+(uploadId?'&id='+uploadId:'');
+    xhr.open('POST',apiUrl('/upload/stream')+query);
     xhr.setRequestHeader('Content-Type','application/octet-stream');
-    xhr.upload.onprogress=e=>{
-      if(!e.lengthComputable)return;
-      const pct=Math.round(e.loaded/e.total*100);
-      const mb=(e.loaded/1048576).toFixed(0)+' / '+(e.total/1048576).toFixed(0)+' MB';
-      status('Uploading '+mb+' · '+pct+'%');
-      const bar=$('progress');if(bar)bar.style.width=pct+'%';
-      const flowBar=$('clip-flow-bar');
-      if(flowBar){flowBar.style.width=Math.max(5,pct)+'%';const ft=$('clip-flow-text');if(ft)ft.textContent='⬆ Uploading source · '+mb+' · '+pct+'%';const fp=$('clip-flow-pct');if(fp)fp.textContent=pct+'%';}
+    xhr.upload.onprogress=e=>{if(e.lengthComputable)uploadProgress(offset+e.loaded,fileObj.size,offset>0);};
+    xhr.onload=()=>{
+      let j=null;try{j=JSON.parse(xhr.responseText);}catch(_){}
+      if(xhr.status>=200&&xhr.status<300&&j&&j.id&&!j.partial)return resolve(j);
+      const error=Error((j&&(j.detail&&j.detail.detail||j.detail))||('The upload stopped at '+Math.round((offset+(j&&j.bytes||0))/fileObj.size*100)+'%.'));
+      error.status=xhr.status;error.unsupported=[404,405,501].includes(xhr.status);
+      if(j&&j.detail&&typeof j.detail.offset==='number')error.serverBytes=j.detail.offset;
+      else if(j&&typeof j.bytes==='number')error.serverBytes=j.bytes;
+      reject(error);
     };
-    xhr.onload=()=>{let j=null;try{j=JSON.parse(xhr.responseText);}catch(_){}if(xhr.status>=200&&xhr.status<300&&j&&j.id)return resolve(j);if([404,405,501].includes(xhr.status)){uploadFallback(fileObj).then(resolve,reject);return;}reject(Error((j&&j.detail)||('Upload failed ('+xhr.status+').')));};
-    xhr.onerror=()=>{uploadFallback(fileObj).then(resolve,reject);};
+    xhr.onerror=()=>reject(Object.assign(Error('The connection dropped during the upload.'),{status:0}));
     xhr.onabort=()=>reject(Error('Upload cancelled.'));
-    xhr.send(fileObj);
+    xhr.send(offset?fileObj.slice(offset):fileObj);
   });
+}
+async function uploadServerBytes(uploadId){
+  try{const r=await fetch(apiUrl('/upload/state/'+uploadId));if(!r.ok)return null;const j=await r.json();return typeof j.bytes==='number'?j.bytes:null;}catch(_){return null;}
+}
+async function uploadFile(fileObj){
+  // One id for the whole file: if the Wi-Fi drops, the next request continues where the disk ended.
+  const uploadId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)).replace(/[^a-z0-9]/gi,'');
+  let offset=0;
+  for(let attempt=1;attempt<=5;attempt++){
+    try{return await uploadChunk(fileObj,uploadId,offset);}
+    catch(e){
+      if(e.unsupported)return uploadFallback(fileObj);
+      if(e.message==='Upload cancelled.'||attempt===5||!fileObj.size)throw e;
+      const serverBytes=typeof e.serverBytes==='number'?e.serverBytes:await uploadServerBytes(uploadId);
+      if(typeof serverBytes==='number'&&serverBytes<=fileObj.size)offset=serverBytes;
+      if(offset>=fileObj.size)continue;      // everything arrived; the next try just finalises
+      status('Upload interrupted at '+Math.round(offset/fileObj.size*100)+'% — resuming (attempt '+attempt+')');
+      await new Promise(r=>setTimeout(r,1200*attempt));
+    }
+  }
+  throw Error('The upload kept dropping. Try again on a steadier connection.');
 }
 const handleFileChange=async()=>{
   const f=$('file');
@@ -381,7 +411,7 @@ function appendVisualReview(parent,review){if(!review?.frames?.length)return;con
 function lazyVideo(v){if(lazyObserver){v.preload='none';lazyObserver.observe(v);}else v.preload='metadata';}
 let cloudRetentionHours=48,cloudBackupApi=false,cloudAutoBackup=null;
 fetch(apiUrl('/cloud/status')).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;if(Number(j.retention_hours)>0){cloudRetentionHours=Number(j.retention_hours);tickClipTimers();}if(j.backup){cloudBackupApi=true;cloudAutoBackup=j.backup.enabled?j.backup:null;showBackupNote();}}).catch(()=>{});
-function showBackupNote(){const el=$('backup-note');if(!el)return;const b=cloudAutoBackup,btn=$('cloud-list'),retry=$('retry-backup');if(btn)btn.hidden=!b;if(retry)retry.hidden=!(b&&b.failed);el.hidden=!b;if(!b)return;el.style.color=b.failed?'#b91c1c':(b.quota_full?'#b45309':'');const fmtGB=g=>g<1?Math.round(g*1024)+' MB':g+' GB';const space=b.used_gb!==undefined?(' · '+fmtGB(b.used_gb)+' of '+b.quota_gb+' GB bucket used'):'';el.textContent=b.failed?('⚠ Cloud backup failed for '+b.failed+' clip(s): '+(b.last_error||'unknown error')+' — open Restore from cloud to retry.'):(b.quota_full?('⚠ Bucket quota reached ('+fmtGB(b.used_gb)+' of '+b.quota_gb+' GB) — delete old clips in Backblaze or raise BACKUP_S3_QUOTA_GB.'):('☁ Auto-backup on ('+(b.provider||'bucket')+') · '+b.uploaded+' clip(s) copied off-site'+(b.pending?' · '+b.pending+' waiting':'')+space));}
+function showBackupNote(){const el=$('backup-note');if(!el)return;const b=cloudAutoBackup,btn=$('cloud-list'),retry=$('retry-backup'),prune=$('prune-backup');if(btn)btn.hidden=!b;if(retry)retry.hidden=!(b&&b.failed);if(prune)prune.hidden=!b;el.hidden=!b;if(!b)return;el.style.color=b.failed?'#b91c1c':(b.quota_full?'#b45309':'');const fmtGB=g=>g<1?Math.round(g*1024)+' MB':g+' GB';const space=b.used_gb!==undefined?(' · '+fmtGB(b.used_gb)+' of '+b.quota_gb+' GB bucket used'):'';el.textContent=b.failed?('⚠ Cloud backup failed for '+b.failed+' clip(s): '+(b.last_error||'unknown error')+' — open Restore from cloud to retry.'):(b.quota_full?('⚠ Bucket quota reached ('+fmtGB(b.used_gb)+' of '+b.quota_gb+' GB) — delete old clips in Backblaze or raise BACKUP_S3_QUOTA_GB.'):('☁ Auto-backup on ('+(b.provider||'bucket')+') · '+b.uploaded+' clip(s) copied off-site'+(b.pending?' · '+b.pending+' waiting':'')+space));}
 function refreshBackupStatus(){fetch(apiUrl('/cloud/status')).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.backup)return;cloudBackupApi=true;cloudAutoBackup=j.backup.enabled?j.backup:null;showBackupNote();}).catch(()=>{});}
 async function loadCloudClips(){const host=$('cloud-restore');if(!host)return;host.hidden=false;host.replaceChildren();status('Reading cloud backups…');try{const r=await request('/library/cloud');const items=r.items||[];if(!items.length){host.textContent='No clips in the bucket yet.';return;}items.forEach(it=>{const card=document.createElement('article');card.className='clip-card';const t=document.createElement('h3');t.textContent=it.title||('Clip '+it.id);const meta=document.createElement('p');meta.textContent=[it.local?'also on this server':'only in the bucket',it.bytes?(it.bytes/1048576).toFixed(1)+' MB':'',it.at?new Date(it.at*1000).toLocaleDateString():''].filter(Boolean).join(' · ');const btn=document.createElement('button');btn.className='capsule-link dl-btn';btn.type='button';btn.textContent=it.local?'Restore again':'⬇ Restore to library';btn.onclick=async()=>{btn.disabled=true;const old=btn.textContent;btn.textContent='Restoring…';try{await request('/library/restore',{id:it.id});status('Restored '+it.id+' into My clips.');await refreshLibrary();btn.textContent='Restored ✓';}catch(e){btn.disabled=false;btn.textContent=old;status(e.message);}};card.append(t,meta,btn);host.append(card);});status(items.length+' cloud backup(s) found.');}catch(e){host.textContent=/404/.test(e.message)?'Cloud restore needs the newest engine build — deploy the latest commit on Render first.':e.message;}}
 const fmtEta=s=>s>=60?(Math.floor(s/60)+'m '+String(Math.round(s%60)).padStart(2,'0')+'s'):(Math.round(s)+'s');
@@ -390,6 +420,7 @@ function tickClipTimers(){const now=Date.now()/1000;document.querySelectorAll('.
 setInterval(()=>{if(!document.hidden&&document.querySelector('.clip-ttl-timer'))tickClipTimers();},1000);
 async function refreshLibrary(){refreshBackupStatus();const clips=await request('/library');$('library-count').textContent=clips.length;const _bk=$('backup-library');if(_bk){_bk.href=apiUrl('/library/backup');_bk.hidden=!(cloudBackupApi&&clips.length);_bk.title='One ZIP with every MP4, SRT and a manifest';}const host=$('library');host.replaceChildren();if(!clips.length){const empty=document.createElement('div');empty.className='empty-library';empty.textContent='Your first clip belongs here. Export a moment to start your library.';host.append(empty);}for(const clip of clips){const card=document.createElement('article');card.className='clip-card';const video=document.createElement('video');video.src=apiUrl('/media/'+clip.id);video.controls=true;lazyVideo(video);const title=document.createElement('h3');title.textContent=clip.title;const meta=document.createElement('p');meta.textContent=(clip.meta.duration||0).toFixed(1)+' seconds · '+(clip.settings.layout||'stack')+' · '+new Date(clip.created*1000).toLocaleDateString();const timer=document.createElement('span');timer.className='clip-ttl-timer';timer.dataset.expires=String((Number(clip.created)||Date.now()/1000)+cloudRetentionHours*3600);const links=document.createElement('div');links.className='card-links';const download=document.createElement('a');download.className='capsule-link dl-btn';download.href=apiUrl('/media/'+clip.id);download.download='pansum-clipcut-'+clip.id+'.mp4';download.textContent='↓ MP4';links.append(download);if(clip.srt){const sub=document.createElement('a');sub.className='capsule-link srt-btn';sub.href=apiUrl('/text/'+clip.id+'/srt');sub.textContent='↓ SRT';links.append(sub);}const cover=document.createElement('a');cover.className='capsule-link cover-btn';cover.href=apiUrl('/cover/'+clip.id);cover.target='_blank';cover.rel='noopener';cover.textContent='🖼 Cover';links.append(cover);const edit=document.createElement('button');edit.className='capsule-link edit-btn';edit.type='button';edit.textContent='✏ Edit clip';edit.onclick=()=>openSavedClip(clip.id).catch(e=>status(e.message));links.append(edit);const bkBadge=document.createElement('small');if(clip.backup_error){bkBadge.className='clip-backup-err';bkBadge.textContent='⚠ Cloud backup failed';bkBadge.title=String(clip.backup_error);}else if(clip.backed_up){bkBadge.className='clip-backup-ok';bkBadge.textContent='☁ Backed up';}card.append(video,title,meta,timer);if(bkBadge.textContent)card.append(bkBadge);card.append(links);appendVisualReview(card,clip.settings.visual_review);if(clip.settings.features)liveStars(card,clip.id);host.append(card);}tickClipTimers();}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;if($('home-view'))$('home-view').hidden=(v!=='home'&&v!=='guide');if($('editor-view'))$('editor-view').hidden=v!=='editor';if($('normal-view'))$('normal-view').hidden=v!=='normal';if($('upload-view'))$('upload-view').hidden=v!=='upload';if($('downloader-view'))$('downloader-view').hidden=v!=='downloader';if($('library-view'))$('library-view').hidden=v!=='library';if($('guide-view'))$('guide-view').hidden=true;if(v==='library')refreshLibrary().catch(e=>status(e.message));if(v==='guide'){const g=document.getElementById('home-guide-section');if(g)g.scrollIntoView({behavior:'smooth'});}else{window.scrollTo({top:0,behavior:'smooth'});}});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));if($('cloud-list'))$('cloud-list').onclick=()=>loadCloudClips().catch(e=>status(e.message));if($('retry-backup'))$('retry-backup').onclick=async()=>{const btn=$('retry-backup');btn.disabled=true;const old=btn.textContent;btn.textContent='Retrying…';try{const r=await request('/cloud/retry',{});status(r.queued?('Retrying '+r.queued+' clip(s)…'):(r.reason||'Nothing to retry.'));if(r.queued)setTimeout(()=>{refreshBackupStatus();refreshLibrary().catch(()=>{});},6000);}catch(e){if(/404/.test(e.message))status('Retry needs the newest engine build — deploy the latest commit on Render.');else status(e.message);}finally{setTimeout(()=>{btn.disabled=false;btn.textContent=old;},4000);}};
+if($('prune-backup'))$('prune-backup').onclick=async()=>{const btn=$('prune-backup');btn.disabled=true;const old=btn.textContent;btn.textContent='Pruning…';try{const r=await request('/cloud/prune',{});status(r.reason?r.reason:(r.removed?('Pruned '+r.removed+' old off-site cop'+(r.removed===1?'y':'ies')+'.'):'Nothing to prune — every off-site copy is inside the keep window.'));refreshBackupStatus();if(!$('cloud-restore')?.hidden)await loadCloudClips();}catch(e){status(/404/.test(e.message)?'Pruning needs the newest engine build — deploy the latest commit on Render.':e.message);}finally{btn.disabled=false;btn.textContent=old;}};
 document.querySelectorAll('.step-link').forEach(link=>{link.onclick=(e)=>{e.preventDefault();const edBtn=document.querySelector('[data-view="editor"]');if(edBtn&&!edBtn.classList.contains('active'))edBtn.click();const targetId=link.dataset.step;const targetEl=document.getElementById(targetId);if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.step-link').forEach(x=>x.classList.toggle('active',x===link));}};});
 window.addEventListener('scroll',()=>{const steps=['step-01','step-02','step-03','step-04','style-panel'];const cur=steps.find(id=>{const el=document.getElementById(id);if(!el)return false;const r=el.getBoundingClientRect();return r.top<=240&&r.bottom>240;});if(cur){document.querySelectorAll('.step-link').forEach(l=>l.classList.toggle('active',l.dataset.step===cur));}},{passive:true});
 request('/highlights').then(showHighlights).catch(e=>{if(!String(e.message).includes('STATIC_PREVIEW_MODE'))status(e.message);});refreshLibrary().catch(e=>{if(!String(e.message).includes('STATIC_PREVIEW_MODE'))status(e.message);});

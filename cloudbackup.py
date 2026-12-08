@@ -148,6 +148,18 @@ def _download(cfg, key, dest):
         return False, str(e)[:200]
 
 
+def _delete(cfg, key):
+    url, headers = _signed(cfg, 'DELETE', key)
+    request = urllib.request.Request(url, method='DELETE', headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return 200 <= getattr(response, 'status', 200) < 300, None
+    except urllib.error.HTTPError as e:
+        return e.code == 404, ('missing' if e.code == 404 else 'HTTP ' + str(e.code))
+    except Exception as e:
+        return False, str(e)[:200]
+
+
 INDEX_NAME = '_index.json'
 
 
@@ -303,6 +315,10 @@ def sweeper(data_dir, interval=1800):
                 backup_clip(data, job_id)
         except Exception:
             pass
+        try:
+            prune(data)     # keep the free bucket under its quota while nobody is looking
+        except Exception:
+            pass
         time.sleep(interval)
 
 
@@ -388,6 +404,53 @@ def retry_failed(data_dir):
     return {'ok': True, 'queued': len(job_ids)}
 
 
+def _keep_days():
+    try:
+        return max(0.0, float(os.environ.get('BACKUP_S3_KEEP_DAYS') or 30))
+    except ValueError:
+        return 30.0
+
+
+def prune(data_dir=None, days=None, target=0.85, dry_run=False):
+    """Delete the oldest off-site copies so the free bucket never fills up.
+
+    A copy goes when it is older than BACKUP_S3_KEEP_DAYS (default 30 days), or when the
+    bucket is already past `target` of its quota (oldest first, never the last remaining
+    clip). Local clips are untouched: only the bucket objects and their index rows.
+    """
+    cfg = _cfg()
+    if not cfg:
+        return {'ok': False, 'removed': 0, 'reason': 'cloud backup is off'}
+    days = _keep_days() if days is None else max(0.0, float(days))
+    removed = []
+    with _INDEX_LOCK:
+        rows = _read_index(cfg)
+        used = sum(max(0, int((row or {}).get('bytes') or 0)) for row in rows.values())
+        now = time.time()
+        for job_id, row in sorted(rows.items(), key=lambda kv: float((kv[1] or {}).get('at') or 0)):
+            row = row or {}
+            at, size = float(row.get('at') or 0), max(0, int(row.get('bytes') or 0))
+            too_old = bool(days) and bool(at) and (now - at) > days * 86400
+            too_big = used > cfg['quota'] * target and len(rows) > 1
+            if not (too_old or too_big):
+                continue
+            base = (cfg['prefix'] + '/' if cfg['prefix'] else '') + job_id
+            if not dry_run:
+                ok, error = _delete(cfg, base + '.mp4')
+                if not ok:
+                    ERRORS[job_id] = 'prune failed: ' + str(error)
+                    continue        # keep the row, so the next sweep can try again
+                _delete(cfg, base + '.srt')
+                _delete(cfg, base + '.json')
+            rows.pop(job_id, None)
+            used = max(0, used - size)
+            removed.append(job_id)
+        if removed and not dry_run:
+            _write_index(cfg, rows)
+    return {'ok': True, 'removed': len(removed), 'ids': removed[:100], 'days': days,
+            'used_bytes': used}
+
+
 def _gb(size):
     return ('%.2f GB' % (size / 1024 ** 3)) if size >= 1024 ** 3 else ('%.0f MB' % (size / 1024 ** 2))
 
@@ -414,7 +477,8 @@ def status(data_dir):
         q = quota()
         info.update({'quota_gb': round(cfg['quota'] / 1024 ** 3, 2),
                      'used_gb': round(q['used_bytes'] / 1024 ** 3, 2),
-                     'used_pct': q['used_pct'], 'quota_full': q['full']})
+                     'used_pct': q['used_pct'], 'quota_full': q['full'],
+                     'keep_days': _keep_days()})
     except Exception:
         pass
     data = Path(data_dir)

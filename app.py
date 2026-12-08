@@ -89,19 +89,34 @@ async def upload(file:UploadFile=File(...)):
  except Exception:
   p.unlink(missing_ok=True);raise HTTPException(400,'Choose a playable video file.')
  return {'id':id,**m}
+@app.get('/upload/state/{upload_id}')
+def upload_state(upload_id:str):
+ """How many bytes of this upload already reached the disk (0 when it is not here)."""
+ clean=''.join(c for c in upload_id if c.isalnum())
+ p=DATA/(clean+'.mp4') if clean else None
+ return {'id':clean,'bytes':p.stat().st_size if p and p.exists() else 0}
 @app.post('/upload/stream')
-async def upload_stream(request:Request, name:str=''):
+async def upload_stream(request:Request, name:str='', id:str='', offset:int=0, total:int=0):
  """Raw-body upload: the browser streams the file straight into the data folder in 1 MB chunks.
- No multipart copy, no full file in memory -- a 2 GB file only ever costs a few MB of RAM."""
- id=uuid.uuid4().hex;p=DATA/(id+'.mp4');written=0
+ No multipart copy, no full file in memory -- a 2 GB file only ever costs a few MB of RAM.
+ Bad Wi-Fi? Send the same ?id= with ?offset=<bytes already here> and only the rest is written."""
+ clean=''.join(c for c in id if c.isalnum())
+ if clean:
+  id=clean;p=DATA/(id+'.mp4');have=p.stat().st_size if p.exists() else 0
+  if offset!=have:raise HTTPException(409,{'detail':f'Upload continues from byte {have}.','id':id,'offset':have})
+  written=have
+ else:
+  id=uuid.uuid4().hex;p=DATA/(id+'.mp4');written=0
  try:
-  with p.open('wb') as out:
+  with p.open('ab' if clean else 'wb') as out:
    async for chunk in request.stream():
     if chunk:out.write(chunk);written+=len(chunk)
  except Exception:
   p.unlink(missing_ok=True);raise HTTPException(400,'Upload interrupted. Check your connection and try again.')
  if not written:
   p.unlink(missing_ok=True);raise HTTPException(400,'The upload was empty. Pick the video file again.')
+ if total and written<total:
+  return {'id':id,'name':name[:120],'bytes':written,'partial':True}   # keep the bytes; the rest is on its way
  try:m=probe(p)
  except Exception:
   p.unlink(missing_ok=True);raise HTTPException(400,'Choose a playable video file.')
@@ -190,6 +205,11 @@ def library_backup():
 def cloud_retry():
  return cloudbackup.retry_failed(DATA)
 
+@app.post('/cloud/prune')
+def cloud_prune():
+ """Delete the oldest off-site copies: everything past BACKUP_S3_KEEP_DAYS (default 30 days),
+ and more when the bucket nears its quota. Local clips are never touched."""
+ return cloudbackup.prune(DATA)
 @app.get('/library/cloud')
 def library_cloud():
  """What the off-site bucket holds right now (the uploader keeps a small _index.json there)."""

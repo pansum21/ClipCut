@@ -1,6 +1,7 @@
 import http.server
 import json
 import os
+import sys
 import tempfile
 import threading
 import unittest
@@ -8,7 +9,9 @@ from pathlib import Path
 from unittest import mock
 
 os.environ['CLIPCUT_NO_AUTOUPDATE'] = '1'
-import report
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _compat import client_for  # noqa: E402
+import report  # noqa: E402
 
 _tmp = tempfile.TemporaryDirectory()
 _patch = None
@@ -154,11 +157,10 @@ class Endpoints(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         try:
-            from fastapi.testclient import TestClient
-            import app as clipcut_app
+                        import app as clipcut_app
         except Exception as e:                      # noqa: BLE001
             raise unittest.SkipTest('TestClient unavailable: ' + str(e))
-        cls.c = TestClient(clipcut_app.app, client=('127.0.0.1', 50000))
+        cls.c = client_for(clipcut_app.app, ('127.0.0.1', 50000))
 
     def test_info_and_download(self):
         j = self.c.get('/report/info').json()
