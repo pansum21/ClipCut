@@ -66,6 +66,8 @@ def collapse_repeats(words,limit=3):
 
 TURBO_FILES=('model.bin','config.json','tokenizer.json','vocabulary.json')
 def _turbo_spec():
+    if os.environ.get('CLIPCUT_CLOUD')=='1':
+        return 'tiny'
     """Path of a COMPLETE large-v3-turbo snapshot. A half-finished download (only model.bin) used to fail every job with
     "Cannot load the vocabulary from the model directory", so an incomplete one is repaired (missing small files only)."""
     repo='mobiuslabsgmbh/faster-whisper-large-v3-turbo'
@@ -94,7 +96,11 @@ def _load_audio(path):
 def transcribe(source,start,end,data,report=lambda message:None,language=None,model=None):
     report('Loading local speech model (first use may download it)')
     from faster_whisper import WhisperModel
-    spec=model or os.environ.get('FACECAM_ASR_MODEL','') or (_best_hindi() if language in ('hi','hinglish') else '')
+    spec=model or os.environ.get('FACECAM_ASR_MODEL','')
+    if not spec and os.environ.get('CLIPCUT_CLOUD')=='1':
+        spec='tiny'   # free hosts (512 MB): never pull the 1.6 GB turbo model; tiny is baked into the image
+    if not spec and language in ('hi','hinglish'):
+        spec=_best_hindi()
     if not spec:
         spec=_turbo_spec()
     model_tag=Path(spec).name[:14]

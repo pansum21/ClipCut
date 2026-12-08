@@ -46,6 +46,9 @@ def _start_retention_cleaner():
       if any(aid in name for aid in active_ids):
        continue
       age_h = (now - p.stat().st_mtime) / 3600.0
+      # never prune the cached speech models / huggingface cache, they are expensive to re-download
+      if p.is_dir() and name in ('hf', 'cache', 'models', 'data'):
+       continue
       is_temp = p.is_dir() or name.startswith(('dl_', 'live_')) or name.endswith(('_bg.png', '_logo.png', '.request.json', '.ass', '.words.json', '.part'))
       limit = temp_h if is_temp else retention_h
       if age_h >= limit:

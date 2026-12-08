@@ -32,6 +32,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 RUN mkdir -p /app/data/hf /app/data/cache /app/data/models && \
     python -c "from faster_whisper import WhisperModel; WhisperModel('tiny', device='cpu', compute_type='int8', download_root='/app/data/models')" || true && \
+    python -c "from faster_whisper import WhisperModel; WhisperModel('base', device='cpu', compute_type='int8', download_root='/app/data/models')" || true && \
+    python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8', download_root='/app/data/models')" || true && \
     chmod -R 777 /app/data && chmod 777 /app
 
 EXPOSE 8770
