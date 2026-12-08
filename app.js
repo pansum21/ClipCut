@@ -8,7 +8,32 @@ const _qsApi=new URLSearchParams(location.search).get('api');if(_qsApi)try{local
 const DEFAULT_CLOUD_API=/^(localhost|127\.0\.0\.1)$/i.test(location.hostname)?'':'https://clipcut-engine.onrender.com';
 const apiUrl=p=>{if(!p||/^https?:\/\//i.test(p))return p;const base=(window.CLIPCUT_API_BASE||localStorage.getItem('clipcut_api_base')||DEFAULT_CLOUD_API).replace(/\/+$/,'');return base?base+p:p;};
 window.apiUrl=apiUrl;
-async function request(path,body){const opts=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};let response;for(let attempt=0;attempt<4;attempt++){try{response=await fetch(apiUrl(path),opts);}catch(e){if(attempt<2&&DEFAULT_CLOUD_API){status('Connecting to cloud engine...');await sleep(3000);continue;}throw Error('Cannot reach the ClipCut Studio engine. Start app.py locally or wait a moment for the cloud engine.');}if((response.status===502||response.status===503||response.status===504)&&attempt<3&&DEFAULT_CLOUD_API){status('Waking up cloud ClipCut engine (~30s first load)...');await sleep(5000);continue;}break;}const ct=(response.headers.get('content-type')||'').toLowerCase();if(!ct.includes('application/json')){throw Error('STATIC_PREVIEW_MODE: Cloud engine is still starting up. Wait 15 seconds and retry.');}const data=await response.json();if(!response.ok)throw Error(data.detail||'Request failed');return data;}
+// Free cloud hosts sleep the engine after a few idle minutes and need ~40s to boot again.
+// We wake it silently as soon as the page loads and retry quietly below, so a cold start
+// never shows a "waking up" message and usually finishes before the user clicks anything.
+const COLD_START_BUDGET_MS=150000,COLD_RETRY_MS=3000;
+const isColdStatus=s=>s===502||s===503||s===504;
+let engineWarm=null;
+function warmEngine(){
+  if(engineWarm||!DEFAULT_CLOUD_API)return engineWarm;
+  const started=Date.now();
+  engineWarm=(async()=>{
+    while(Date.now()-started<COLD_START_BUDGET_MS){
+      try{
+        const probe=await fetch(apiUrl('/healthz'),{cache:'no-store'});
+        if(probe.ok&&(probe.headers.get('content-type')||'').includes('json')){
+          const info=await probe.json().catch(()=>null);
+          if(!info||info.ok!==false)return true;
+        }
+      }catch(_){}
+      await sleep(COLD_RETRY_MS);
+    }
+    return false;
+  })();
+  return engineWarm;
+}
+if(DEFAULT_CLOUD_API)warmEngine();
+async function request(path,body){const opts=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};let response;const started=Date.now();for(;;){try{response=await fetch(apiUrl(path),opts);}catch(e){if(DEFAULT_CLOUD_API&&Date.now()-started<COLD_START_BUDGET_MS){await sleep(COLD_RETRY_MS);continue;}throw Error('Cannot reach the ClipCut Studio engine. Start app.py locally or check your internet connection.');}if(DEFAULT_CLOUD_API&&isColdStatus(response.status)&&Date.now()-started<COLD_START_BUDGET_MS){await sleep(COLD_RETRY_MS);continue;}break;}const ct=(response.headers.get('content-type')||'').toLowerCase();if(!ct.includes('application/json')){throw Error('STATIC_PREVIEW_MODE: The cloud engine did not answer. Wait a moment and retry.');}const data=await response.json();if(!response.ok)throw Error(data.detail||'Request failed');return data;}
 function signature(){return [id,Number($('start').value),Number($('end').value),$('language').value].join(':');}
 function clearWords(){words=null;wordRange='';$('words').replaceChildren();}
 function setRange(start,end){$('start').value=start;$('end').value=end;clearWords();}
