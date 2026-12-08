@@ -860,6 +860,15 @@ def ytdl_settings_set(b:dict):
  else:cfg.pop('cookies_browser',None)
  ytdl.DATA.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(cfg),encoding='utf-8')
  return {'ok':True,'cookies_browser':browser}
+@app.post('/ytdl/cookies')
+def ytdl_cookies_set(b:dict):
+ """Accept a Netscape-format cookies.txt body and save it as data/youtube_cookies.txt."""
+ import ytdl
+ text=str(b.get('cookies') or '')
+ if not text.strip():raise HTTPException(400,'No cookies provided.')
+ ytdl.DATA.mkdir(parents=True,exist_ok=True)
+ (ytdl.DATA/'youtube_cookies.txt').write_text(text,encoding='utf-8')
+ return {'ok':True,'saved':True}
 
 @app.get('/update/status')
 def update_status():
