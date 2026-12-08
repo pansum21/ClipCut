@@ -73,8 +73,8 @@ def _media_type(name):
     return _MEDIA.get(name.rsplit('.', 1)[-1], 'application/octet-stream')
 
 
-def _signed_put_url(cfg, key, data, content_type):
-    """AWS Signature V4 for a single PUT, so no boto3 (and no extra image weight) is needed."""
+def _signed(cfg, method, key, data=b'', content_type=None):
+    """AWS Signature V4 for one request (PUT or GET), so no boto3 is needed."""
     parsed = urllib.parse.urlparse(cfg['endpoint'])
     host = parsed.netloc
     if cfg['style'] == 'virtual':
@@ -87,10 +87,16 @@ def _signed_put_url(cfg, key, data, content_type):
     stamp = now.strftime('%Y%m%dT%H%M%SZ')
     day = now.strftime('%Y%m%d')
     payload = hashlib.sha256(data).hexdigest()
-    canonical_headers = ('content-type:' + content_type + '\nhost:' + host + '\n'
-                         'x-amz-content-sha256:' + payload + '\nx-amz-date:' + stamp + '\n')
-    signed = 'content-type;host;x-amz-content-sha256;x-amz-date'
-    canonical_request = 'PUT\n' + path + '\n\n' + canonical_headers + '\n' + signed + '\n' + payload
+    extra = {'Content-Type': content_type} if content_type else {}
+    if content_type:
+        canonical_headers = ('content-type:' + content_type + '\nhost:' + host + '\n'
+                             'x-amz-content-sha256:' + payload + '\nx-amz-date:' + stamp + '\n')
+        signed = 'content-type;host;x-amz-content-sha256;x-amz-date'
+    else:
+        canonical_headers = ('host:' + host + '\nx-amz-content-sha256:' + payload
+                             + '\nx-amz-date:' + stamp + '\n')
+        signed = 'host;x-amz-content-sha256;x-amz-date'
+    canonical_request = method + '\n' + path + '\n\n' + canonical_headers + '\n' + signed + '\n' + payload
     scope = day + '/' + cfg['region'] + '/s3/aws4_request'
     to_sign = ('AWS4-HMAC-SHA256\n' + stamp + '\n' + scope + '\n'
                + hashlib.sha256(canonical_request.encode('utf-8')).hexdigest())
@@ -102,14 +108,51 @@ def _signed_put_url(cfg, key, data, content_type):
     for part in (cfg['region'], 's3', 'aws4_request'):
         key_bytes = h(key_bytes, part)
     signature = hmac.new(key_bytes, to_sign.encode('utf-8'), hashlib.sha256).hexdigest()
-    headers = {'Content-Type': content_type, 'x-amz-content-sha256': payload, 'x-amz-date': stamp,
+    headers = {**extra, 'x-amz-content-sha256': payload, 'x-amz-date': stamp,
                'Authorization': 'AWS4-HMAC-SHA256 Credential=' + cfg['key_id'] + '/' + scope
                                 + ', SignedHeaders=' + signed + ', Signature=' + signature}
     return url, headers
 
 
+def _get(cfg, key):
+    url, headers = _signed(cfg, 'GET', key)
+    request = urllib.request.Request(url, method='GET', headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return response.read(), None
+    except urllib.error.HTTPError as e:
+        return None, ('missing' if e.code == 404 else 'HTTP ' + str(e.code))
+    except Exception as e:
+        return None, str(e)[:200]
+
+
+INDEX_NAME = '_index.json'
+
+
+def _index_key(cfg):
+    return (cfg['prefix'] + '/' if cfg['prefix'] else '') + INDEX_NAME
+
+
+def _read_index(cfg):
+    raw, _ = _get(cfg, _index_key(cfg))
+    if not raw:
+        return {}
+    try:
+        rows = json.loads(raw)
+        return rows if isinstance(rows, dict) else {}
+    except ValueError:
+        return {}
+
+
+def _write_index(cfg, rows):
+    try:
+        _put(cfg, _index_key(cfg), json.dumps(rows, indent=1).encode('utf-8'), 'application/json')
+    except Exception:
+        pass
+
+
 def _put(cfg, key, data, content_type):
-    url, headers = _signed_put_url(cfg, key, data, content_type)
+    url, headers = _signed(cfg, 'PUT', key, data, content_type)
     request = urllib.request.Request(url, data=data, method='PUT', headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
@@ -172,6 +215,7 @@ def backup_clip(data_dir, job_id, force=False):
         if srt.exists():
             if _put(cfg, base + '.srt', srt.read_bytes(), _media_type('srt'))[0]:
                 srt_key = base + '.srt'
+
     except Exception as e:
         ERRORS[job_id] = str(e)[:300]
         _record(js, {'error': ERRORS[job_id], 'provider': provider(), 'at': time.time()})
@@ -179,6 +223,16 @@ def backup_clip(data_dir, job_id, force=False):
     ERRORS.pop(job_id, None)
     _record(js, {'key': base + '.mp4', 'srt': srt_key, 'bucket': cfg['bucket'],
                  'provider': provider(), 'bytes': mp4.stat().st_size, 'at': time.time()})
+    # uploaded after the record, so a restored clip still knows it lives in the bucket
+    _put(cfg, base + '.json', js.read_bytes(), _media_type('json'))
+    try:
+        rows = _read_index(cfg)
+        rows[job_id] = {'title': (json.loads(js.read_text(encoding='utf-8')).get('settings') or {}).get('title') or '',
+                        'bytes': mp4.stat().st_size, 'srt': bool(srt_key),
+                        'duration': (result.get('meta') or {}).get('duration'), 'at': time.time()}
+        _write_index(cfg, rows)
+    except Exception:
+        pass
     return True
 
 
@@ -219,6 +273,56 @@ def sweeper(data_dir, interval=1800):
         except Exception:
             pass
         time.sleep(interval)
+
+
+def cloud_list(data_dir=None):
+    """Every clip the bucket knows about, newest first, flagged when it is already on this server."""
+    cfg = _cfg()
+    if not cfg:
+        return {'enabled': False, 'items': []}
+    local = set()
+    if data_dir:
+        local = {p.stem for p in Path(data_dir).glob('*.mp4')}
+    items = []
+    for job_id, row in (_read_index(cfg) or {}).items():
+        row = row or {}
+        items.append({'id': job_id, 'title': row.get('title') or 'ClipCut clip',
+                      'bytes': row.get('bytes') or 0, 'at': row.get('at') or 0,
+                      'srt': bool(row.get('srt')), 'duration': row.get('duration'),
+                      'local': job_id in local})
+    items.sort(key=lambda i: i['at'], reverse=True)
+    return {'enabled': True, 'provider': provider(), 'bucket': cfg['bucket'], 'items': items}
+
+
+def restore(data_dir, job_id):
+    """Download one clip (mp4 + srt + json) from the bucket back into the data folder."""
+    cfg = _cfg()
+    if not cfg:
+        raise ValueError('Cloud backup is not configured, so there is nothing to restore.')
+    job_id = ''.join(c for c in str(job_id) if c.isalnum())
+    if not job_id:
+        raise ValueError('Unknown clip.')
+    base = (cfg['prefix'] + '/' if cfg['prefix'] else '') + job_id
+    mp4, detail = _get(cfg, base + '.mp4')
+    if mp4 is None:
+        raise ValueError('That clip is not in the bucket any more.' if detail == 'missing' else 'Restore failed: ' + str(detail))
+    data = Path(data_dir)
+    data.mkdir(parents=True, exist_ok=True)
+    tmp = data / (job_id + '.mp4.restore')
+    tmp.write_bytes(mp4)
+    tmp.replace(data / (job_id + '.mp4'))
+    restored = ['mp4']
+    for ext in ('srt', 'json'):
+        raw, _ = _get(cfg, base + '.' + ext)
+        if raw:
+            (data / (job_id + '.' + ext)).write_bytes(raw)
+            restored.append(ext)
+    if 'json' not in restored:
+        (data / (job_id + '.json')).write_text(json.dumps({
+            'source': 'restored from ' + str(provider()), 'settings': {'title': 'Restored ' + job_id, 'layout': 'stack'},
+            'result': {'status': 'done', 'meta': {}, 'restored': {'at': time.time(), 'key': base + '.mp4'}}}, indent=2), encoding='utf-8')
+        restored.append('json')
+    return {'ok': True, 'id': job_id, 'restored': restored, 'bytes': len(mp4)}
 
 
 def status(data_dir):

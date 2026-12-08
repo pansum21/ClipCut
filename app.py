@@ -10,7 +10,7 @@ import encoders  # picks NVENC / VideoToolbox / x264 by what works on this compu
 import languages
 import yt_dlp
 from standalone import attach, source_height, source_format, quality_label
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
@@ -89,6 +89,23 @@ async def upload(file:UploadFile=File(...)):
  except Exception:
   p.unlink(missing_ok=True);raise HTTPException(400,'Choose a playable video file.')
  return {'id':id,**m}
+@app.post('/upload/stream')
+async def upload_stream(request:Request, name:str=''):
+ """Raw-body upload: the browser streams the file straight into the data folder in 1 MB chunks.
+ No multipart copy, no full file in memory -- a 2 GB file only ever costs a few MB of RAM."""
+ id=uuid.uuid4().hex;p=DATA/(id+'.mp4');written=0
+ try:
+  with p.open('wb') as out:
+   async for chunk in request.stream():
+    if chunk:out.write(chunk);written+=len(chunk)
+ except Exception:
+  p.unlink(missing_ok=True);raise HTTPException(400,'Upload interrupted. Check your connection and try again.')
+ if not written:
+  p.unlink(missing_ok=True);raise HTTPException(400,'The upload was empty. Pick the video file again.')
+ try:m=probe(p)
+ except Exception:
+  p.unlink(missing_ok=True);raise HTTPException(400,'Choose a playable video file.')
+ return {'id':id,'name':name[:120],'bytes':written,**m}
 @app.get('/media/{id}')
 def media(id:str):
  clean_id = ''.join(c for c in id if c.isalnum() or c in '-_.')
@@ -140,7 +157,7 @@ def library():
   try:
    j=json.loads(f.read_text());result=j.get('result',{})
    if result.get('status')=='done' and not j.get('superseded_by') and (DATA/(f.stem+'.mp4')).exists():
-    records.append({'id':f.stem,'title':j.get('settings',{}).get('title') or 'ClipCut clip','created':f.stat().st_mtime,'meta':result.get('meta',{}),'settings':j.get('settings',{}),'srt':bool(result.get('srt')) and (DATA/(f.stem+'.srt')).exists(),'backed_up':bool((result.get('backup') or {}).get('key')),**app.reedit_metadata(f.stem,j,groups)})
+    records.append({'id':f.stem,'title':j.get('settings',{}).get('title') or 'ClipCut clip','created':f.stat().st_mtime,'meta':result.get('meta',{}),'settings':j.get('settings',{}),'srt':bool(result.get('srt')) and (DATA/(f.stem+'.srt')).exists(),'backed_up':bool((result.get('backup') or {}).get('key')),'backup_error':(result.get('backup') or {}).get('error'),**app.reedit_metadata(f.stem,j,groups)})
   except (ValueError,OSError):pass
  return sorted(records,key=lambda j:j['created'],reverse=True)
 
@@ -168,6 +185,17 @@ def library_backup():
  except Exception as e:
   Path(path).unlink(missing_ok=True);raise HTTPException(500,'Could not build the backup: '+str(e)[-200:])
  return FileResponse(path,media_type='application/zip',filename='clipcut-backup-'+time.strftime('%Y%m%d-%H%M')+'.zip',headers={'Cache-Control':'no-store'},background=BackgroundTask(lambda: Path(path).unlink(missing_ok=True)))
+
+@app.get('/library/cloud')
+def library_cloud():
+ """What the off-site bucket holds right now (the uploader keeps a small _index.json there)."""
+ return cloudbackup.cloud_list(DATA)
+
+@app.post('/library/restore')
+def library_restore(b:dict):
+ """Bring one backed-up clip (mp4 + srt + its edit settings) back into the studio's library."""
+ try:return cloudbackup.restore(DATA,b.get('id') or b.get('key') or '')
+ except ValueError as e:raise HTTPException(400,str(e))
 
 def source_range(b):
  id=str(b.get('id',''))
