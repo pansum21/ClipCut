@@ -26,7 +26,7 @@ jobs:
     steps:
       - name: Wake the ClipCut cloud engine
         env:
-          ENGINE_URL: ${{ vars.CLIPCUT_ENGINE_URL || 'https://clipcut-engine.onrender.com' }}
+          ENGINE_URL: ${{ vars.CLIPCUT_ENGINE_URL || 'https://clipcut-engine2.onrender.com' }}
         run: |
           set -u
           url="${ENGINE_URL%/}/healthz"
