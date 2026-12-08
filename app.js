@@ -5,7 +5,7 @@ let rect={cam:{x:0,y:0,w:.25,h:.3},game:{x:.25,y:0,w:.75,h:1}};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const status=t=>$('status').textContent=t;
 const _qsApi=new URLSearchParams(location.search).get('api');if(_qsApi)try{localStorage.setItem('clipcut_api_base',_qsApi.replace(/\/+$/,''));}catch(_){}
-const DEFAULT_CLOUD_API=/^(localhost|127\.0\.0\.1)$/i.test(location.hostname)?'':'https://clipcut-engine.onrender.com';
+const DEFAULT_CLOUD_API=/^(localhost|127\.0\.0\.1)$/i.test(location.hostname)?'':'https://clipcut-engine2.onrender.com';
 const apiUrl=p=>{if(!p||/^https?:\/\//i.test(p))return p;const base=(window.CLIPCUT_API_BASE||localStorage.getItem('clipcut_api_base')||DEFAULT_CLOUD_API).replace(/\/+$/,'');return base?base+p:p;};
 window.apiUrl=apiUrl;
 // Free cloud hosts sleep the engine after a few idle minutes and need ~40s to boot again.
