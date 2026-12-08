@@ -117,7 +117,7 @@ def transcribe(source,start,end,data,report=lambda message:None,language=None,mo
             report('Transcribing selected clip locally')
             # 'hinglish' = Hindi speech written in Roman letters (a Roman-script prompt steers Whisper to it)
             prompt=DEVA_PROMPT if language in ('hi','hinglish') else None
-            segments,info=MODEL.transcribe(_load_audio(audio),beam_size=5,language=('hi' if language=='hinglish' else language) or None,initial_prompt=prompt,word_timestamps=True,vad_filter=True,condition_on_previous_text=False)
+            segments,info=MODEL.transcribe(_load_audio(audio),beam_size=(1 if os.environ.get('CLIPCUT_CLOUD')=='1' else 5),language=('hi' if language=='hinglish' else language) or None,initial_prompt=prompt,word_timestamps=True,vad_filter=True,condition_on_previous_text=False)
             words=[]
             for segment in segments:
                 report(f'speech {int(segment.end)}/{int(end-start)} s')
@@ -127,7 +127,16 @@ def transcribe(source,start,end,data,report=lambda message:None,language=None,mo
                     if text and w.end>w.start:words.append({'start':round(max(0,w.start),3),'end':round(min(end-start,w.end),3),'text':text})
             words=collapse_repeats(words)
             result={'words':words,'language':info.language,'duration':end-start,'model':model_tag}
-            cached.write_text(json.dumps(result,ensure_ascii=False),encoding='utf-8');return result
+            cached.write_text(json.dumps(result,ensure_ascii=False),encoding='utf-8')
+            # free the model on memory-constrained hosts so ffmpeg render does not OOM
+            if os.environ.get('CLIPCUT_CLOUD')=='1':
+                try:
+                    del MODELS[spec]
+                except KeyError: pass
+                try:
+                    import gc; gc.collect()
+                except Exception: pass
+            return result
         finally:audio.unlink(missing_ok=True)
 
 def stamp(t,ass=False):

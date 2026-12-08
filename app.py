@@ -327,7 +327,7 @@ def export(b:dict, job:str='', resumed:bool=False):
       state[job].update(progress=round(min(.99,done_s/dur),3) if dur else 0,message=f'Rendering clip {done_s:.0f}s / {dur:.0f}s')
      except Exception:pass
    threading.Thread(target=follow_ffprogress,daemon=True).start()
-   base=['ffmpeg','-progress',str(ffprog),'-nostats','-y','-v','error','-ss',str(start),'-t',str(end-start),'-i',str(src),*(plan.inputs if plan else []),'-filter_complex',fc,'-map',vmap,'-map',amap or '0:a?',*(['-af',fade_af] if fade_af else []),'-t',str(dur),'-c:a','aac','-b:a','160k','-movflags','+faststart']
+   base=['ffmpeg']+(['-threads','1'] if os.environ.get('CLIPCUT_CLOUD')=='1' else [])+['-progress',str(ffprog),'-nostats','-y','-v','error','-ss',str(start),'-t',str(end-start),'-i',str(src),*(plan.inputs if plan else []),'-filter_complex',fc,'-map',vmap,'-map',amap or '0:a?',*(['-af',fade_af] if fade_af else []),'-t',str(dur),'-c:a','aac','-b:a','160k','-movflags','+faststart']
    if fps:base+=['-r',str(fps),'-fps_mode','cfr']
    target_cq = 18 if int(b.get('resolution', 1080)) >= 1440 else 20
    for encoder in encoders.h264(cq=target_cq,x264_preset='fast',nv_preset='p5'):

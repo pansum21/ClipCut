@@ -37,8 +37,12 @@ def h264(cq=20, x264_preset='fast', nv_preset='p5', vt_bitrate='14M'):
     """Encoder argument lists to try in order. The last one (libx264) always exists."""
     pick = os.environ.get('CLIPCUT_ENCODER', 'auto').strip().lower()
     preset_override = os.environ.get('CLIPCUT_X264_PRESET', '').strip()
+    if not preset_override and os.environ.get('CLIPCUT_CLOUD') == '1':
+        preset_override = 'ultrafast'
     x264_args = ['-c:v', 'libx264', '-crf', str(cq), '-preset', preset_override or x264_preset]
     threads = os.environ.get('CLIPCUT_X264_THREADS', '').strip()
+    if not threads and os.environ.get('CLIPCUT_CLOUD') == '1':
+        threads = '1'
     if threads:
         x264_args.extend(['-threads', threads])
     options = {
