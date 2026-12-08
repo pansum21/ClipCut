@@ -34,6 +34,7 @@ from pathlib import Path
 TIMEOUT = 120
 ERRORS = {}          # job id -> last failure detail, surfaced by /cloud/status
 _SKIP = ('.state.json', '.request.json', '.words.json')
+_INDEX_LOCK = threading.Lock()   # export hook, sweeper and retry can all touch the index
 
 
 def _cfg():
@@ -241,11 +242,12 @@ def backup_clip(data_dir, job_id, force=False):
     # uploaded after the record, so a restored clip still knows it lives in the bucket
     _put(cfg, base + '.json', js.read_bytes(), _media_type('json'))
     try:
-        rows = _read_index(cfg)
-        rows[job_id] = {'title': (json.loads(js.read_text(encoding='utf-8')).get('settings') or {}).get('title') or '',
-                        'bytes': mp4.stat().st_size, 'srt': bool(srt_key),
-                        'duration': (result.get('meta') or {}).get('duration'), 'at': time.time()}
-        _write_index(cfg, rows)
+        with _INDEX_LOCK:
+            rows = _read_index(cfg)
+            rows[job_id] = {'title': (json.loads(js.read_text(encoding='utf-8')).get('settings') or {}).get('title') or '',
+                            'bytes': mp4.stat().st_size, 'srt': bool(srt_key),
+                            'duration': (result.get('meta') or {}).get('duration'), 'at': time.time()}
+            _write_index(cfg, rows)
     except Exception:
         pass
     return True
