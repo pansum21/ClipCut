@@ -1,0 +1,245 @@
+"""Automatic off-site copies of finished clips to any S3-compatible bucket.
+
+Backblaze B2 (10 GB free), Cloudflare R2, MinIO and AWS S3 all speak the same API, so the
+engine only needs environment variables -- nothing is uploaded unless all of them are set:
+
+  BACKUP_S3_ENDPOINT  https://s3.us-west-004.backblazeb2.com        (B2)
+                      https://<account-id>.r2.cloudflarestorage.com (R2)
+  BACKUP_S3_REGION    us-west-004 for B2, auto for R2
+  BACKUP_S3_BUCKET    bucket name
+  BACKUP_S3_KEY_ID    key id / access key id
+  BACKUP_S3_SECRET    application key / secret access key
+  BACKUP_S3_PREFIX    optional folder inside the bucket (default 'clipcut')
+  BACKUP_S3_STYLE     'path' (default) or 'virtual' host style
+
+A clip is stored as <prefix>/<id>.mp4 plus <id>.srt when captions exist, and the copy is
+recorded in the clip's own json (result.backup) so /library and /cloud/status can report it.
+Uploads never block rendering: they run in a daemon thread and only record failures.
+"""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import hmac
+import json
+import os
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+TIMEOUT = 120
+ERRORS = {}          # job id -> last failure detail, surfaced by /cloud/status
+_SKIP = ('.state.json', '.request.json', '.words.json')
+
+
+def _cfg():
+    env = os.environ.get
+    endpoint = (env('BACKUP_S3_ENDPOINT') or '').strip().rstrip('/')
+    bucket = (env('BACKUP_S3_BUCKET') or '').strip()
+    key_id = (env('BACKUP_S3_KEY_ID') or '').strip()
+    secret = (env('BACKUP_S3_SECRET') or '').strip()
+    if not (endpoint and bucket and key_id and secret):
+        return None
+    if not endpoint.startswith(('http://', 'https://')):
+        return None
+    return {'endpoint': endpoint, 'bucket': bucket, 'key_id': key_id, 'secret': secret,
+            'region': (env('BACKUP_S3_REGION') or 'auto').strip() or 'auto',
+            'prefix': (env('BACKUP_S3_PREFIX') or 'clipcut').strip().strip('/'),
+            'style': (env('BACKUP_S3_STYLE') or 'path').strip().lower()}
+
+
+def enabled():
+    return _cfg() is not None
+
+
+def provider():
+    cfg = _cfg()
+    if not cfg:
+        return None
+    host = urllib.parse.urlparse(cfg['endpoint']).netloc
+    for name, needle in (('Backblaze B2', 'backblazeb2'), ('Cloudflare R2', 'r2.cloudflarestorage'), ('AWS S3', 'amazonaws.com')):
+        if needle in host:
+            return name
+    return host
+
+
+_MEDIA = {'mp4': 'video/mp4', 'srt': 'text/plain; charset=utf-8', 'json': 'application/json'}
+
+
+def _media_type(name):
+    return _MEDIA.get(name.rsplit('.', 1)[-1], 'application/octet-stream')
+
+
+def _signed_put_url(cfg, key, data, content_type):
+    """AWS Signature V4 for a single PUT, so no boto3 (and no extra image weight) is needed."""
+    parsed = urllib.parse.urlparse(cfg['endpoint'])
+    host = parsed.netloc
+    if cfg['style'] == 'virtual':
+        host = cfg['bucket'] + '.' + host
+        path = '/' + key
+    else:
+        path = '/' + cfg['bucket'] + '/' + key
+    url = parsed.scheme + '://' + host + path
+    now = datetime.datetime.now(datetime.timezone.utc)
+    stamp = now.strftime('%Y%m%dT%H%M%SZ')
+    day = now.strftime('%Y%m%d')
+    payload = hashlib.sha256(data).hexdigest()
+    canonical_headers = ('content-type:' + content_type + '\nhost:' + host + '\n'
+                         'x-amz-content-sha256:' + payload + '\nx-amz-date:' + stamp + '\n')
+    signed = 'content-type;host;x-amz-content-sha256;x-amz-date'
+    canonical_request = 'PUT\n' + path + '\n\n' + canonical_headers + '\n' + signed + '\n' + payload
+    scope = day + '/' + cfg['region'] + '/s3/aws4_request'
+    to_sign = ('AWS4-HMAC-SHA256\n' + stamp + '\n' + scope + '\n'
+               + hashlib.sha256(canonical_request.encode('utf-8')).hexdigest())
+
+    def h(key_bytes, message):
+        return hmac.new(key_bytes, message.encode('utf-8'), hashlib.sha256).digest()
+
+    key_bytes = h(('AWS4' + cfg['secret']).encode('utf-8'), day)
+    for part in (cfg['region'], 's3', 'aws4_request'):
+        key_bytes = h(key_bytes, part)
+    signature = hmac.new(key_bytes, to_sign.encode('utf-8'), hashlib.sha256).hexdigest()
+    headers = {'Content-Type': content_type, 'x-amz-content-sha256': payload, 'x-amz-date': stamp,
+               'Authorization': 'AWS4-HMAC-SHA256 Credential=' + cfg['key_id'] + '/' + scope
+                                + ', SignedHeaders=' + signed + ', Signature=' + signature}
+    return url, headers
+
+
+def _put(cfg, key, data, content_type):
+    url, headers = _signed_put_url(cfg, key, data, content_type)
+    request = urllib.request.Request(url, data=data, method='PUT', headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            return True, response.status, None
+    except urllib.error.HTTPError as e:
+        detail = ''
+        try:
+            detail = e.read()[:300].decode('utf-8', 'replace')
+        except Exception:
+            pass
+        return False, e.code, detail or str(e.reason)
+    except Exception as e:
+        return False, 0, str(e)[:300]
+
+
+def _record(js_path, extra):
+    try:
+        row = json.loads(js_path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return
+    row.setdefault('result', {})['backup'] = extra
+    try:
+        tmp = js_path.with_name(js_path.name + '.tmp')
+        tmp.write_text(json.dumps(row, indent=2), encoding='utf-8')
+        tmp.replace(js_path)
+    except OSError:
+        pass
+
+
+def _result(js_path):
+    try:
+        return (json.loads(js_path.read_text(encoding='utf-8')) or {}).get('result') or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def backup_clip(data_dir, job_id, force=False):
+    """Copy one finished clip (mp4 + srt) to the bucket. Returns True when a copy exists."""
+    cfg = _cfg()
+    if not cfg:
+        return False
+    data = Path(data_dir)
+    mp4, js = data / (job_id + '.mp4'), data / (job_id + '.json')
+    if not mp4.exists() or not js.exists():
+        return False
+    result = _result(js)
+    if result.get('status') != 'done':
+        return False
+    if not force and (result.get('backup') or {}).get('key'):
+        return True
+    base = (cfg['prefix'] + '/' if cfg['prefix'] else '') + job_id
+    try:
+        ok, status, detail = _put(cfg, base + '.mp4', mp4.read_bytes(), _media_type('mp4'))
+        if not ok:
+            ERRORS[job_id] = ('HTTP ' + str(status) + ': ' + str(detail)) if status else str(detail)
+            _record(js, {'error': ERRORS[job_id], 'provider': provider(), 'at': time.time()})
+            return False
+        srt = data / (job_id + '.srt')
+        srt_key = None
+        if srt.exists():
+            if _put(cfg, base + '.srt', srt.read_bytes(), _media_type('srt'))[0]:
+                srt_key = base + '.srt'
+    except Exception as e:
+        ERRORS[job_id] = str(e)[:300]
+        _record(js, {'error': ERRORS[job_id], 'provider': provider(), 'at': time.time()})
+        return False
+    ERRORS.pop(job_id, None)
+    _record(js, {'key': base + '.mp4', 'srt': srt_key, 'bucket': cfg['bucket'],
+                 'provider': provider(), 'bytes': mp4.stat().st_size, 'at': time.time()})
+    return True
+
+
+def backup_async(data_dir, job_id):
+    """Fire-and-forget copy right after a render, so the user never waits for the upload."""
+    if not enabled():
+        return
+    def run():
+        try:
+            backup_clip(data_dir, job_id)
+        except Exception as e:
+            ERRORS[job_id] = str(e)[:300]
+    threading.Thread(target=run, daemon=True).start()
+
+
+def sweeper(data_dir, interval=1800):
+    """Every half hour copy anything still missing off-site (older clips or failed uploads)."""
+    if not enabled():
+        return
+    data = Path(data_dir)
+    while True:
+        try:
+            for js in data.glob('*.json'):
+                if js.name.endswith(_SKIP):
+                    continue
+                job_id = js.stem
+                if not (data / (job_id + '.mp4')).exists():
+                    continue
+                result = _result(js)
+                if result.get('status') != 'done' or (result.get('backup') or {}).get('key'):
+                    continue
+                try:
+                    if time.time() - js.stat().st_mtime < 120:
+                        continue    # just rendered; the export hook is already on it
+                except OSError:
+                    continue
+                backup_clip(data, job_id)
+        except Exception:
+            pass
+        time.sleep(interval)
+
+
+def status(data_dir):
+    cfg = _cfg()
+    info = {'enabled': bool(cfg), 'provider': provider() if cfg else None,
+            'uploaded': 0, 'pending': 0, 'failed': 0, 'last_error': None}
+    if not cfg:
+        return info
+    data = Path(data_dir)
+    for js in data.glob('*.json'):
+        if js.name.endswith(_SKIP):
+            continue
+        result = _result(js)
+        if result.get('status') != 'done':
+            continue
+        backup = result.get('backup') or {}
+        if backup.get('key'):
+            info['uploaded'] += 1
+        elif backup.get('error'):
+            info['failed'] += 1
+            info['last_error'] = str(backup['error'])[:200]
+        elif (data / (js.stem + '.mp4')).exists():
+            info['pending'] += 1
+    return info

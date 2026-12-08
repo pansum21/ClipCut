@@ -22,6 +22,7 @@ import brands
 import hooks
 import curation
 import facecam_detect
+import cloudbackup
 ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ.get('CLIPCUT_DATA_DIR',str(ROOT/'data'))).resolve();DATA.mkdir(parents=True,exist_ok=True)
 app=FastAPI()
@@ -58,12 +59,13 @@ def _start_retention_cleaner():
  threading.Thread(target=_loop, daemon=True).start()
 
 _start_retention_cleaner()
+threading.Thread(target=cloudbackup.sweeper,args=(DATA,),daemon=True).start()   # copies any clip the bucket is still missing
 
 @app.get('/cloud/status')
 def cloud_status():
  disk = shutil.disk_usage(DATA)
  active = sum(1 for v in list(state.values()) if isinstance(v, dict) and v.get('status') in ('running', 'starting', 'recording'))
- return {'ok': True, 'retention_hours': float(os.environ.get('CLIPCUT_RETENTION_HOURS', '48')), 'active_jobs': active, 'disk_free_gb': round(disk.free / (1024**3), 2)}
+ return {'ok': True, 'retention_hours': float(os.environ.get('CLIPCUT_RETENTION_HOURS', '48')), 'active_jobs': active, 'disk_free_gb': round(disk.free / (1024**3), 2), 'backup': cloudbackup.status(DATA)}
 def probe(p):
  r=subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p)],capture_output=True,text=True,check=True)
  j=json.loads(r.stdout);v=next(x for x in j['streams'] if x['codec_type']=='video')
@@ -138,7 +140,7 @@ def library():
   try:
    j=json.loads(f.read_text());result=j.get('result',{})
    if result.get('status')=='done' and not j.get('superseded_by') and (DATA/(f.stem+'.mp4')).exists():
-    records.append({'id':f.stem,'title':j.get('settings',{}).get('title') or 'ClipCut clip','created':f.stat().st_mtime,'meta':result.get('meta',{}),'settings':j.get('settings',{}),'srt':bool(result.get('srt')) and (DATA/(f.stem+'.srt')).exists(),**app.reedit_metadata(f.stem,j,groups)})
+    records.append({'id':f.stem,'title':j.get('settings',{}).get('title') or 'ClipCut clip','created':f.stat().st_mtime,'meta':result.get('meta',{}),'settings':j.get('settings',{}),'srt':bool(result.get('srt')) and (DATA/(f.stem+'.srt')).exists(),'backed_up':bool((result.get('backup') or {}).get('key')),**app.reedit_metadata(f.stem,j,groups)})
   except (ValueError,OSError):pass
  return sorted(records,key=lambda j:j['created'],reverse=True)
 
@@ -280,6 +282,7 @@ def export(b:dict):
    finished={'status':'done','file':job,'meta':probe(out),'encoder':encoder[1],'caption_words':len(words),'srt':f'/text/{job}/srt' if words else None}
    (DATA/(job+'.json')).write_text(json.dumps({'source':id,'settings':{**b,'words':words},'result':finished},indent=2),encoding='utf-8')
    state[job]=finished
+   cloudbackup.backup_async(DATA,job)   # no-op unless BACKUP_S3_* env vars are set
   except Exception as e:state[job]={'status':'error','error':str(e)}
  threading.Thread(target=work,daemon=True).start();return {'job':job}
 try:LIVE_AUTO_HOURS=max(.25,float(os.environ.get('CLIPCUT_LIVE_AUTO_HOURS','3')))   # unattended creator-watch sessions stop after this many hours
