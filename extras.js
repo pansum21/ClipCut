@@ -183,7 +183,9 @@
           rectEdited = true; rect = { cam: { ...r.cam }, game: { ...r.game } };
           document.querySelectorAll('[data-preset]').forEach(x => x.classList.remove('on'));
           $('preset-note').textContent = 'Facecam found (' + Math.round(r.confidence * 100) + '% sure, ' + r.method + '). Boxes set; fine-tune in step 03 if needed.';
-          const stack = document.querySelector('[data-layout=stack]'); if (stack) stack.click();
+          if (typeof layout === 'undefined' || ['blur', 'fill', 'game'].includes(layout)) {
+            const stack = document.querySelector('[data-layout=stack]'); if (stack) stack.click();
+          }
         } else {
           $('preset-note').textContent = 'No facecam found: ' + (r.reason || 'nothing convincing') + '. Pick a position or draw the boxes yourself.';
         }

@@ -2244,6 +2244,8 @@ function initNormalClipCut() {
       const intervalCount = document.getElementById('nc-interval-count');
       const startAtInp = document.getElementById('nc-start-at');
       const partLabelChk = document.getElementById('nc-part-label');
+      const musicToggle = document.getElementById('nc-music-toggle');
+      const musicTrack = document.getElementById('nc-music-track');
       const countVal = ncSelectedMode === 'interval'
         ? (intervalCount ? Number(intervalCount.value) : 3)
         : (clipCount ? Number(clipCount.value) : 5);
@@ -2258,7 +2260,8 @@ function initNormalClipCut() {
         caption_style: ncSelectedStyle,
         count: countVal,
         start_at: startAtInp ? startAtInp.value.trim() : '',
-        bg_image: ncCustomBgDataUrl || undefined
+        bg_image: ncCustomBgDataUrl || undefined,
+        music_track: (musicToggle && musicToggle.checked) ? (musicTrack ? musicTrack.value : 'lofi') : ''
       };
       try {
         await runNormalClipJob(payload, { startBtn, progressBox, progressBar, progressStatus, progressPct, resultsWrap, resultsCount, grid: ncGrid });

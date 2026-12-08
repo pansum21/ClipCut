@@ -46,7 +46,8 @@ def geometry(name, top=.32, width=1080, height=1920):
         cam={'source':'cam','x':0,'y':0 if name=='stack' else height-h,'w':width,'h':h}
         layers=[{**game,'y':h if name=='stack' else 0,'h':height-h},cam]
     elif name=='side':
-        w=int(top*width)//2*2;layers=[{**game,'x':w,'w':width-w},{'source':'cam','x':0,'y':0,'w':w,'h':height}]
+        w=(max(int(top*width),round(width*.44)) if height>width else int(top*width))//2*2
+        layers=[{**game,'x':w,'w':width-w},{'source':'cam','x':0,'y':0,'w':w,'h':height}]
     else:
         # A wide output must not make a square facecam taller than the frame.
         w=min(int(top*width)//2*2,int(height*.45)//2*2)
@@ -62,8 +63,8 @@ def render_graph(name, rects, top=.32, width=1080, height=1920, cam_fx='', punch
     spec = geometry(name, top, width, height)
     zoom_filter = ',crop=iw/1.12:ih/1.12,scale=iw:ih:flags=lanczos' if punch_zoom else ''
     if spec['mode'] == 'blur':
-        bw,bh=max(2,width//8*2),max(2,height//8*2)
-        return f'[0:v]split=2[b][f];[b]scale={bw}:{bh}:force_original_aspect_ratio=increase:flags=lanczos,crop={bw}:{bh},boxblur=8:2,scale={width}:{height}:flags=lanczos[bg];[f]scale={width}:{height}:force_original_aspect_ratio=decrease:flags=lanczos{zoom_filter}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[base]'
+        bw,bh=max(64,width//4//2*2),max(64,height//4//2*2)
+        return f'[0:v]split=2[b][f];[b]scale={bw}:{bh}:force_original_aspect_ratio=increase:flags=lanczos,crop={bw}:{bh},format=yuv444p,boxblur=10:2,format=yuv420p,scale={width}:{height}:flags=lanczos[bg];[f]scale={width}:{height}:force_original_aspect_ratio=decrease:flags=lanczos{zoom_filter}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[base]'
     layers = spec['layers']; parts=[]
     if len(layers)>1: parts.append('[0:v]split='+str(len(layers))+''.join(f'[s{i}]' for i in range(len(layers))))
     for i, layer in enumerate(layers):

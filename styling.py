@@ -192,8 +192,8 @@ class Plan:
         radius = int(self.radius * self.s)
         mode = self.bg_mode or 'blur'
         if mode == 'blur':
-            parts = [f'[lay]split=2[l1][l2];[l1]scale={W // 16 * 2}:{H // 16 * 2},scale={W}:{H}:flags=bicubic,'
-                     f'boxblur={max(2, int(self.bg_blur / 4))}:2,eq=brightness={-self.bg_dim:.2f}[bgc]',
+            parts = [f'[lay]split=2[l1][l2];[l1]scale={W // 8 * 2}:{H // 8 * 2},scale={W}:{H}:flags=bicubic,'
+                     f'format=yuv444p,boxblur={max(2, int(self.bg_blur / 4))}:2,format=yuv420p,eq=brightness={-self.bg_dim:.2f}[bgc]',
                      f'[l2]scale={iw}:{ih}:force_original_aspect_ratio=decrease,setsar=1[cd0]', self._round('[cd0]', iw, ih, radius, '[card]')]
         else:
             parts = [f'[lay]scale={iw}:{ih}:force_original_aspect_ratio=decrease,setsar=1[cd0]', self._round('[cd0]', iw, ih, radius, '[card]')]

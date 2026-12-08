@@ -1226,6 +1226,42 @@ def normal_clipcut_start(b: dict):
  bg_img_path = _save_data_img(b.get('bg_image'), 'bg')
  logo_img_path = _save_data_img(b.get('logo_image'), 'logo')
  logo_pos = str(b.get('logo_pos') or 'tr').lower()
+ music_track = str(b.get('music_track') or '').strip().lower()
+ if music_track not in ('lofi', 'phonk', 'ambient'):
+  music_track = ''
+
+ def _ensure_preset_music(kind):
+  import wave, numpy as np
+  d = DATA / 'assets'
+  d.mkdir(parents=True, exist_ok=True)
+  out_wav = d / f'preset_{kind}.wav'
+  if out_wav.exists():
+   return out_wav
+  sr = 44100
+  dur_s = 8.0
+  t = np.linspace(0, dur_s, int(sr * dur_s), endpoint=False, dtype=np.float32)
+  sig = np.zeros_like(t)
+  if kind == 'phonk':
+   chords = [(55.0, 82.41, 110.0), (49.0, 73.42, 98.0)]
+   beat = np.exp(-((t % 0.5) * 9.0))
+   for i, (f1, f2, f3) in enumerate(chords):
+    mask = ((t >= i * 4.0) & (t < (i + 1) * 4.0)).astype(np.float32)
+    sig += mask * (0.55 * np.sin(2 * np.pi * f1 * t) * beat + 0.25 * np.sin(2 * np.pi * f2 * t) + 0.18 * np.sin(2 * np.pi * f3 * t))
+  elif kind == 'ambient':
+   for f in (130.81, 196.00, 246.94, 329.63):
+    sig += 0.22 * np.sin(2 * np.pi * f * t + 0.4 * np.sin(2 * np.pi * 0.25 * t))
+  else:  # lofi chill
+   chords = [(174.61, 220.0, 261.63, 329.63), (164.81, 196.0, 246.94, 293.66)]
+   lfo = 0.65 + 0.35 * np.sin(2 * np.pi * 1.0 * t)
+   for i, freqs in enumerate(chords):
+    mask = ((t >= i * 4.0) & (t < (i + 1) * 4.0)).astype(np.float32)
+    for f in freqs:
+     sig += mask * 0.18 * np.sin(2 * np.pi * f * t) * lfo
+  sig = np.clip(sig * 0.65, -0.9, 0.9)
+  pcm = (sig * 32767.0).astype(np.int16)
+  with wave.open(str(out_wav), 'wb') as wf:
+   wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(sr); wf.writeframes(pcm.tobytes())
+  return out_wav
 
  def normal_worker():
   try:
@@ -1326,9 +1362,9 @@ def normal_clipcut_start(b: dict):
      extra_inputs.extend(['-i', str(bg_img_path)])
      filter_str = f'[{bg_idx}:v]scale={out_w}:{out_h}:force_original_aspect_ratio=increase,crop={out_w}:{out_h}[bg_b];[0:v]scale={out_w}:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
     elif aspect == '9:16':
-     filter_str = '[0:v]split=2[bg][fg];[bg]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=6:2,scale=1080:1920:flags=fast_bilinear[bg_b];[fg]scale=1080:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
+     filter_str = '[0:v]split=2[bg][fg];[bg]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,format=yuv444p,boxblur=6:2,format=yuv420p,scale=1080:1920:flags=fast_bilinear[bg_b];[fg]scale=1080:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
     elif aspect == '1:1':
-     filter_str = '[0:v]split=2[bg][fg];[bg]scale=270:270:force_original_aspect_ratio=increase,crop=270:270,boxblur=6:2,scale=1080:1080:flags=fast_bilinear[bg_b];[fg]scale=1080:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
+     filter_str = '[0:v]split=2[bg][fg];[bg]scale=270:270:force_original_aspect_ratio=increase,crop=270:270,format=yuv444p,boxblur=6:2,format=yuv420p,scale=1080:1080:flags=fast_bilinear[bg_b];[fg]scale=1080:-2[fg_s];[bg_b][fg_s]overlay=(W-w)/2:(H-h)/2[base]'
     else:
      filter_str = '[0:v]scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2[base]'
 
@@ -1348,13 +1384,31 @@ def normal_clipcut_start(b: dict):
     else:
      vmap = cur_stream
 
+    amap = '0:a?'
+    music_wav = _ensure_preset_music(music_track) if music_track else None
+    if music_wav and music_wav.exists():
+     music_idx = 1 + (len(extra_inputs) // 2)
+     extra_inputs.extend(['-stream_loop', '-1', '-i', str(music_wav)])
+     has_src_audio = False
+     try:
+      pr = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', str(src_path)], capture_output=True, text=True, timeout=10)
+      has_src_audio = bool(pr.stdout.strip())
+     except Exception:
+      has_src_audio = True
+     filter_str += f';[{music_idx}:a]atrim=0:{clip_dur:.2f},asetpts=PTS-STARTPTS,volume=0.14[bgmus]'
+     if has_src_audio:
+      filter_str += ';[0:a]aresample=48000[srcaud];[srcaud][bgmus]amix=inputs=2:duration=first:normalize=0[aout]'
+     else:
+      filter_str += ';[bgmus]anull[aout]'
+     amap = '[aout]'
+
     base_cmd = [
      'ffmpeg', '-y', '-v', 'error',
      '-ss', f'{s_start:.2f}', '-t', f'{clip_dur:.2f}',
      '-i', str(src_path),
      *extra_inputs,
      '-filter_complex', filter_str,
-     '-map', vmap, '-map', '0:a?',
+     '-map', vmap, '-map', amap,
      '-c:a', 'aac', '-b:a', '160k',
      '-movflags', '+faststart'
     ]
