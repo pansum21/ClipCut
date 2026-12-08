@@ -186,6 +186,10 @@ def library_backup():
   Path(path).unlink(missing_ok=True);raise HTTPException(500,'Could not build the backup: '+str(e)[-200:])
  return FileResponse(path,media_type='application/zip',filename='clipcut-backup-'+time.strftime('%Y%m%d-%H%M')+'.zip',headers={'Cache-Control':'no-store'},background=BackgroundTask(lambda: Path(path).unlink(missing_ok=True)))
 
+@app.post('/cloud/retry')
+def cloud_retry():
+ return cloudbackup.retry_failed(DATA)
+
 @app.get('/library/cloud')
 def library_cloud():
  """What the off-site bucket holds right now (the uploader keeps a small _index.json there)."""

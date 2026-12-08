@@ -23,6 +23,7 @@ import hashlib
 import hmac
 import json
 import os
+import shutil
 import threading
 import time
 import urllib.error
@@ -124,6 +125,20 @@ def _get(cfg, key):
         return None, ('missing' if e.code == 404 else 'HTTP ' + str(e.code))
     except Exception as e:
         return None, str(e)[:200]
+
+
+def _download(cfg, key, dest):
+    """Stream one object straight to disk, so a 1 GB clip never has to sit in memory."""
+    url, headers = _signed(cfg, 'GET', key)
+    request = urllib.request.Request(url, method='GET', headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response, open(dest, 'wb') as out:
+            shutil.copyfileobj(response, out, 1024 * 1024)
+        return True, None
+    except urllib.error.HTTPError as e:
+        return False, ('missing' if e.code == 404 else 'HTTP ' + str(e.code))
+    except Exception as e:
+        return False, str(e)[:200]
 
 
 INDEX_NAME = '_index.json'
@@ -303,13 +318,17 @@ def restore(data_dir, job_id):
     if not job_id:
         raise ValueError('Unknown clip.')
     base = (cfg['prefix'] + '/' if cfg['prefix'] else '') + job_id
-    mp4, detail = _get(cfg, base + '.mp4')
-    if mp4 is None:
-        raise ValueError('That clip is not in the bucket any more.' if detail == 'missing' else 'Restore failed: ' + str(detail))
     data = Path(data_dir)
     data.mkdir(parents=True, exist_ok=True)
     tmp = data / (job_id + '.mp4.restore')
-    tmp.write_bytes(mp4)
+    ok, detail = _download(cfg, base + '.mp4', tmp)
+    if not ok:
+        tmp.unlink(missing_ok=True)
+        raise ValueError('That clip is not in the bucket any more.' if detail == 'missing' else 'Restore failed: ' + str(detail))
+    size = tmp.stat().st_size
+    if not size:
+        tmp.unlink(missing_ok=True)
+        raise ValueError('The bucket copy is empty, try another clip.')
     tmp.replace(data / (job_id + '.mp4'))
     restored = ['mp4']
     for ext in ('srt', 'json'):
@@ -322,7 +341,35 @@ def restore(data_dir, job_id):
             'source': 'restored from ' + str(provider()), 'settings': {'title': 'Restored ' + job_id, 'layout': 'stack'},
             'result': {'status': 'done', 'meta': {}, 'restored': {'at': time.time(), 'key': base + '.mp4'}}}, indent=2), encoding='utf-8')
         restored.append('json')
-    return {'ok': True, 'id': job_id, 'restored': restored, 'bytes': len(mp4)}
+    return {'ok': True, 'id': job_id, 'restored': restored, 'bytes': size}
+
+
+def retry_failed(data_dir):
+    """Send every finished clip whose copy is missing or failed again, in the background."""
+    cfg = _cfg()
+    if not cfg:
+        return {'ok': False, 'queued': 0, 'reason': 'Cloud backup is not configured, so there is nowhere to retry to.'}
+    data = Path(data_dir)
+    job_ids = []
+    for js in data.glob('*.json'):
+        if js.name.endswith(_SKIP) or not (data / (js.stem + '.mp4')).exists():
+            continue
+        result = _result(js)
+        if result.get('status') != 'done' or (result.get('backup') or {}).get('key'):
+            continue
+        job_ids.append(js.stem)
+    if not job_ids:
+        return {'ok': True, 'queued': 0, 'reason': 'Every clip already has a copy in the bucket.'}
+
+    def run():
+        for job_id in job_ids:
+            try:
+                backup_clip(data, job_id, force=True)
+            except Exception as e:
+                ERRORS[job_id] = str(e)[:300]
+
+    threading.Thread(target=run, daemon=True).start()
+    return {'ok': True, 'queued': len(job_ids)}
 
 
 def status(data_dir):
