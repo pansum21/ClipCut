@@ -123,6 +123,13 @@ body.theme-matte-dark {
   background-color: #090d16 !important;
   background-image: none !important;
   color: #e2e8f0 !important;
+  --bg-canvas: #090d16;
+  --panel-import: #111827;
+  --panel-format: #111827;
+  --panel-frame: #111827;
+  --panel-voice: #111827;
+  --panel-style: #111827;
+  --panel-default: #111827;
   --card-surface: #111827;
   --input-surface: #1e293b;
   --input-border: #334155;
@@ -139,11 +146,44 @@ body.theme-matte-dark aside,
 body.theme-matte-dark .sidebar,
 body.theme-matte-dark main > header,
 body.theme-matte-dark .showcase-card,
+body.theme-matte-dark .export-bar,
+body.theme-matte-dark .lang-switch,
+body.theme-matte-dark .caption-brand,
+body.theme-matte-dark .timing-controls-card,
+body.theme-matte-dark .import-note,
+body.theme-matte-dark .creator-row,
+body.theme-matte-dark .queue-item,
 body.theme-matte-dark dialog {
   background: #111827 !important;
   border-color: #1f2937 !important;
   color: #e5e7eb !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+}
+body.theme-matte-dark .capsule,
+body.theme-matte-dark .capsule.gh,
+body.theme-matte-dark label.upload,
+body.theme-matte-dark .back-home-btn,
+body.theme-matte-dark .library-heading button,
+body.theme-matte-dark #library-view button:not(.primary):not(.active),
+body.theme-matte-dark .export-bar button:not(.primary),
+body.theme-matte-dark button:not(.primary):not(.uv-primary-btn):not(.dl-action-gradient-btn):not(.active):not(.on):not(.nav):not(.sc-mode-tab):not(.s3-toggle-btn):not(.capsule-link) {
+  background: #1e293b !important;
+  border-color: #3b4b66 !important;
+  color: #f1f5f9 !important;
+  box-shadow: none !important;
+}
+body.theme-matte-dark .capsule:hover,
+body.theme-matte-dark label.upload:hover,
+body.theme-matte-dark .library-heading button:hover,
+body.theme-matte-dark .export-bar button:not(.primary):hover {
+  background: #273549 !important;
+  border-color: #8b5cf6 !important;
+  color: #ffffff !important;
+}
+body.theme-matte-dark #nc-timer-display {
+  background: rgba(139, 92, 246, 0.22) !important;
+  border-color: rgba(167, 139, 250, 0.45) !important;
+  color: #e9d5ff !important;
 }
 body.theme-matte-dark [style*="background:#fff"],
 body.theme-matte-dark [style*="background: #fff"],
