@@ -142,6 +142,31 @@ def library():
   except (ValueError,OSError):pass
  return sorted(records,key=lambda j:j['created'],reverse=True)
 
+@app.get('/library/backup')
+def library_backup():
+ """Download every finished clip (plus its SRT and a manifest) as one ZIP, so clips can be kept
+ after the 48h cleanup or after the free host restarts with an empty disk."""
+ import tempfile,zipfile
+ from starlette.background import BackgroundTask
+ clips=library()
+ if not clips:raise HTTPException(404,'No finished clips to back up yet.')
+ fd,path=tempfile.mkstemp(prefix='clipcut-backup-',suffix='.zip');os.close(fd)
+ manifest={'exported':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'clips':[]}
+ try:
+  with zipfile.ZipFile(path,'w',zipfile.ZIP_STORED,allowZip64=True) as z:
+   for c in clips:
+    mp4=DATA/(c['id']+'.mp4')
+    if not mp4.exists():continue
+    z.write(mp4,'clips/'+c['id']+'.mp4')
+    row={'file':c['id']+'.mp4','title':c.get('title'),'created':c.get('created'),'meta':c.get('meta',{}),'settings':{k:v for k,v in (c.get('settings') or {}).items() if k!='words'}}
+    srt=DATA/(c['id']+'.srt')
+    if srt.exists():z.write(srt,'clips/'+c['id']+'.srt');row['srt']=c['id']+'.srt'
+    manifest['clips'].append(row)
+   z.writestr('manifest.json',json.dumps(manifest,indent=1,default=str))
+ except Exception as e:
+  Path(path).unlink(missing_ok=True);raise HTTPException(500,'Could not build the backup: '+str(e)[-200:])
+ return FileResponse(path,media_type='application/zip',filename='clipcut-backup-'+time.strftime('%Y%m%d-%H%M')+'.zip',headers={'Cache-Control':'no-store'},background=BackgroundTask(lambda: Path(path).unlink(missing_ok=True)))
+
 def source_range(b):
  id=str(b.get('id',''))
  if not id.isalnum() or not (DATA/(id+'.mp4')).exists():raise HTTPException(400,'Wait for source download, or upload a video.')
@@ -225,8 +250,23 @@ def export(b:dict):
    if hooks.fade_on(b) and dur>1.2:
     fc+=f';[v]fade=t=in:st=0:d=0.25,fade=t=out:st={max(0,dur-0.3):.2f}:d=0.3[vfade]';vmap='[vfade]'
     if not af:fade_af=f'afade=t=in:st=0:d=0.25,afade=t=out:st={max(0,dur-0.3):.2f}:d=0.3'
-   state[job].update(message='Rendering vertical clip with '+style+' captions' if words else 'Rendering vertical clip')
-   base=['ffmpeg','-y','-v','error','-ss',str(start),'-t',str(end-start),'-i',str(src),*(plan.inputs if plan else []),'-filter_complex',fc,'-map',vmap,'-map',amap or '0:a?',*(['-af',fade_af] if fade_af else []),'-t',str(dur),'-c:a','aac','-b:a','160k','-movflags','+faststart']
+   state[job].update(message='Rendering vertical clip with '+style+' captions' if words else 'Rendering vertical clip',progress=0.0)
+   # ffmpeg writes machine-readable progress to this file, so a long render shows a real
+   # percentage and the seconds done instead of a frozen bar (see follow_ffprogress below).
+   ffprog=DATA/(job+'.ffprogress');ffprog.unlink(missing_ok=True)
+   stop_ffprogress=threading.Event()
+   def follow_ffprogress():
+    while not stop_ffprogress.wait(.6):
+     if state.get(job,{}).get('status')!='running':return
+     try:
+      lines=ffprog.read_text(encoding='utf-8',errors='ignore').splitlines()
+      done_s=next((int(l.split('=',1)[1])/1e6 for l in reversed(lines) if l.startswith('out_time_us=') and l.split('=',1)[1].strip().lstrip('-').isdigit()),None)
+      if done_s is None:continue
+      done_s=min(float(dur),max(0.0,done_s))
+      state[job].update(progress=round(min(.99,done_s/dur),3) if dur else 0,message=f'Rendering clip {done_s:.0f}s / {dur:.0f}s')
+     except Exception:pass
+   threading.Thread(target=follow_ffprogress,daemon=True).start()
+   base=['ffmpeg','-progress',str(ffprog),'-nostats','-y','-v','error','-ss',str(start),'-t',str(end-start),'-i',str(src),*(plan.inputs if plan else []),'-filter_complex',fc,'-map',vmap,'-map',amap or '0:a?',*(['-af',fade_af] if fade_af else []),'-t',str(dur),'-c:a','aac','-b:a','160k','-movflags','+faststart']
    if fps:base+=['-r',str(fps),'-fps_mode','cfr']
    target_cq = 18 if int(b.get('resolution', 1080)) >= 1440 else 20
    for encoder in encoders.h264(cq=target_cq,x264_preset='fast',nv_preset='p5'):
@@ -235,6 +275,7 @@ def export(b:dict):
      r=subprocess.run(base[:4]+hw+base[4:]+encoder+['-pix_fmt','yuv420p',str(out)],capture_output=True,text=True,cwd=str(DATA))
      if r.returncode==0:break
     if r.returncode==0:break
+   stop_ffprogress.set()
    if r.returncode:raise RuntimeError(r.stderr[-900:])
    finished={'status':'done','file':job,'meta':probe(out),'encoder':encoder[1],'caption_words':len(words),'srt':f'/text/{job}/srt' if words else None}
    (DATA/(job+'.json')).write_text(json.dumps({'source':id,'settings':{**b,'words':words},'result':finished},indent=2),encoding='utf-8')
@@ -436,12 +477,13 @@ def make(b:dict):
    done=[];cam_use,game_use,cam_checked=cam,game,not b.get('cam_auto')
    uploader=str((info.get('channel') or info.get('uploader') or '')) if url else ''
    for i,c in enumerate(found):
+    base_p=.6+.4*i/len(found);step_p=.4/len(found)   # this clip's slice of the 60-100% band
     if not moments and c.get('transcript') and b.get('hook_enabled') is not False:
      try:
       import smart
       model=smart._model(profile!='action' or mode=='deep')
       if model:
-       save(job,{'stage':f'Writing opening heading {i+1}/{len(found)}'})
+       save(job,{'stage':f'Writing opening heading {i+1}/{len(found)}','progress':round(base_p+step_p*.05,3)})
        c['hook']=smart._heading(model,c['transcript'])
      except Exception:pass
     if sections:
@@ -462,7 +504,7 @@ def make(b:dict):
     if b.get('credit_auto') and uploader and not body.get('credit'):body['credit']='Clip: '+uploader[:40]
     if acc!='fast' or not c.get('words'):
      # local speech model: only when you ask for Accurate / Best, or the video has no YouTube captions (local files, Twitch)
-     save(job,{'stage':f'Accurate captions {i+1}/{len(found)}'})
+     save(job,{'stage':f'Accurate captions {i+1}/{len(found)}','progress':round(base_p+step_p*.25,3)})
      body['words']=transcribe(DATA/(sid2+'.mp4'),start,end,DATA,(lambda m,i=i:save(job,{'stage':f'Accurate captions {i+1}/{len(found)} · {m}'})),lang,(large_v3() if acc=='best' else None))['words']
     else:
      ws=c['words']       # YouTube's own captions: better than a local model on game audio, and no waiting
@@ -473,7 +515,12 @@ def make(b:dict):
      save(job,{'caption_source':'YouTube captions' if url else 'Saved full-source transcript'})
     body['words']=subtitles.clean_words(body.get('words'),end-start)
     ej=export(body)['job']
-    while state.get(ej,{}).get('status')=='running':time.sleep(.7)
+    while state.get(ej,{}).get('status')=='running':
+     sub=state.get(ej) or {};sp=sub.get('progress')
+     stage=f'Clip {i+1}/{len(found)} · '+(sub.get('message') or 'rendering')
+     if isinstance(sp,(int,float)):save(job,{'stage':stage,'progress':round(base_p+step_p*(.45+.5*min(1.0,max(0.0,sp))),3)})
+     else:save(job,{'stage':stage,'progress':round(base_p+step_p*.45,3)})
+     time.sleep(.7)
     r=state[ej]
     done.append({'viral':min(99,c['score']),'axes':axes(c.get('features') or {}),'file':ej,'start':c['start'],'end':c['end'],'title':c.get('title') or 'Clip %d'%(i+1),'hook':c.get('hook',''),'score':c['score'],'reason':c.get('reason',''),
                  'error':r.get('error'),'srt':r.get('srt'),'visual_review':c.get('visual_review')})
@@ -636,7 +683,9 @@ def feedback_summary():
 @app.get('/make/{job}')
 def make_status(job:str):
  if job not in state:raise HTTPException(404,'Job unavailable after restart. Please retry.')
- return report.note_job_error(state[job])
+ row=report.note_job_error(state[job])
+ if isinstance(row,dict) and isinstance(row.get('progress'),(int,float)):row={**row,'percent':round(100*row['progress'])}
+ return row
 @app.get('/status/{id}')
 def status(id:str):return report.note_job_error(state.get(id,{'status':'error','error':'Server restarted. Paste the link again to retry.'}))
 
