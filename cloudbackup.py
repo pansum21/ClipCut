@@ -11,6 +11,7 @@ engine only needs environment variables -- nothing is uploaded unless all of the
   BACKUP_S3_SECRET    application key / secret access key
   BACKUP_S3_PREFIX    optional folder inside the bucket (default 'clipcut')
   BACKUP_S3_STYLE     'path' (default) or 'virtual' host style
+  BACKUP_S3_QUOTA_GB  stop uploading past this size (default 9, under B2's free 10 GB)
 
 A clip is stored as <prefix>/<id>.mp4 plus <id>.srt when captions exist, and the copy is
 recorded in the clip's own json (result.backup) so /library and /cloud/status can report it.
@@ -47,10 +48,15 @@ def _cfg():
         return None
     if not endpoint.startswith(('http://', 'https://')):
         return None
+    try:
+        quota_gb = float(env('BACKUP_S3_QUOTA_GB') or 9)
+    except ValueError:
+        quota_gb = 9.0
     return {'endpoint': endpoint, 'bucket': bucket, 'key_id': key_id, 'secret': secret,
             'region': (env('BACKUP_S3_REGION') or 'auto').strip() or 'auto',
             'prefix': (env('BACKUP_S3_PREFIX') or 'clipcut').strip().strip('/'),
-            'style': (env('BACKUP_S3_STYLE') or 'path').strip().lower()}
+            'style': (env('BACKUP_S3_STYLE') or 'path').strip().lower(),
+            'quota': max(0.1, quota_gb) * 1024 ** 3}
 
 
 def enabled():
@@ -220,6 +226,14 @@ def backup_clip(data_dir, job_id, force=False):
     if not force and (result.get('backup') or {}).get('key'):
         return True
     base = (cfg['prefix'] + '/' if cfg['prefix'] else '') + job_id
+    size = mp4.stat().st_size
+    rows = _read_index(cfg)
+    used = sum(int((row or {}).get('bytes') or 0) for row in rows.values())
+    if used + size > cfg['quota']:
+        ERRORS[job_id] = ('Backup quota reached: ' + _gb(used) + ' of ' + _gb(cfg['quota'])
+                          + ' used. Delete old clips from the bucket or raise BACKUP_S3_QUOTA_GB.')
+        _record(js, {'error': ERRORS[job_id], 'provider': provider(), 'at': time.time()})
+        return False
     try:
         ok, status, detail = _put(cfg, base + '.mp4', mp4.read_bytes(), _media_type('mp4'))
         if not ok:
@@ -243,7 +257,7 @@ def backup_clip(data_dir, job_id, force=False):
     _put(cfg, base + '.json', js.read_bytes(), _media_type('json'))
     try:
         with _INDEX_LOCK:
-            rows = _read_index(cfg)
+            rows = _read_index(cfg) or rows
             rows[job_id] = {'title': (json.loads(js.read_text(encoding='utf-8')).get('settings') or {}).get('title') or '',
                             'bytes': mp4.stat().st_size, 'srt': bool(srt_key),
                             'duration': (result.get('meta') or {}).get('duration'), 'at': time.time()}
@@ -374,12 +388,35 @@ def retry_failed(data_dir):
     return {'ok': True, 'queued': len(job_ids)}
 
 
+def _gb(size):
+    return ('%.2f GB' % (size / 1024 ** 3)) if size >= 1024 ** 3 else ('%.0f MB' % (size / 1024 ** 2))
+
+
+def quota(data_dir=None):
+    """How much of the free bucket the current index accounts for."""
+    cfg = _cfg()
+    if not cfg:
+        return {'enabled': False}
+    rows = _read_index(cfg)
+    used = sum(int((row or {}).get('bytes') or 0) for row in rows.values())
+    return {'enabled': True, 'quota_bytes': int(cfg['quota']), 'used_bytes': used,
+            'used_pct': round(100 * used / cfg['quota'], 1) if cfg['quota'] else 0,
+            'full': used >= cfg['quota']}
+
+
 def status(data_dir):
     cfg = _cfg()
     info = {'enabled': bool(cfg), 'provider': provider() if cfg else None,
             'uploaded': 0, 'pending': 0, 'failed': 0, 'last_error': None}
     if not cfg:
         return info
+    try:
+        q = quota()
+        info.update({'quota_gb': round(cfg['quota'] / 1024 ** 3, 2),
+                     'used_gb': round(q['used_bytes'] / 1024 ** 3, 2),
+                     'used_pct': q['used_pct'], 'quota_full': q['full']})
+    except Exception:
+        pass
     data = Path(data_dir)
     for js in data.glob('*.json'):
         if js.name.endswith(_SKIP):

@@ -225,7 +225,7 @@ def caption_job(b:dict):
  threading.Thread(target=work,daemon=True).start();return {'job':job}
 
 @app.post('/export')
-def export(b:dict):
+def export(b:dict, job:str='', resumed:bool=False):
  id,src,m,start,end=source_range(b)
  layout=b.get('layout','stack')
  if layout not in {x[0] for x in CATALOG}:raise HTTPException(400,'Choose a valid layout.')
@@ -259,7 +259,11 @@ def export(b:dict):
  except (ValueError,TypeError,OverflowError) as e:raise HTTPException(400,str(e))
  try:plan=styling.plan(b,DATA)
  except ValueError as e:raise HTTPException(400,str(e))
- job=uuid.uuid4().hex;out=DATA/(job+'.mp4');state[job]={'status':'running','message':'Preparing export'}
+ job=job or uuid.uuid4().hex;out=DATA/(job+'.mp4');state[job]={'status':'running','message':'Resuming export after a restart' if resumed else 'Preparing export'}
+ # the request stays on disk until the mp4 exists, so a restart can pick the same job up again
+ req=DATA/(job+'.request.json')
+ try:req.write_text(json.dumps({'body':b,'at':time.time()}),encoding='utf-8')
+ except OSError:pass
  def work():
   try:
    words=[]
@@ -314,8 +318,9 @@ def export(b:dict):
    finished={'status':'done','file':job,'meta':probe(out),'encoder':encoder[1],'caption_words':len(words),'srt':f'/text/{job}/srt' if words else None}
    (DATA/(job+'.json')).write_text(json.dumps({'source':id,'settings':{**b,'words':words},'result':finished},indent=2),encoding='utf-8')
    state[job]=finished
+   req.unlink(missing_ok=True)
    cloudbackup.backup_async(DATA,job)   # no-op unless BACKUP_S3_* env vars are set
-  except Exception as e:state[job]={'status':'error','error':str(e)}
+  except Exception as e:state[job]={'status':'error','error':str(e)};req.unlink(missing_ok=True)
  threading.Thread(target=work,daemon=True).start();return {'job':job}
 try:LIVE_AUTO_HOURS=max(.25,float(os.environ.get('CLIPCUT_LIVE_AUTO_HOURS','3')))   # unattended creator-watch sessions stop after this many hours
 except ValueError:LIVE_AUTO_HOURS=3.0
@@ -715,14 +720,49 @@ def feedback_summary():
  import learn
  return learn.refit(DATA)
 
+REQUEST_SUFFIX='.request.json'
+
+def resume_export(job:str)->bool:
+ """A free instance restarts often. While the mp4 is missing the request file is still on
+ disk, so the same job is re-run under the same id and a polling page never sees an error."""
+ job=''.join(c for c in str(job) if c.isalnum())
+ if not job:return False
+ if state.get(job,{}).get('status')=='running':return True
+ path=DATA/(job+REQUEST_SUFFIX)
+ if not path.exists():return False
+ try:body=(json.loads(path.read_text(encoding='utf-8')) or {}).get('body') or {}
+ except (OSError,ValueError):return False
+ if not isinstance(body,dict) or not body:return False
+ state[job]={'status':'running','message':'Resuming export after a restart','progress':0.0,'resumed':True}
+ def run():
+  try:export(body,job,resumed=True)
+  except Exception as e:state[job]={'status':'error','error':str(e)[:500]};path.unlink(missing_ok=True)
+ threading.Thread(target=run,daemon=True).start();return True
+
+def _resume_pending(delay=12.0):
+ """Called once at boot: re-queue anything the previous process left half-rendered."""
+ try:
+  time.sleep(delay)
+  for path in DATA.glob('*'+REQUEST_SUFFIX):
+   job=path.name[:-len(REQUEST_SUFFIX)]
+   mp4=DATA/(job+'.mp4')
+   if mp4.exists() and mp4.stat().st_mtime>=path.stat().st_mtime:path.unlink(missing_ok=True);continue
+   report.log_error('resume',job)
+   resume_export(job)
+ except Exception:pass
+
+if os.environ.get('CLIPCUT_RESUME','1')!='0':threading.Thread(target=_resume_pending,daemon=True).start()
+
 @app.get('/make/{job}')
 def make_status(job:str):
- if job not in state:raise HTTPException(404,'Job unavailable after restart. Please retry.')
+ if job not in state and not resume_export(job):raise HTTPException(404,'Job unavailable after restart. Please retry.')
  row=report.note_job_error(state[job])
  if isinstance(row,dict) and isinstance(row.get('progress'),(int,float)):row={**row,'percent':round(100*row['progress'])}
  return row
 @app.get('/status/{id}')
-def status(id:str):return report.note_job_error(state.get(id,{'status':'error','error':'Server restarted. Paste the link again to retry.'}))
+def status(id:str):
+ if id not in state and resume_export(id):return report.note_job_error(state[id])
+ return report.note_job_error(state.get(id,{'status':'error','error':'Server restarted. Paste the link again to retry.'}))
 
 # ---- Report a problem (all user-triggered; see report.py)
 @app.get('/report/info')
