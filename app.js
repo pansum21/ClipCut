@@ -1323,13 +1323,19 @@ function setPansumLanguage(lang) {
   setT('nc-dur-lbl', t.nc_dur_lbl);
   setT('i18n-nc-sub-guide', t.nc_sub_guide, true);
 
-  // Background Theme Dropdown options
+  // Background Theme Dropdown options (preserve Dusk Day / Dusk Night options)
   const bgSel = document.getElementById('bg-theme-select');
-  if (bgSel && bgSel.options && bgSel.options.length >= 4) {
-    bgSel.options[0].textContent = t.theme_slate;
-    bgSel.options[1].textContent = t.theme_white;
-    bgSel.options[2].textContent = t.theme_warm;
-    bgSel.options[3].textContent = t.theme_dark;
+  if (bgSel) {
+    const mapTxt = {
+      'plain-slate': t.theme_slate,
+      'pure-white': t.theme_white,
+      'warm-neutral': t.theme_warm,
+      'matte-dark': t.theme_dark,
+    };
+    Object.entries(mapTxt).forEach(([val, txt]) => {
+      const opt = bgSel.querySelector(`option[value="${val}"]`);
+      if (opt && txt) opt.textContent = txt;
+    });
   }
 
   // Sub-steps Navigation
@@ -1570,20 +1576,36 @@ document.addEventListener('DOMContentLoaded', () => {
   if (donBarBtn && donDialog) donBarBtn.onclick = () => donDialog.showModal();
   if (donClose && donDialog) donClose.onclick = () => donDialog.close();
 
-  // Background Theme Switcher
-  const savedTheme = localStorage.getItem('pansum_bg_theme') || 'plain-slate';
+  // Background Theme Switcher (Dusk Day default + Dusk Night & Classic themes)
+  const savedTheme = localStorage.getItem('pansum_bg_theme') || 'dusk-day';
   document.body.className = 'theme-' + savedTheme;
 
   const bgSelect = document.getElementById('bg-theme-select');
   const bgSelectStudio = document.getElementById('bg-theme-select-studio');
+  const duskModeBtn = document.getElementById('dusk-mode-btn');
+
+  function syncDuskToggleBtn(theme) {
+    if (!duskModeBtn) return;
+    const isNight = theme === 'dusk-night' || theme === 'matte-dark';
+    duskModeBtn.textContent = isNight ? '☀' : '🌙';
+    duskModeBtn.title = isNight ? 'Switch to Dusk Day mode' : 'Switch to Dusk Night mode';
+  }
 
   function applyTheme(theme) {
     document.body.className = 'theme-' + theme;
     localStorage.setItem('pansum_bg_theme', theme);
     if (bgSelect) bgSelect.value = theme;
     if (bgSelectStudio) bgSelectStudio.value = theme;
+    syncDuskToggleBtn(theme);
   }
 
+  syncDuskToggleBtn(savedTheme);
+  if (duskModeBtn) {
+    duskModeBtn.onclick = () => {
+      const cur = localStorage.getItem('pansum_bg_theme') || savedTheme;
+      applyTheme(cur === 'dusk-night' || cur === 'matte-dark' ? 'dusk-day' : 'dusk-night');
+    };
+  }
   if (bgSelect) {
     bgSelect.value = savedTheme;
     bgSelect.onchange = () => applyTheme(bgSelect.value);
@@ -1591,6 +1613,89 @@ document.addEventListener('DOMContentLoaded', () => {
   if (bgSelectStudio) {
     bgSelectStudio.value = savedTheme;
     bgSelectStudio.onchange = () => applyTheme(bgSelectStudio.value);
+  }
+
+  // Dusk Interactive Pointer Glow ([data-glow])
+  document.addEventListener('pointermove', (ev) => {
+    const cards = document.querySelectorAll('[data-glow]');
+    for (const el of cards) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (ev.clientX < r.left - 80 || ev.clientX > r.right + 80 || ev.clientY < r.top - 80 || ev.clientY > r.bottom + 80) continue;
+      el.style.setProperty('--glow-x', (ev.clientX - r.left).toFixed(1) + 'px');
+      el.style.setProperty('--glow-y', (ev.clientY - r.top).toFixed(1) + 'px');
+    }
+  }, { passive: true });
+
+  // Dusk 5-Step Interactive Showcase
+  const DUSK_STEPS = [
+    {
+      num: '01', counter: '01 / 05', kicker: 'STEP 01 · SOURCE & LIVE ENGINE',
+      title: 'Twitch VOD, Kick, YouTube & Real-Time Live Clipping',
+      desc: 'Paste any Twitch VOD, live channel, or YouTube clip. Download full clips or only an exact From → To window in seconds.',
+      copy: 'Track live chat hype velocity, watch creators automatically, or grab clean highlights in 1 click without downloading multi-hour recordings manually.',
+      chips: ['Twitch / Kick / YT', 'Only a Part Trim', 'Live Clip Last 30s'],
+      cta: 'Open Step 01 in Studio →', target: 'step-01',
+    },
+    {
+      num: '02', counter: '02 / 05', kicker: 'STEP 02 · CANVAS & 11 LAYOUTS',
+      title: 'Lock 9:16 Vertical, 1440p Lanczos & Smart Split Layouts',
+      desc: 'Switch effortlessly across 5 aspect ratios (9:16, 1:1, 4:5, 3:4, 16:9), 1440p/4K scaling, and 11 streamer layouts.',
+      copy: 'Choose Face + gameplay, Blurred fill, 4 corner PiP boxes, Circle cam, or Side-by-side—plus AI focus topic & must-mention filtering.',
+      chips: ['9:16 · 1:1 · 16:9', '11 Streamer Layouts', '⚡ Punch-Zoom 1.12x'],
+      cta: 'Open Step 02 Formats →', target: 'step-02',
+    },
+    {
+      num: '03', counter: '03 / 05', kicker: 'STEP 03 · FACECAM FRAMING',
+      title: 'Draw Facecam & Action Boxes + Live Colour Tuning',
+      desc: 'Snap purple Facecam and cyan Gameplay crop boxes right over the preview canvas with safe-zone overlays.',
+      copy: 'Adjust face height (20–50%), contrast, saturation, brightness & clarity, and jump precisely with I / O / Space shortcuts.',
+      chips: ['Auto Facecam Find', 'Platform Safe Zones', 'I / O / Space Keys'],
+      cta: 'Open Step 03 Framing →', target: 'step-03',
+    },
+    {
+      num: '04', counter: '04 / 05', kicker: 'STEP 04 · VOICE & SUBTITLES',
+      title: 'Burn Animated Neon Captions in 50+ Languages & Hinglish',
+      desc: 'Transcribe speech automatically or import SRT/ASS/VTT, customize fonts, and place an editorial Opening Hook.',
+      copy: 'Pick GTA Glow, Hormozi Yellow, Bold Green, White & Cyan, or Clean White with 6 animations and automatic Roman Hinglish conversion.',
+      chips: ['5 Caption Styles', '6 Word Animations', 'Hinglish Auto-Translit'],
+      cta: 'Open Step 04 Captions →', target: 'step-04',
+    },
+    {
+      num: '05', counter: '05 / 05', kicker: 'STEP 05 · EXTRAS & PERSONAL DRIVE',
+      title: 'Blurred Cards, Viral Phonk Audio & Direct Google Drive Sync',
+      desc: 'Wrap clips in rounded blur/gradient cards with your logo watermark, outro ribbon, background music, and auto Drive upload.',
+      copy: 'Mix Phonk, Lo-Fi, or Ambient audio cleanly and auto-save finished MP4s directly into your own Google Drive ClipCut Studio folder.',
+      chips: ['Social Templates', 'Phonk / Lo-Fi Mix', '☁ Your Google Drive'],
+      cta: 'Open Step 05 Extras →', target: 'style-panel',
+    },
+  ];
+  const duskStepBtns = document.querySelectorAll('[data-dusk-step]');
+  if (duskStepBtns.length) {
+    const activateDuskStep = (idx) => {
+      const s = DUSK_STEPS[idx] || DUSK_STEPS[0];
+      duskStepBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('dusk-stage-kicker', s.kicker);
+      set('dusk-stage-counter', s.counter);
+      set('dusk-stage-num', s.num);
+      set('dusk-stage-title', s.title);
+      set('dusk-stage-copy', s.copy);
+      set('dusk-step-desc', s.desc);
+      const chips = document.getElementById('dusk-stage-chips');
+      if (chips) chips.innerHTML = s.chips.map((c) => `<span>${c}</span>`).join('');
+      const cta = document.getElementById('dusk-stage-cta');
+      if (cta) {
+        cta.textContent = s.cta;
+        cta.onclick = () => {
+          document.querySelector('[data-view="editor"]')?.click();
+          setTimeout(() => document.getElementById(s.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+        };
+      }
+    };
+    duskStepBtns.forEach((b) => {
+      b.onclick = () => activateDuskStep(Number(b.dataset.duskStep || 0));
+    });
   }
 
   // Step 03 View Mode Switcher (Side-by-Side / Framing Only / Player Only)

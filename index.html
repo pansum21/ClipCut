@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ClipCut Studio · AI Viral Clip Engine</title>
   <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
-  <link rel="stylesheet" href="/assets/style.css?v=20261209-proauth-v2">
+  <link rel="stylesheet" href="/assets/style.css?v=20261209-dusk-v1">
 </head>
 <body>
 
@@ -40,12 +40,23 @@
 <main>
   <!-- HOME / OVERVIEW VIEW -->
   <section id="home-view">
-    <header>
-      <div class="header-top-bar" style="display:flex;justify-content:flex-end;align-items:center;gap:12px;">
-        <div class="theme-switch" style="display:inline-flex;align-items:center;gap:6px;">
-          <label for="bg-theme-select" style="display:inline-flex;flex-direction:row;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:700;color:#64748b;margin:0;">🎨 <span id="i18n-bg-lbl">Theme:</span></label>
-          <select id="bg-theme-select" class="theme-dropdown" style="padding:6px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;color:#334155;cursor:pointer;outline:none;">
-            <option value="plain-slate" id="opt-theme-slate" selected>Plain Slate</option>
+    <header class="dusk-hero-sky">
+      <div class="dusk-sky-clouds" aria-hidden="true">
+        <span class="dusk-cloud dusk-cloud-1"></span>
+        <span class="dusk-cloud dusk-cloud-2"></span>
+        <span class="dusk-cloud dusk-cloud-3"></span>
+      </div>
+      <div class="dusk-stars" aria-hidden="true"></div>
+      <div class="dusk-grain" aria-hidden="true"></div>
+
+      <div class="header-top-bar" style="display:flex;justify-content:flex-end;align-items:center;gap:10px;position:relative;z-index:4;flex-wrap:wrap;">
+        <button id="dusk-mode-btn" type="button" class="dusk-toggle-circle" title="Switch Dusk Day / Dusk Night" aria-label="Switch Dusk Day or Night mode">🌙</button>
+        <div class="theme-switch dusk-theme-pill" style="display:inline-flex;align-items:center;gap:6px;">
+          <label for="bg-theme-select" style="display:inline-flex;flex-direction:row;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:700;margin:0;">🎨 <span id="i18n-bg-lbl">Theme:</span></label>
+          <select id="bg-theme-select" class="theme-dropdown" style="padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;color:#0f0f1a;cursor:pointer;outline:none;">
+            <option value="dusk-day" id="opt-theme-dusk-day" selected>🌅 Dusk Day</option>
+            <option value="dusk-night" id="opt-theme-dusk-night">🌌 Dusk Night</option>
+            <option value="plain-slate" id="opt-theme-slate">Plain Slate</option>
             <option value="pure-white" id="opt-theme-white">Pure White</option>
             <option value="warm-neutral" id="opt-theme-warm">Warm Neutral</option>
             <option value="matte-dark" id="opt-theme-dark">Matte Dark</option>
@@ -56,19 +67,70 @@
           <button id="lang-hi" type="button">हिंदी</button>
         </div>
       </div>
-      <div class="hero-center">
-        <div class="eyebrow" id="i18n-eyebrow">CLIPCUT STUDIO</div>
-        <h1 id="i18n-headline">Long video. <em>Big moments.</em></h1>
-        <p id="i18n-main-desc">Paste a link. Get captioned 9:16 clips in about two minutes. Free, local, open-source.</p>
-        
-        <div class="home-cta-wrap" style="text-align:center;margin:24px 0 16px;">
-          <button class="hero-cta-btn" id="hero-create-btn" type="button" onclick="document.querySelector('[data-view=\'editor\']').click()">
-            <span id="i18n-hero-cta-title">⚡ Launch Studio · Create clips</span>
-            <small id="i18n-hero-cta-sub">Upload video or paste YouTube / Twitch link →</small>
+
+      <div class="hero-center dusk-hero-center">
+        <div class="eyebrow dusk-enter" id="i18n-eyebrow">CLIPCUT STUDIO · DUSK EDITION</div>
+        <h1 id="i18n-headline" class="dusk-hero-h1">Long streams.<br><em>Viral shorts.</em></h1>
+        <p id="i18n-main-desc" class="dusk-enter" style="animation-delay:.18s">Paste a Twitch, Kick, or YouTube link. Auto-split facecam, burn captions, mix Phonk music &amp; save straight to your Google Drive.</p>
+
+        <!-- Dusk Arch Stage & Drifting Live Metrics -->
+        <div class="dusk-stage">
+          <div class="dusk-hero-arch" aria-hidden="true"></div>
+
+          <div class="dusk-float-card dusk-fc-back-l" style="--drift-delay:-2s">
+            <small>SMART AI</small>
+            <b>🔥 94 Score Peak</b>
+            <span>Chat spike · 24s clip</span>
+          </div>
+
+          <div class="dusk-float-card dusk-fc-front-l" data-glow style="--drift-delay:-0.5s">
+            <small>NOW MIXING</small>
+            <b>Phonk · 128 BPM</b>
+            <div class="dusk-eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+
+          <div class="dusk-device-frame" data-glow>
+            <div class="dusk-grain" aria-hidden="true"></div>
+            <div class="dusk-device-top">
+              <span>9:16 SHORTS</span>
+              <span class="dusk-live-dot">● LIVE ENGINE</span>
+            </div>
+            <div class="dusk-device-cam">
+              <span>FACECAM · AUTO SPLIT</span>
+            </div>
+            <div class="dusk-device-orb" aria-hidden="true"></div>
+            <div class="dusk-device-sub">"INSANE CLUTCH!! 🔥"</div>
+            <div class="dusk-device-bot">
+              <span>1440p Lanczos · H.264</span>
+              <span>☁ Saved to Drive</span>
+            </div>
+          </div>
+
+          <div class="dusk-float-card dusk-fc-back-r" style="--drift-delay:-4s">
+            <small>STORAGE</small>
+            <b>Your Drive · 1 TB</b>
+            <span>Private `drive.file`</span>
+          </div>
+
+          <div class="dusk-float-card dusk-fc-front-r" data-glow style="--drift-delay:-1.4s">
+            <small>FRAMING STUDIO</small>
+            <b>11 Facecam Layouts</b>
+            <div class="dusk-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <!-- Anchored Dark Frosted Hero Dock -->
+        <div class="dusk-hero-dock">
+          <span id="i18n-hero-cta-sub">Upload video or paste YouTube / Twitch link · 100% Free</span>
+          <button class="hero-cta-btn dusk-roll-btn" id="hero-create-btn" type="button" onclick="document.querySelector('[data-view=\'editor\']').click()">
+            <span class="dusk-roll-wrap">
+              <span class="dusk-roll-a" id="i18n-hero-cta-title">⚡ Launch Studio →</span>
+              <span class="dusk-roll-b" aria-hidden="true">⚡ Create Shorts Now →</span>
+            </span>
           </button>
         </div>
 
-        <div class="social-capsules hero-capsules">
+        <div class="social-capsules hero-capsules dusk-hero-capsules">
           <a class="capsule gh" href="https://github.com/pansum21/ClipCut" target="_blank" rel="noopener">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:inline-block"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
             ★ Star on GitHub · pansum21
@@ -78,35 +140,7 @@
             Follow @PANDEY_SUMIT21
           </a>
           <button class="capsule don" id="donate">♥ Support via UPI / Dodo</button>
-          <button class="capsule" type="button" style="background:#f5f3ff;border:1px solid #ddd6fe;color:#7c3aed;font-weight:700;cursor:pointer;" onclick="document.getElementById('home-guide-section').scrollIntoView({behavior:'smooth'})">📖 <span id="i18n-hero-guide-btn">Studio Guide &amp; Blogs ↓</span></button>
-        </div>
-      </div>
-
-      <!-- Visual Motion Showcase Cards -->
-      <div class="showcase-slider">
-        <div class="showcase-card sc-split">
-          <div class="sc-badge">AUTO 9:16 SPLIT</div>
-          <div class="sc-icon">🎬</div>
-          <b id="i18n-sc-title-1">Facecam + Gameplay</b>
-          <p id="i18n-sc-desc-1">Auto-splits streamer facecam &amp; 16:9 gameplay into viral 9:16 vertical shorts.</p>
-        </div>
-        <div class="showcase-card sc-subtitles">
-          <div class="sc-badge">VIRAL SUBTITLES</div>
-          <div class="sc-icon">⚡</div>
-          <b id="i18n-sc-title-2">Dynamic Word Pop</b>
-          <p id="i18n-sc-desc-2">Animated word-by-word captions in GTA Glow, Hormozi, MrBeast &amp; Clean styles.</p>
-        </div>
-        <div class="showcase-card sc-ai">
-          <div class="sc-badge">SMART MOMENTS</div>
-          <div class="sc-icon">🤖</div>
-          <b id="i18n-sc-title-3">AI Highlight Detection</b>
-          <p id="i18n-sc-desc-3">Smart motion &amp; audio excitement analysis automatically picks the peak viral moments.</p>
-        </div>
-        <div class="showcase-card sc-privacy">
-          <div class="sc-badge">100% PRIVATE</div>
-          <div class="sc-icon">🔒</div>
-          <b id="i18n-sc-title-4">Local GPU Power</b>
-          <p id="i18n-sc-desc-4">Zero cloud fees, zero watermarks, complete privacy, unlimited 1080p/4K exports.</p>
+          <button class="capsule" type="button" onclick="document.getElementById('home-guide-section').scrollIntoView({behavior:'smooth'})">📖 <span id="i18n-hero-guide-btn">Studio Guide &amp; Option Manual ↓</span></button>
         </div>
       </div>
 
@@ -136,27 +170,176 @@
       </dialog>
     </header>
 
-    <!-- Detailed Home Overview Features -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:20px;margin:28px 0;">
-      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.02);">
-        <div style="font-size:24px;margin-bottom:8px;">⚡</div>
-        <h3 style="margin:0 0 8px;font-size:16px;color:#0f172a;">1-Click AI Virality Engine</h3>
-        <p style="margin:0;font-size:13px;line-height:1.6;color:#64748b;">Feed any long YouTube URL, Twitch VOD, or local MP4. Our local engine analyzes speech energy, camera movement, and audio peaks to find the top viral clips automatically.</p>
-      </div>
-      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.02);">
-        <div style="font-size:24px;margin-bottom:8px;">💎</div>
-        <h3 style="margin:0 0 8px;font-size:16px;color:#0f172a;">1440p (2K QHD) &amp; 4K Lanczos</h3>
-        <p style="margin:0;font-size:13px;line-height:1.6;color:#64748b;">Never post blurry clips again. Powered by Lanczos sinc filtering and CQ18 mastering, exports get prioritized for premium VP09 / AV01 delivery on YouTube Shorts and Instagram Reels.</p>
-      </div>
-      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.02);">
-        <div style="font-size:24px;margin-bottom:8px;">🎯</div>
-        <h3 style="margin:0 0 8px;font-size:16px;color:#0f172a;">⚡ Dynamic Punch-Zoom</h3>
-        <p style="margin:0;font-size:13px;line-height:1.6;color:#64748b;">Auto-zooms (1.12x) on high-energy moments and punchlines, pulling the viewer's gaze right into the action, inspired by top short-form editing styles.</p>
+    <!-- Dusk Stacked Paper Sheet 1 (Statement + 4-Card Bento Grid + Overview) -->
+    <div class="dusk-sheet-wrap">
+      <div class="dusk-sheet-tab dusk-tab-a" aria-hidden="true"></div>
+      <div class="dusk-sheet-tab dusk-tab-b" aria-hidden="true"></div>
+      <div class="dusk-sheet">
+        <div class="dusk-statement-row">
+          <h2 class="dusk-statement">
+            ClipCut is a <span class="dusk-inline-pill"><i>🎬</i> viral clip studio</span> that turns
+            <span class="dusk-inline-pill"><i>🔴</i> live streams</span> and
+            <span class="dusk-inline-pill"><i>🎞</i> long videos</span> into
+            <span class="dusk-inline-pill"><i>⚡</i> 9:16 shorts</span>.
+          </h2>
+          <button type="button" class="dusk-dark-cta dusk-roll-btn" onclick="document.querySelector('[data-view=\'editor\']').click()">
+            <span class="dusk-roll-wrap">
+              <span class="dusk-roll-a">How ClipCut works →</span>
+              <span class="dusk-roll-b" aria-hidden="true">Open Studio Now →</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- 4-Column Dusk Bento Showcase Cards (ClipCut Features + Grain Texture + Pointer Glow) -->
+        <div class="showcase-slider dusk-bento-grid">
+          <div class="showcase-card sc-split dusk-bento-card dusk-bento-1" data-glow>
+            <div class="dusk-grain" aria-hidden="true"></div>
+            <div class="dusk-bento-top">
+              <span class="sc-badge">AUTO 9:16 SPLIT</span>
+              <b id="i18n-sc-title-1">Facecam + Gameplay</b>
+              <p id="i18n-sc-desc-1">Auto-splits streamer facecam &amp; 16:9 gameplay into 11 vertical layouts.</p>
+            </div>
+            <div class="dusk-bento-art">
+              <div class="dusk-mini-cam"><span>CAM</span></div>
+              <div class="dusk-mini-game"><span>16:9 ACTION</span></div>
+            </div>
+          </div>
+
+          <div class="showcase-card sc-subtitles dusk-bento-card dusk-bento-2" data-glow>
+            <div class="dusk-grain" aria-hidden="true"></div>
+            <div class="dusk-bento-top">
+              <span class="sc-badge">VIRAL SUBTITLES</span>
+              <b id="i18n-sc-title-2">Dynamic Word Pop</b>
+              <p id="i18n-sc-desc-2">Animated word-by-word captions in GTA Glow, Hormozi, MrBeast &amp; Hinglish.</p>
+            </div>
+            <div class="dusk-bento-art dusk-art-subs">
+              <span class="dusk-sub-pill">GTA GLOW</span>
+              <span class="dusk-sub-pop">NO WAY BRO! 🔥</span>
+              <span class="dusk-sub-pill dusk-sub-dim">50+ Languages</span>
+            </div>
+          </div>
+
+          <div class="showcase-card sc-ai dusk-bento-card dusk-bento-3" data-glow>
+            <div class="dusk-grain" aria-hidden="true"></div>
+            <div class="dusk-bento-top">
+              <span class="sc-badge">SMART MOMENTS</span>
+              <b id="i18n-sc-title-3">AI Highlights &amp; Phonk</b>
+              <p id="i18n-sc-desc-3">Detects chat &amp; voice peaks automatically and layers Lo-Fi or Phonk audio.</p>
+            </div>
+            <div class="dusk-bento-art dusk-art-ai">
+              <div class="dusk-eq dusk-eq-lg" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <small>🔥 Chat Hype Spike · +1.12x Zoom</small>
+            </div>
+          </div>
+
+          <div class="showcase-card sc-privacy dusk-bento-card dusk-bento-4" data-glow>
+            <div class="dusk-grain" aria-hidden="true"></div>
+            <div class="dusk-bento-top">
+              <span class="sc-badge">YOUR GOOGLE DRIVE</span>
+              <b id="i18n-sc-title-4">Zero Server Storage</b>
+              <p id="i18n-sc-desc-4">Sign in to auto-save &amp; stream your clips directly inside your own Google Drive.</p>
+            </div>
+            <div class="dusk-bento-art dusk-art-drive">
+              <div class="dusk-drive-orb">☁</div>
+              <small>ClipCut Studio / My Drive</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Home Overview Features -->
+        <div class="dusk-overview-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:18px;margin:28px 0 0;">
+          <div class="dusk-overview-card" data-glow>
+            <div style="font-size:24px;margin-bottom:8px;">⚡</div>
+            <h3>1-Click AI Virality Engine</h3>
+            <p>Feed any long YouTube URL, Twitch VOD, or local MP4. Analyzes speech energy, chat hype, and camera action automatically.</p>
+          </div>
+          <div class="dusk-overview-card" data-glow>
+            <div style="font-size:24px;margin-bottom:8px;">💎</div>
+            <h3>1440p (2K QHD) &amp; 4K Lanczos</h3>
+            <p>Never post blurry clips again. Lanczos filtering and CQ18 mastering unlock sharp VP09 / AV01 quality on Shorts and Reels.</p>
+          </div>
+          <div class="dusk-overview-card" data-glow>
+            <div style="font-size:24px;margin-bottom:8px;">🎯</div>
+            <h3>⚡ Dynamic Punch-Zoom</h3>
+            <p>Auto-zooms (1.12x) on high-energy punchlines and reactions, keeping viewers glued from second one.</p>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Studio Mastery Guide & Creator Blog Section (Integrated directly inside Home & Guide) -->
-    <section id="home-guide-section" class="home-guide-section" style="margin-top:36px;border-top:1.5px solid #e2e8f0;padding-top:28px;">
+    <!-- Dusk Deep Twilight Interactive 5-Step Showcase -->
+    <section class="dusk-steps-section" id="dusk-steps-showcase">
+      <div class="dusk-stars" aria-hidden="true"></div>
+      <div class="dusk-grain" aria-hidden="true"></div>
+      <div class="dusk-steps-inner">
+        <div class="dusk-steps-left">
+          <span class="dusk-night-eyebrow">ONE CLIP · FIVE PRECISION STEPS</span>
+          <h2>From 3-hour stream to 9:16 viral hit.</h2>
+          <div class="dusk-step-pills" role="tablist">
+            <button type="button" class="dusk-step-pill active" data-dusk-step="0"><span>01</span> Bring video or Live stream</button>
+            <button type="button" class="dusk-step-pill" data-dusk-step="1"><span>02</span> Lock 9:16, 1440p &amp; 11 Layouts</button>
+            <button type="button" class="dusk-step-pill" data-dusk-step="2"><span>03</span> Auto-detect Facecam &amp; Frame</button>
+            <button type="button" class="dusk-step-pill" data-dusk-step="3"><span>04</span> Burn Neon &amp; Hinglish Captions</button>
+            <button type="button" class="dusk-step-pill" data-dusk-step="4"><span>05</span> Blur Card, Phonk &amp; Google Drive</button>
+          </div>
+          <p id="dusk-step-desc" class="dusk-step-desc">Paste any Twitch VOD, live channel, or YouTube clip. Download full clips or only an exact From → To window in seconds.</p>
+        </div>
+
+        <div class="dusk-steps-stage" data-glow>
+          <div class="dusk-grain" aria-hidden="true"></div>
+          <div class="dusk-stage-head">
+            <span id="dusk-stage-kicker">STEP 01 · SOURCE &amp; LIVE ENGINE</span>
+            <strong id="dusk-stage-counter">01 / 05</strong>
+          </div>
+          <div class="dusk-stage-watermark" id="dusk-stage-num" aria-hidden="true">01</div>
+          <div class="dusk-stage-body">
+            <h3 id="dusk-stage-title">Twitch VOD, Kick, YouTube &amp; Real-Time Live Clipping</h3>
+            <p id="dusk-stage-copy">Track live chat hype velocity, watch creators automatically, or grab clean highlights in 1 click without downloading multi-hour recordings manually.</p>
+            <div class="dusk-stage-chips" id="dusk-stage-chips">
+              <span>Twitch / Kick / YT</span><span>Only a Part Trim</span><span>Live Clip Last 30s</span>
+            </div>
+            <button type="button" id="dusk-stage-cta" class="dusk-stage-btn" onclick="document.querySelector('[data-view=\'editor\']').click()">Open Step 01 in Studio →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dusk Creator Workflow Marquee -->
+    <section class="dusk-marquee-section" aria-label="Built for every short-form creator workflow">
+      <div class="dusk-marquee-track">
+        <div class="dusk-marquee-row">
+          <div class="dusk-mcard" data-glow><b>🎮 Valorant &amp; Apex Scrims</b><p>Face + gameplay split keeps your crosshair huge and your clutch reaction sharp at the top.</p></div>
+          <div class="dusk-mcard" data-glow><b>🔴 Live Chat Spike Clipper</b><p>Monitors live Twitch/YouTube chat velocity and auto-cuts 24s before &amp; 14s after W moments.</p></div>
+          <div class="dusk-mcard" data-glow><b>🗣 Hinglish Subtitles</b><p>Automatically turns Hindi voiceovers into punchy Roman Hinglish captions styled in GTA Glow.</p></div>
+          <div class="dusk-mcard" data-glow><b>☁ 1 TB / Jio Google Drive Sync</b><p>Clips upload directly into your private ClipCut Studio folder—viewable anytime inside My Clips.</p></div>
+          <div class="dusk-mcard" data-glow><b>🎵 Phonk &amp; Lo-Fi Auto Mix</b><p>Blend background beats cleanly under gameplay and commentary in Video Link &amp; Step 05.</p></div>
+          <div class="dusk-mcard" data-glow><b>🎮 Valorant &amp; Apex Scrims</b><p>Face + gameplay split keeps your crosshair huge and your clutch reaction sharp at the top.</p></div>
+          <div class="dusk-mcard" data-glow><b>🔴 Live Chat Spike Clipper</b><p>Monitors live Twitch/YouTube chat velocity and auto-cuts 24s before &amp; 14s after W moments.</p></div>
+          <div class="dusk-mcard" data-glow><b>🗣 Hinglish Subtitles</b><p>Automatically turns Hindi voiceovers into punchy Roman Hinglish captions styled in GTA Glow.</p></div>
+          <div class="dusk-mcard" data-glow><b>☁ 1 TB / Jio Google Drive Sync</b><p>Clips upload directly into your private ClipCut Studio folder—viewable anytime inside My Clips.</p></div>
+          <div class="dusk-mcard" data-glow><b>🎵 Phonk &amp; Lo-Fi Auto Mix</b><p>Blend background beats cleanly under gameplay and commentary in Video Link &amp; Step 05.</p></div>
+        </div>
+        <div class="dusk-marquee-row dusk-marquee-rev">
+          <div class="dusk-mcard" data-glow><b>✂ Equal 15s / 30s / 60s Parts</b><p>Turn hour-long podcasts or movies into numbered Part 1, Part 2 Shorts with custom badges.</p></div>
+          <div class="dusk-mcard" data-glow><b>🌀 11 Frame Layouts</b><p>Switch seamlessly between Blurred fill, 4 PiP corners, Circle facecam, and Side-by-side.</p></div>
+          <div class="dusk-mcard" data-glow><b>💎 1440p Lanczos Mastering</b><p>Bypass harsh platform compression with razor-sharp QHD upscaling and CQ18 encoding.</p></div>
+          <div class="dusk-mcard" data-glow><b>🔐 Zero Server Clutter</b><p>Optional auto-clean deletes temporary server files right after saving safely to your Drive.</p></div>
+          <div class="dusk-mcard" data-glow><b>📥 20-Link Batch Downloader</b><p>Queue full MP4s or 320 kbps MP3 audio tracks and jump straight into ClipCut Studio.</p></div>
+          <div class="dusk-mcard" data-glow><b>✂ Equal 15s / 30s / 60s Parts</b><p>Turn hour-long podcasts or movies into numbered Part 1, Part 2 Shorts with custom badges.</p></div>
+          <div class="dusk-mcard" data-glow><b>🌀 11 Frame Layouts</b><p>Switch seamlessly between Blurred fill, 4 PiP corners, Circle facecam, and Side-by-side.</p></div>
+          <div class="dusk-mcard" data-glow><b>💎 1440p Lanczos Mastering</b><p>Bypass harsh platform compression with razor-sharp QHD upscaling and CQ18 encoding.</p></div>
+          <div class="dusk-mcard" data-glow><b>🔐 Zero Server Clutter</b><p>Optional auto-clean deletes temporary server files right after saving safely to your Drive.</p></div>
+          <div class="dusk-mcard" data-glow><b>📥 20-Link Batch Downloader</b><p>Queue full MP4s or 320 kbps MP3 audio tracks and jump straight into ClipCut Studio.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Studio Mastery Guide & Creator Blog Section (Integrated inside Dusk Paper Sheet 2) -->
+    <div class="dusk-sheet-wrap dusk-sheet-lower">
+      <div class="dusk-sheet-tab dusk-tab-a" aria-hidden="true"></div>
+      <div class="dusk-sheet-tab dusk-tab-b" aria-hidden="true"></div>
+      <div class="dusk-sheet">
+        <section id="home-guide-section" class="home-guide-section" style="margin-top:0;border-top:none;padding-top:4px;">
       <div style="margin-bottom:20px;">
         <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:6px;">COMPLETE STUDIO GUIDE</span>
         <h2 style="font-size:24px;font-weight:800;color:#0f172a;margin:0;" id="i18n-guide-title">How Every ClipCut Tool Works · <em>Quick Guide</em></h2>
@@ -1664,26 +1847,51 @@
 
     </div>
 
-    <!-- FAQ Section -->
-    <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:28px;margin-top:28px;box-shadow:0 4px 20px rgba(0,0,0,0.03);">
-      <h3 style="margin:0 0 16px;font-size:18px;color:#0f172a;">Frequently Asked Questions (FAQ) &amp; Quick Troubleshooting</h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:20px;">
-        <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
-          <b style="display:block;margin-bottom:6px;color:#7c3aed;font-size:13px;">Q: Why does ClipCut Studio render faster than cloud tools?</b>
-          <p style="margin:0;font-size:12px;line-height:1.6;color:#64748b;">Because it renders directly on your computer's GPU hardware encoder (AMD AMF, NVIDIA NVENC, Intel QSV). No queuing, no cloud uploads, zero wait times.</p>
+      <!-- FAQ Section (Dusk Accordion) -->
+      <div class="dusk-faq-wrap">
+        <h3 style="margin:0 0 14px;font-size:20px;">Frequently Asked Questions (FAQ)</h3>
+        <div class="dusk-faq-list">
+          <details class="dusk-faq" open>
+            <summary>Why does ClipCut Studio render faster and sharper than basic clippers? <span class="dusk-faq-plus" aria-hidden="true">+</span></summary>
+            <p>ClipCut Studio uses Lanczos 1440p/4K scaling, CQ18 mastering, and hardware encoders (AMD AMF / NVIDIA NVENC / Intel QSV locally) so action frames never pixelate on YouTube Shorts or Instagram Reels.</p>
+          </details>
+          <details class="dusk-faq">
+            <summary>Which subtitle language works best for Indian gaming streams? <span class="dusk-faq-plus" aria-hidden="true">+</span></summary>
+            <p>Choose <b>Hinglish</b> in Step 04! Our local transliteration engine automatically turns Hindi voice speech into crisp Roman Hinglish captions animated in GTA Glow, Hormozi, or MrBeast styles.</p>
+          </details>
+          <details class="dusk-faq">
+            <summary>How does Personal Google Drive saving protect my clips? <span class="dusk-faq-plus" aria-hidden="true">+</span></summary>
+            <p>When you sign in via the left panel, ClipCut uses the minimal <code>drive.file</code> scope to save finished clips straight inside a dedicated <b>ClipCut Studio</b> folder in your own Google Drive—so you keep permanent access across phones and browsers while saving cloud server space.</p>
+          </details>
+          <details class="dusk-faq">
+            <summary>What video sources and formats are supported? <span class="dusk-faq-plus" aria-hidden="true">+</span></summary>
+            <p>Any YouTube video or live replay, Twitch VODs &amp; live streams, Kick streams, and local MP4, MOV, MKV, or WebM files across 5 aspect ratios (<code>9:16</code>, <code>1:1</code>, <code>4:5</code>, <code>3:4</code>, <code>16:9</code>).</p>
+          </details>
         </div>
-        <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
-          <b style="display:block;margin-bottom:6px;color:#7c3aed;font-size:13px;">Q: Which subtitle language should I choose for Indian streams?</b>
-          <p style="margin:0;font-size:12px;line-height:1.6;color:#64748b;">Choose <b>Hinglish</b>! Our local transliteration engine converts Devanagari Hindi speech into readable Roman Hinglish text automatically.</p>
-        </div>
-        <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
-          <b style="display:block;margin-bottom:6px;color:#7c3aed;font-size:13px;">Q: What video formats and platforms are supported?</b>
-          <p style="margin:0;font-size:12px;line-height:1.6;color:#64748b;">Any YouTube video or live stream, Twitch channels and VODs, Kick streams, and local MP4, MOV, MKV, or WebM files.</p>
-        </div>
+      </div>
+    </section>
       </div>
     </div>
 
-    </div>
+    <!-- Dusk Cosmic Horizon Footer Banner -->
+    <section class="dusk-horizon-footer">
+      <div class="dusk-stars" aria-hidden="true"></div>
+      <div class="dusk-grain" aria-hidden="true"></div>
+      <div class="dusk-horizon-top">
+        <div>
+          <span class="dusk-night-eyebrow">READY IN 2 MINUTES · ZERO WATERMARK</span>
+          <h2>Ready to clip your next viral moment?</h2>
+        </div>
+        <button type="button" class="dusk-light-cta dusk-roll-btn" onclick="document.querySelector('[data-view=\'editor\']').click()">
+          <span class="dusk-roll-wrap">
+            <span class="dusk-roll-a">⚡ Open ClipCut Studio →</span>
+            <span class="dusk-roll-b" aria-hidden="true">Launch Stream Editor →</span>
+          </span>
+        </button>
+      </div>
+      <div class="dusk-horizon-wordmark" aria-hidden="true">CLIPCUT</div>
+      <div class="dusk-horizon-planet" aria-hidden="true"></div>
+    </section>
   </section>
 
   <footer>
@@ -1780,7 +1988,7 @@
   </div>
 </div>
 
-<script src="/assets/app.js?v=20261212-drive1"></script>
+<script src="/assets/app.js?v=20261209-dusk-v1"></script>
 <script src="/assets/extras.js?v=20261209-clipcut-v6"></script>
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>
