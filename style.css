@@ -166,7 +166,7 @@ body.theme-matte-dark .back-home-btn,
 body.theme-matte-dark .library-heading button,
 body.theme-matte-dark #library-view button:not(.primary):not(.active),
 body.theme-matte-dark .export-bar button:not(.primary),
-body.theme-matte-dark button:not(.primary):not(.uv-primary-btn):not(.dl-action-gradient-btn):not(.active):not(.on):not(.nav):not(.sc-mode-tab):not(.s3-toggle-btn):not(.capsule-link) {
+body.theme-matte-dark button:not(.primary):not(.pro-primary):not(.pro-eye):not(.pro-forgot):not(.pro-foot-btn):not(.uv-primary-btn):not(.dl-action-gradient-btn):not(.active):not(.on):not(.nav):not(.sc-mode-tab):not(.s3-toggle-btn):not(.capsule-link) {
   background: #1e293b !important;
   border-color: #3b4b66 !important;
   color: #f1f5f9 !important;
@@ -3406,8 +3406,9 @@ body.theme-matte-dark .drive-quota-badge {
   color: var(--pro-muted);
 }
 .pro-field {
-  display: flex;
-  align-items: center;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
   height: 54px;
   padding: 0 16px;
   gap: 12px;
@@ -3417,6 +3418,7 @@ body.theme-matte-dark .drive-quota-badge {
   background: #ffffffeb;
   color: #7f8cab;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  box-sizing: border-box;
 }
 .pro-field:hover { border-color: #bcc6e2; }
 .pro-field:focus-within {
@@ -3424,25 +3426,40 @@ body.theme-matte-dark .drive-quota-badge {
   box-shadow: 0 0 0 4px #02eeff2e;
   color: var(--pro-navy);
 }
-.pro-field input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font-size: 15.5px;
-  color: var(--pro-navy);
+.pro-field .pro-ico {
+  flex-shrink: 0;
+  display: block;
+}
+.pro-field input,
+.pro-field input:focus {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 15.5px !important;
+  color: var(--pro-navy) !important;
 }
 .pro-eye {
+  flex-shrink: 0;
   margin-left: auto;
-  border: 0;
-  background: transparent;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
   color: #7f8cab;
   cursor: pointer;
   padding: 4px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
 }
+.pro-eye:hover { color: var(--pro-navy); }
 .pro-row-actions {
   display: flex;
   justify-content: flex-end;
@@ -3583,15 +3600,35 @@ body.theme-matte-dark .pro-glow {
   background: radial-gradient(circle, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.85) 36%, rgba(7, 11, 20, 0) 70%);
 }
 body.theme-matte-dark .pro-ring-base { stroke: rgba(148, 163, 184, 0.14); }
+body.theme-matte-dark .pro-mark-bg {
+  fill: #111827 !important;
+  stroke: rgba(2, 238, 255, 0.5) !important;
+  stroke-width: 1.5 !important;
+}
 body.theme-matte-dark .pro-join-pill,
 body.theme-matte-dark .pro-close-btn,
 body.theme-matte-dark .pro-field,
 body.theme-matte-dark .pro-soc {
-  background: rgba(17, 24, 39, 0.92);
-  border-color: #2c3548;
-  color: #f8fafc;
+  background: rgba(17, 24, 39, 0.92) !important;
+  border-color: #2c3548 !important;
+  color: #f8fafc !important;
 }
-body.theme-matte-dark .pro-primary { color: #000C35; }
+body.theme-matte-dark .pro-signin .pro-field input,
+body.theme-matte-dark .pro-signin .pro-field input:focus {
+  background: transparent !important;
+  color: #f8fafc !important;
+}
+body.theme-matte-dark .pro-signin .pro-primary {
+  background: #02EEFF !important;
+  color: #000C35 !important;
+  box-shadow: inset 0 1px #ffffffa6, inset 0 -2px #000c351f, 0 14px 28px -14px #00bed7e6 !important;
+}
+body.theme-matte-dark .pro-signin .pro-eye,
+body.theme-matte-dark .pro-signin .pro-forgot,
+body.theme-matte-dark .pro-signin .pro-foot-links button {
+  background: transparent !important;
+  color: #94a3b8 !important;
+}
 body.theme-matte-dark .pro-or::before,
 body.theme-matte-dark .pro-or::after { background: #1e293b; }
 
