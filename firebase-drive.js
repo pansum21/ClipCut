@@ -1,9 +1,13 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import {
   getAuth,
+  createUserWithEmailAndPassword,
   GoogleAuthProvider,
+  linkWithPopup,
   onAuthStateChanged,
   reauthenticateWithPopup,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
 } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
@@ -142,7 +146,12 @@ async function driveFetch(url, opts = {}, retryOnAuth = true) {
 }
 
 async function signIn() {
-  const result = await signInWithPopup(auth, makeProvider(false));
+  let result;
+  if (auth.currentUser && auth.currentUser.providerData?.every((p) => p.providerId !== 'google.com')) {
+    result = await linkWithPopup(auth.currentUser, makeProvider(false));
+  } else {
+    result = await signInWithPopup(auth, makeProvider(false));
+  }
   const cred = GoogleAuthProvider.credentialFromResult(result);
   currentUser = result.user;
   if (cred?.accessToken) {
@@ -151,13 +160,55 @@ async function signIn() {
     throw Error('Google Drive permission was not granted. Please allow Google Drive access.');
   }
   cachedFolderId = '';
+  closeAuthModal();
   renderAuthUI();
   await refreshDriveGallery(true);
   return currentUser;
 }
 
+let proMode = 'signin';
+function setProMsg(msg = '', isErr = false) {
+  const el = document.getElementById('pro-auth-msg');
+  if (!el) return;
+  el.hidden = !msg;
+  el.className = 'pro-auth-msg' + (isErr ? ' err' : '');
+  el.textContent = msg;
+}
+function syncProModeUI() {
+  const isUp = proMode === 'signup';
+  const title = document.getElementById('pro-auth-title');
+  const sub = document.getElementById('pro-auth-sub');
+  const joinLbl = document.getElementById('pro-join-label');
+  const swBtn = document.getElementById('pro-mode-switch');
+  const subLbl = document.getElementById('pro-submit-label');
+  const forgotBtn = document.getElementById('pro-forgot-btn');
+  if (title) title.textContent = isUp ? 'Create account.' : 'Welcome back.';
+  if (sub) sub.textContent = isUp ? 'Start clipping & save exports straight to your Drive.' : 'Your clips live safely in your own Google Drive.';
+  if (joinLbl) joinLbl.textContent = isUp ? 'Already have an account?' : 'New to ClipCut Studio?';
+  if (swBtn) swBtn.textContent = isUp ? 'Sign in →' : 'Create account →';
+  if (subLbl) subLbl.textContent = isUp ? 'Create account' : 'Sign in';
+  if (forgotBtn) forgotBtn.hidden = isUp;
+  setProMsg('');
+}
+function openAuthModal(mode = 'signin') {
+  proMode = mode === 'signup' ? 'signup' : 'signin';
+  syncProModeUI();
+  const ov = document.getElementById('pro-auth-overlay');
+  if (ov) {
+    ov.hidden = false;
+    setTimeout(() => document.getElementById('pro-email')?.focus(), 80);
+  }
+}
+function closeAuthModal() {
+  const ov = document.getElementById('pro-auth-overlay');
+  if (ov) ov.hidden = true;
+  setProMsg('');
+}
+
 async function reconnectDrive() {
-  if (!auth.currentUser) return signIn();
+  if (!auth.currentUser || auth.currentUser.providerData?.every((p) => p.providerId !== 'google.com')) {
+    return signIn();
+  }
   const result = await reauthenticateWithPopup(auth.currentUser, makeProvider(true));
   const cred = GoogleAuthProvider.credentialFromResult(result);
   currentUser = result.user;
@@ -571,8 +622,8 @@ function renderAuthUI() {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'side-google-btn';
-      btn.innerHTML = '<span class="g-dot">G</span> <span><b>Sign in with Google</b><small>Auto-save clips to your own Drive</small></span>';
-      btn.onclick = () => signIn().catch((e) => setStatusMsg(e.message));
+      btn.innerHTML = '<span class="g-dot">G</span> <span><b>Sign in / Create Account</b><small>Auto-save clips to your own Drive</small></span>';
+      btn.onclick = () => openAuthModal('signin');
       sideCard.append(btn);
     } else {
       const row = document.createElement('div');
@@ -645,7 +696,7 @@ function wireControls() {
   }
   const connBtn = document.getElementById('drive-connect-btn');
   if (connBtn) {
-    connBtn.onclick = () => signIn().catch((e) => setStatusMsg(e.message));
+    connBtn.onclick = () => openAuthModal('signin');
   }
   const refBtn = document.getElementById('drive-refresh-btn');
   if (refBtn) {
@@ -654,6 +705,82 @@ function wireControls() {
   const recBtn = document.getElementById('drive-reconnect-btn');
   if (recBtn) {
     recBtn.onclick = () => reconnectDrive().catch((e) => setStatusMsg(e.message));
+  }
+
+  // Pro Sign In Animation modal events
+  const ov = document.getElementById('pro-auth-overlay');
+  const closeBtn = document.getElementById('pro-auth-close');
+  const backBtn = document.getElementById('pro-back-studio');
+  const modeBtn = document.getElementById('pro-mode-switch');
+  const eyeBtn = document.getElementById('pro-eye-btn');
+  const forgotBtn = document.getElementById('pro-forgot-btn');
+  const googleBtn = document.getElementById('pro-google-btn');
+  const submitBtn = document.getElementById('pro-submit-btn');
+  const form = document.getElementById('pro-auth-form');
+
+  if (closeBtn) closeBtn.onclick = closeAuthModal;
+  if (backBtn) backBtn.onclick = closeAuthModal;
+  if (modeBtn) modeBtn.onclick = () => { proMode = proMode === 'signin' ? 'signup' : 'signin'; syncProModeUI(); };
+  if (eyeBtn) {
+    eyeBtn.onclick = () => {
+      const p = document.getElementById('pro-pass');
+      if (p) p.type = p.type === 'password' ? 'text' : 'password';
+    };
+  }
+  if (forgotBtn) {
+    forgotBtn.onclick = async () => {
+      const email = document.getElementById('pro-email')?.value?.trim();
+      if (!email) { setProMsg('Enter your email address first to reset password.', true); return; }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        setProMsg('✓ Password reset email sent to ' + email);
+      } catch (e) { setProMsg(e.message, true); }
+    };
+  }
+  if (googleBtn) {
+    googleBtn.onclick = async () => {
+      googleBtn.disabled = true;
+      setProMsg('Opening Google Sign-In & Drive permission…');
+      try { await signIn(); } catch (e) { setProMsg(e.message, true); } finally { googleBtn.disabled = false; }
+    };
+  }
+  if (form) {
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('pro-email')?.value?.trim() || '';
+      const pass = document.getElementById('pro-pass')?.value || '';
+      if (!email || pass.length < 6) { setProMsg('Enter a valid email and 6+ character password.', true); return; }
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        if (proMode === 'signup') {
+          await createUserWithEmailAndPassword(auth, email, pass);
+          setProMsg('✓ Account created! Click "Continue with Google" in My Clips whenever you want to link Drive.');
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+          setProMsg('✓ Signed in!');
+        }
+        setTimeout(closeAuthModal, 550);
+      } catch (err) {
+        setProMsg(err.message, true);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    };
+  }
+  if (ov) {
+    const rings = ov.querySelector('.pro-rings');
+    ov.addEventListener('pointermove', (ev) => {
+      if (!rings) return;
+      const dx = (ev.clientX / window.innerWidth - 0.5) * -28;
+      const dy = (ev.clientY / window.innerHeight - 0.5) * -28;
+      rings.style.setProperty('--tx', dx.toFixed(1) + 'px');
+      rings.style.setProperty('--ty', dy.toFixed(1) + 'px');
+    });
+    if (submitBtn) {
+      submitBtn.addEventListener('mouseenter', () => ov.classList.add('is-hovering'));
+      submitBtn.addEventListener('mouseleave', () => ov.classList.remove('is-hovering'));
+    }
+    window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !ov.hidden) closeAuthModal(); });
   }
 }
 
@@ -677,6 +804,8 @@ renderAuthUI();
 renderDriveGallery();
 
 window.ClipCutDrive = {
+  openAuthModal,
+  closeAuthModal,
   signIn,
   reconnectDrive,
   signOut: signOutUser,

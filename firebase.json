@@ -1,6 +1,7 @@
 {
   "auth": {
     "providers": {
+      "emailPassword": true,
       "googleSignIn": {
         "oAuthBrandDisplayName": "ClipCut Studio",
         "supportEmail": "suprimesumit@gmail.com",
