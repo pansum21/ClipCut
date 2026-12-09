@@ -562,50 +562,8 @@ async function refreshDriveGallery(silent = false) {
 }
 
 function renderAuthUI() {
-  const hdrChip = document.getElementById('header-auth-chip');
   const sideCard = document.getElementById('auth-sidebar-card');
   const connected = hasValidToken();
-
-  if (hdrChip) {
-    hdrChip.replaceChildren();
-    if (!currentUser) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.id = 'google-signin-btn';
-      btn.className = 'google-auth-btn';
-      btn.innerHTML = '<span class="g-dot">G</span> <span>Sign in · Save to Your Drive</span>';
-      btn.onclick = () => signIn().catch((e) => setStatusMsg(e.message));
-      hdrChip.append(btn);
-    } else {
-      const pill = document.createElement('div');
-      pill.className = 'auth-user-pill';
-      if (currentUser.photoURL) {
-        const img = document.createElement('img');
-        img.src = currentUser.photoURL;
-        img.alt = currentUser.displayName || 'User';
-        img.referrerPolicy = 'no-referrer';
-        pill.append(img);
-      }
-      const txt = document.createElement('span');
-      txt.textContent = (currentUser.displayName || currentUser.email || 'Signed in') + (connected ? ' · ☁ Drive On' : ' · Reconnect Drive');
-      pill.append(txt);
-      if (!connected) {
-        const rec = document.createElement('button');
-        rec.type = 'button';
-        rec.className = 'auth-mini-btn';
-        rec.textContent = 'Reconnect';
-        rec.onclick = () => reconnectDrive().catch((e) => setStatusMsg(e.message));
-        pill.append(rec);
-      }
-      const out = document.createElement('button');
-      out.type = 'button';
-      out.className = 'auth-mini-btn';
-      out.textContent = 'Sign out';
-      out.onclick = () => signOutUser().catch((e) => setStatusMsg(e.message));
-      pill.append(out);
-      hdrChip.append(pill);
-    }
-  }
 
   if (sideCard) {
     sideCard.replaceChildren();
