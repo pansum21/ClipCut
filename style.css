@@ -4707,6 +4707,21 @@ body.theme-matte-dark .dusk-topbar-inner {
   overflow-y: auto;
 }
 .dusk-top-links.open { display: flex; }
+.dusk-top-links .theme-switch,
+.dusk-top-links .lang-switch {
+  width: 100% !important;
+  box-sizing: border-box;
+}
+.dusk-top-links .lang-switch {
+  display: flex;
+  gap: 4px;
+}
+.dusk-top-links .lang-switch button {
+  flex: 1;
+}
+.dusk-top-links .theme-switch .theme-dropdown {
+  width: 100%;
+}
 body.theme-dusk-night .dusk-top-links,
 body.theme-matte-dark .dusk-top-links {
   background: rgba(15,14,38,0.96);
