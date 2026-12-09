@@ -75,6 +75,13 @@ def probe(p):
  return {'w':v['width'],'h':v['height'],'duration':float(j['format']['duration'])}
 @app.get('/')
 def home():return HTMLResponse((ROOT/'index.html').read_text(encoding='utf-8'))
+@app.get('/link-downloader')
+@app.get('/downloader.html')
+def link_downloader_page():return HTMLResponse((ROOT/'downloader.html').read_text(encoding='utf-8'))
+@app.get('/robots.txt')
+def robots_txt():return FileResponse(ROOT/'robots.txt',media_type='text/plain')
+@app.get('/sitemap.xml')
+def sitemap_xml():return FileResponse(ROOT/'sitemap.xml',media_type='application/xml')
 attach(app,DATA,state,probe)
 @app.get('/layouts')
 def native_layouts(top:float=.32,aspect:str='vertical',resolution:int=1080):
@@ -158,7 +165,7 @@ def assets(name:str):
  if name == 'pansum_upi_qr.jpg':return FileResponse(ROOT/'assets'/'pansum_upi_qr.jpg',media_type='image/jpeg')
  if name == 'pansum_logo.svg':return FileResponse(ROOT/'assets'/'pansum_logo.svg',media_type='image/svg+xml')
  if (ROOT/'assets'/name).is_file():return FileResponse(ROOT/'assets'/name)
- if name in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js','firebase-drive.js') and (ROOT/name).is_file():return FileResponse(ROOT/name)
+ if name in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js','firebase-drive.js','downloader-page.js') and (ROOT/name).is_file():return FileResponse(ROOT/name)
  raise HTTPException(404)
 @app.get('/text/{id}/{kind}')
 def text_file(id:str,kind:str):

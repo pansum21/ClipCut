@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://clipcut-ochre.vercel.app/sitemap.xml

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Free Video &amp; MP3 Link Downloader — YouTube, Twitch, Kick &amp; Reels | ClipCut Studio</title>
+  <meta name="description" content="Download full 4K, 1080p, 720p MP4 videos or 320 kbps MP3 audio from YouTube, Twitch VODs, Kick streams, Instagram Reels, and public links free. Single link &amp; 20-link batch saver with zero watermarks.">
+  <meta name="keywords" content="video link downloader, youtube mp4 downloader 4k, twitch vod downloader, mp3 320kbps downloader, clipcut studio downloader, free online video downloader">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://clipcut-ochre.vercel.app/link-downloader">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Free 4K Video &amp; 320kbps MP3 Link Downloader | ClipCut Studio">
+  <meta property="og:description" content="Save full MP4 videos (4K/1080p/720p) or crystal-clear MP3 audio (320 kbps) from YouTube, Twitch, Kick, and public links—or send straight to ClipCut Shorts Studio.">
+  <meta property="og:url" content="https://clipcut-ochre.vercel.app/link-downloader">
+  <meta property="og:image" content="https://clipcut-ochre.vercel.app/assets/clipcut_logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ClipCut Universal Video &amp; MP3 Link Downloader">
+  <meta name="twitter:description" content="Single link &amp; 20-link batch MP4/MP3 downloader for creators. Free, fast, zero watermark.">
+
+  <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
+  <link rel="stylesheet" href="/assets/style.css?v=20261209-wide-v1">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "ClipCut Universal Link Downloader",
+    "url": "https://clipcut-ochre.vercel.app/link-downloader",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web, Windows, macOS, Linux",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Free single and 20-link batch MP4 (up to 4K) and MP3 (320 kbps) downloader for YouTube, Twitch, Kick, and social links."
+  }
+  </script>
+</head>
+<body class="theme-dusk-day">
+
+<nav class="dusk-topbar" aria-label="Main navigation">
+  <div class="dusk-topbar-inner">
+    <a class="brand-top-pill" href="/">
+      <img src="/assets/clipcut_logo.png" alt="ClipCut Studio Logo">
+      <span><b>CLIPCUT</b> <small class="brand-studio-badge">Studio</small></span>
+    </a>
+
+    <div class="dusk-top-links">
+      <a class="nav" href="/?view=home" style="text-decoration:none;">🏠 Home</a>
+      <a class="nav" href="/?view=editor" style="text-decoration:none;">🎮 Stream Clipping</a>
+      <a class="nav" href="/?view=normal" style="text-decoration:none;">🔗 Video Link</a>
+      <a class="nav" href="/?view=upload" style="text-decoration:none;">📤 Your Video</a>
+      <a class="nav active" href="/link-downloader" style="text-decoration:none;">📥 Link Downloader</a>
+      <a class="nav" href="/?view=guide" style="text-decoration:none;">📖 Guide</a>
+      <a class="nav" href="/?view=library" style="text-decoration:none;">▦ My clips</a>
+    </div>
+
+    <div class="dusk-top-right">
+      <div class="theme-switch dusk-theme-pill">
+        <select id="bg-theme-select" class="theme-dropdown" aria-label="Theme">
+          <option value="dusk-day" selected>🌅 Dusk Day</option>
+          <option value="dusk-night">🌌 Dusk Night</option>
+          <option value="plain-slate">Plain Slate</option>
+          <option value="pure-white">Pure White</option>
+          <option value="warm-neutral">Warm Neutral</option>
+          <option value="matte-dark">Matte Dark</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <header class="dusk-hero-sky" style="padding:28px 26px 34px;margin-bottom:24px;">
+    <div class="dusk-sky-clouds" aria-hidden="true">
+      <span class="dusk-cloud dusk-cloud-1"></span>
+      <span class="dusk-cloud dusk-cloud-2"></span>
+    </div>
+    <div class="dusk-stars" aria-hidden="true"></div>
+    <div class="dusk-grain" aria-hidden="true"></div>
+    <div class="hero-center dusk-hero-center" style="margin-top:0;">
+      <div class="eyebrow">FREE UNIVERSAL MEDIA SAVER</div>
+      <h1 class="dusk-hero-h1" style="font-size:clamp(2rem,4.5vw,3.3rem);margin:10px 0;">Download 4K MP4 &amp;<br><em>320 kbps MP3 Links</em></h1>
+      <p style="max-width:60ch;">Paste any public link from YouTube, Twitch VODs, Kick, Instagram Reels, or X. Save directly to your device or batch-download 20 URLs together.</p>
+    </div>
+  </header>
+
+  <section class="panel downloader-panel" style="max-width:960px;margin:0 auto 28px;">
+    <div style="display:flex;gap:12px;margin-bottom:20px;border-bottom:2px solid #e2e8f0;padding-bottom:12px;">
+      <button type="button" id="dl-tab-single" class="active">🔗 Single Link</button>
+      <button type="button" id="dl-tab-batch">📋 Batch Multi-Link (up to 20)</button>
+    </div>
+
+    <div id="dl-single-container">
+      <div class="dl-url-box" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+        <input id="dl-url-input" type="url" placeholder="Paste YouTube, Twitch, Kick, or social video link..." style="flex:1;min-width:240px;padding:14px 18px;font-size:15px;border-radius:12px;border:1.5px solid #cbd5e1;outline:none;">
+        <button class="primary" id="dl-fetch-btn" type="button" style="padding:14px 24px;font-size:15px;font-weight:700;border-radius:12px;white-space:nowrap;">🔍 Fetch Video</button>
+      </div>
+
+      <div id="dl-status-banner" style="display:none;padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:14px;font-weight:600;"></div>
+
+      <div id="dl-preview-card" style="display:none;border:1.5px solid #e2e8f0;border-radius:18px;padding:22px;margin-bottom:24px;">
+        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;">
+          <div style="position:relative;width:260px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0f172a;flex-shrink:0;">
+            <img id="dl-thumb" src="/assets/clipcut_logo.png" alt="Video thumbnail" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <span id="dl-duration-badge" style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.85);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;">–:–</span>
+          </div>
+          <div style="flex:1;min-width:260px;">
+            <h2 id="dl-title" style="font-size:18px;font-weight:800;line-height:1.35;margin:0 0 8px;">Video Title</h2>
+            <div style="font-size:13px;display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;" class="muted">
+              <span>👤 <b id="dl-uploader">Channel</b></span>
+              <span>👁 <span id="dl-views"></span></span>
+            </div>
+
+            <div style="margin-bottom:16px;">
+              <label style="display:block;font-size:12px;font-weight:800;margin-bottom:8px;">DOWNLOAD TYPE</label>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" id="dl-mode-video" class="dl-mode-pill active">📹 Video + Audio (MP4)</button>
+                <button type="button" id="dl-mode-audio" class="dl-mode-pill">🎵 Audio Only (MP3)</button>
+              </div>
+            </div>
+
+            <div id="dl-video-quality-wrap" style="margin-bottom:20px;">
+              <label for="dl-video-quality" style="display:block;font-size:12px;font-weight:800;margin-bottom:8px;">VIDEO RESOLUTION / QUALITY</label>
+              <select id="dl-video-quality" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:14px;font-weight:600;">
+                <option value="best" selected>🌟 Best Available (4K / 1080p)</option>
+                <option value="1080">1080p Full HD</option>
+                <option value="720">720p HD (Fast)</option>
+                <option value="480">480p SD</option>
+                <option value="360">360p Compact</option>
+              </select>
+            </div>
+
+            <div id="dl-audio-quality-wrap" style="display:none;margin-bottom:20px;">
+              <label for="dl-audio-quality" style="display:block;font-size:12px;font-weight:800;margin-bottom:8px;">AUDIO BITRATE (MP3)</label>
+              <select id="dl-audio-quality" style="width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:14px;font-weight:600;">
+                <option value="320" selected>🎧 320 kbps Studio MP3</option>
+                <option value="256">256 kbps MP3</option>
+                <option value="192">192 kbps MP3</option>
+                <option value="128">128 kbps MP3</option>
+              </select>
+            </div>
+
+            <button id="dl-start-btn" type="button" class="dl-action-gradient-btn" style="width:100%;padding:15px 22px;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;">
+              ⬇ Download Media Now
+            </button>
+
+            <div id="dl-progress-box" style="display:none;margin-top:16px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px;">
+                <span id="dl-progress-status">Downloading...</span>
+                <span id="dl-progress-percent">0%</span>
+              </div>
+              <div style="width:100%;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+                <div id="dl-progress-bar" style="width:5%;height:100%;background:linear-gradient(90deg,#2d46ee,#7436ff);transition:width 0.3s ease;"></div>
+              </div>
+            </div>
+
+            <div id="dl-ready-box" style="display:none;margin-top:20px;padding:18px;background:#ecfdf5;border:2px solid #6ee7b7;border-radius:16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;color:#065f46;font-weight:800;font-size:15px;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+                <span>✓ Download Prepared Successfully!</span>
+                <small id="dl-file-size" style="font-weight:700;color:#047857;background:#d1fae5;padding:3px 10px;border-radius:6px;">– MB</small>
+              </div>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <a id="dl-direct-link" href="#" download="" style="flex:1.2;min-width:200px;text-align:center;padding:14px 20px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border-radius:12px;font-weight:800;font-size:15px;text-decoration:none;">⬇ Save File Now</a>
+                <button id="dl-send-studio-btn" type="button" style="flex:1;min-width:180px;padding:14px 20px;background:linear-gradient(135deg,#7c3aed,#2d46ee);color:#fff;border:none;border-radius:12px;font-weight:800;font-size:14.5px;cursor:pointer;">🚀 Cut into Shorts in Studio →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="dl-batch-container" style="display:none;">
+      <p class="muted" style="margin-bottom:10px;">Paste up to 20 URLs (one link per line):</p>
+      <textarea id="dl-batch-textarea" rows="5" placeholder="https://www.youtube.com/watch?v=...&#10;https://www.twitch.tv/videos/..." style="width:100%;padding:14px;border-radius:12px;border:1.5px solid #cbd5e1;font-family:monospace;font-size:13px;margin-bottom:14px;"></textarea>
+      <div style="display:flex;gap:14px;margin-bottom:16px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:200px;">
+          <label for="dl-batch-mode" style="display:block;font-size:12px;font-weight:800;margin-bottom:6px;">BATCH FORMAT</label>
+          <select id="dl-batch-mode" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #cbd5e1;font-weight:600;">
+            <option value="video">📹 Video + Audio (MP4)</option>
+            <option value="audio">🎵 Audio Only (MP3)</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <label for="dl-batch-quality" style="display:block;font-size:12px;font-weight:800;margin-bottom:6px;">QUALITY TARGET</label>
+          <select id="dl-batch-quality" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #cbd5e1;font-weight:600;">
+            <option value="best">🌟 Best Available (1080p / 4K)</option>
+            <option value="720">720p HD</option>
+            <option value="480">480p SD</option>
+            <option value="320">🎧 320 kbps MP3</option>
+          </select>
+        </div>
+      </div>
+      <button id="dl-batch-start-btn" type="button" class="primary" style="width:100%;padding:14px 20px;border-radius:12px;font-size:16px;font-weight:800;">⬇ Start Batch Download</button>
+      <div id="dl-batch-queue-wrap" style="display:none;margin-top:16px;">
+        <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Queue Status (<span id="dl-batch-count">0</span> items)</h3>
+        <div id="dl-batch-items-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEO Info & FAQ Block -->
+  <section class="panel" style="max-width:960px;margin:0 auto 28px;">
+    <h2 style="margin:0 0 12px;font-size:20px;">Why Use ClipCut Universal Link Downloader?</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:18px;">
+      <div><b>4K / 1080p MP4 Downloads</b><p class="muted">Save crisp MP4 files with H.264/AAC compatibility for phone galleries and video editors.</p></div>
+      <div><b>320 kbps Studio MP3</b><p class="muted">Extract high-bitrate audio directly from podcasts, streams, and music videos.</p></div>
+      <div><b>20-Link Batch Queue</b><p class="muted">Drop up to 20 URLs at once and save each video or audio file cleanly without popups.</p></div>
+    </div>
+    <div class="dusk-faq-list">
+      <details class="dusk-faq" open>
+        <summary>Can I convert downloaded videos directly into 9:16 Shorts or Reels? <span class="dusk-faq-plus">+</span></summary>
+        <p>Yes! After downloading, click <b>Cut into Shorts in Studio →</b> to split facecam &amp; gameplay, burn GTA/Hormozi captions, and save straight to your Google Drive.</p>
+      </details>
+      <details class="dusk-faq">
+        <summary>Which platforms work with ClipCut Link Downloader? <span class="dusk-faq-plus">+</span></summary>
+        <p>YouTube, Twitch VODs &amp; clips, Kick streams, and supported public social links.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer class="dusk-site-footer" style="max-width:960px;margin:0 auto;">
+    <span><b>CLIPCUT STUDIO</b> · Universal Video &amp; MP3 Link Downloader</span>
+    <span class="dusk-footer-links">
+      <a href="/">Home &amp; Studio</a>
+      <a href="/?view=guide">Guide</a>
+      <a href="https://github.com/pansum21/ClipCut" target="_blank" rel="noopener">GitHub</a>
+    </span>
+  </footer>
+</main>
+
+<script src="/assets/downloader-page.js?v=20261209-wide-v1"></script>
+</body>
+</html>

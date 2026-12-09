@@ -622,7 +622,8 @@ function renderAuthUI() {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'side-google-btn';
-      btn.innerHTML = '<span class="g-dot">G</span> <span><b>Sign in / Create Account</b><small>Auto-save clips to your own Drive</small></span>';
+      btn.innerHTML = '<span class="g-dot">G</span> <span><b>Sign in</b></span>';
+      btn.title = 'Sign in with Google or Email · Save clips to your own Google Drive';
       btn.onclick = () => openAuthModal('signin');
       sideCard.append(btn);
     } else {
@@ -639,41 +640,37 @@ function renderAuthUI() {
       }
       const info = document.createElement('div');
       const nm = document.createElement('b');
-      nm.textContent = currentUser.displayName || 'Google Account';
-      const em = document.createElement('small');
-      em.textContent = currentUser.email || '';
-      info.append(nm, em);
+      nm.textContent = (currentUser.displayName || currentUser.email || 'Account').split(' ')[0];
+      const st = document.createElement('small');
+      st.className = connected ? 'side-drive-ok' : 'side-drive-warn';
+      st.textContent = connected ? '☁ Drive On' : '⚠ Link Drive';
+      info.append(nm, st);
       top.append(info);
-
-      const stateLine = document.createElement('div');
-      stateLine.className = connected ? 'side-drive-ok' : 'side-drive-warn';
-      stateLine.textContent = connected
-        ? '☁ Your Google Drive connected'
-        : '⚠ Drive permission expired';
 
       const acts = document.createElement('div');
       acts.className = 'side-auth-actions';
       if (!connected) {
         const rec = document.createElement('button');
         rec.type = 'button';
-        rec.textContent = 'Reconnect Drive';
+        rec.textContent = 'Connect';
         rec.onclick = () => reconnectDrive().catch((e) => setStatusMsg(e.message));
         acts.append(rec);
       }
       const viewDrv = document.createElement('button');
       viewDrv.type = 'button';
-      viewDrv.textContent = 'My Drive Clips';
+      viewDrv.textContent = 'Drive';
       viewDrv.onclick = () => {
         document.querySelector('[data-view="library"]')?.click();
         refreshDriveGallery(true);
       };
       const out = document.createElement('button');
       out.type = 'button';
-      out.textContent = 'Sign out';
+      out.textContent = 'Out';
+      out.title = 'Sign out';
       out.onclick = () => signOutUser().catch((e) => setStatusMsg(e.message));
       acts.append(viewDrv, out);
 
-      row.append(top, stateLine, acts);
+      row.append(top, acts);
       sideCard.append(row);
     }
   }

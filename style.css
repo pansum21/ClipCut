@@ -985,9 +985,9 @@ body.theme-matte-dark .side-report small {
    ========================================================================== */
 
 main {
-  margin-left: 240px;
-  padding: 28px 36px 60px;
-  max-width: 1560px;
+  margin: 0 auto;
+  padding: 16px 28px 60px;
+  max-width: 1360px;
   position: relative;
   z-index: 1;
 }
@@ -4635,6 +4635,223 @@ body.theme-dusk-night .dusk-dark-cta, body.theme-matte-dark .dusk-dark-cta {
 @media (max-width: 780px) {
   .dusk-float-card { display: none; }
 }
+
+/* ==========================================================================
+   FULL-WIDTH DUSK TOP NAVBAR (No Left Sidebar) + CENTER DEVICE LOGO EMBLEM
+   ========================================================================== */
+.dusk-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  width: 100%;
+  padding: 10px 24px 0;
+}
+.dusk-topbar-inner {
+  max-width: 1304px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(135, 152, 247, 0.34);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 32px -12px rgba(45, 70, 238, 0.2);
+}
+body.theme-dusk-night .dusk-topbar-inner,
+body.theme-matte-dark .dusk-topbar-inner {
+  background: rgba(15, 14, 38, 0.88);
+  border-color: rgba(160, 140, 255, 0.28);
+  box-shadow: 0 12px 34px rgba(4, 5, 26, 0.55);
+}
+.brand-top-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+  flex-shrink: 0;
+}
+.brand-top-pill img {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: block;
+}
+.brand-top-pill span { font-size: 14px; font-weight: 800; letter-spacing: 0.01em; }
+.dusk-top-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.dusk-top-links .nav {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 6px 11px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--text-sub, #334155);
+}
+.dusk-top-links .nav:hover {
+  background: rgba(116, 54, 255, 0.09) !important;
+}
+.dusk-top-links .nav.active {
+  background: linear-gradient(135deg, #2d46ee, #7436ff) !important;
+  color: #ffffff !important;
+}
+body.theme-dusk-night .dusk-top-links .nav,
+body.theme-matte-dark .dusk-top-links .nav { color: #cbd5e1 !important; }
+body.theme-dusk-night .dusk-top-links .nav.active,
+body.theme-matte-dark .dusk-top-links .nav.active { color: #ffffff !important; }
+.dusk-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.dusk-theme-pill { display: inline-flex; align-items: center; gap: 4px; }
+.dusk-theme-pill .theme-dropdown {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #0f0f1a;
+  cursor: pointer;
+}
+.auth-topbar-slot .side-google-btn {
+  width: auto !important;
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+  gap: 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.auth-topbar-slot .side-auth-logged {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+}
+.auth-topbar-slot .side-auth-top { gap: 6px; }
+.auth-topbar-slot .side-auth-top img { width: 22px; height: 22px; }
+.auth-topbar-slot .side-drive-ok,
+.auth-topbar-slot .side-drive-warn { margin: 0 !important; font-size: 10px; }
+.auth-topbar-slot .side-auth-actions { gap: 4px; flex-wrap: nowrap; }
+.auth-topbar-slot .side-auth-actions button { padding: 3px 8px; border-radius: 999px; font-size: 10.5px; }
+
+.dusk-mobile-nav-btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f0f1a;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Centered ClipCut Studio Emblem inside Hero Device Frame (Zero Overlap) */
+.dusk-device-brand {
+  position: relative;
+  z-index: 4;
+  margin: auto 0;
+  padding: 14px 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+.dusk-device-brand img {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: block;
+  box-shadow: 0 8px 24px rgba(116, 54, 255, 0.48);
+}
+.dusk-device-brand-name {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  line-height: 1.15;
+}
+.dusk-device-brand small {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(230, 196, 251, 0.95);
+  line-height: 1.2;
+}
+
+.dusk-site-footer {
+  margin-top: 28px;
+  padding: 18px 8px 10px;
+  border-top: 1px solid rgba(135, 152, 247, 0.25);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-muted, #64748b);
+}
+.dusk-footer-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.dusk-footer-links a { color: inherit; font-weight: 700; text-decoration: none; }
+.dusk-footer-links a:hover { text-decoration: underline; }
+.side-report-inline {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: transparent;
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 1140px) {
+  .dusk-topbar-inner { border-radius: 22px; flex-wrap: wrap; }
+  .dusk-mobile-nav-btn { display: inline-flex; align-items: center; justify-content: center; margin-left: auto; }
+  .dusk-top-links {
+    display: none;
+    width: 100%;
+    order: 4;
+    padding-top: 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .dusk-top-links.open { display: flex; }
+  .dusk-top-right { order: 3; width: 100%; justify-content: flex-end; }
+}
+@media (max-width: 640px) {
+  .dusk-topbar { padding: 8px 10px 0; }
+  main { padding: 12px 14px 44px; }
+}
+
 @media (max-width: 640px) {
   .dusk-bento-grid { grid-template-columns: 1fr; }
   #home-view header.dusk-hero-sky { padding: 16px 16px 54px; }

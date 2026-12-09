@@ -76,3 +76,7 @@ __pycache__/
 !firebase-drive.js
 !firebase.json
 !.firebaserc
+!downloader.html
+!downloader-page.js
+!robots.txt
+!sitemap.xml

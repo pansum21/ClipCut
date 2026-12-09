@@ -6,36 +6,49 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ClipCut Studio · AI Viral Clip Engine</title>
   <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
-  <link rel="stylesheet" href="/assets/style.css?v=20261209-dusk-v2">
+  <link rel="stylesheet" href="/assets/style.css?v=20261209-wide-v1">
 </head>
 <body>
 
-<aside class="sidebar">
-  <a class="brand" href="/">
-    <div class="brand-icon">
-      <img src="/assets/clipcut_logo.png" alt="ClipCut Studio Logo" style="width:100%;height:100%;display:block;border-radius:10px;">
+<nav class="dusk-topbar" aria-label="Main navigation">
+  <div class="dusk-topbar-inner">
+    <a class="brand-top-pill" href="/" onclick="document.querySelector('[data-view=\'home\']')?.click();return false;">
+      <img src="/assets/clipcut_logo.png" alt="ClipCut Studio Logo">
+      <span><b>CLIPCUT</b> <small class="brand-studio-badge">Studio</small></span>
+    </a>
+
+    <button id="dusk-mobile-nav-btn" type="button" class="dusk-mobile-nav-btn" aria-label="Toggle menu" aria-expanded="false">☰</button>
+
+    <div class="dusk-top-links" id="dusk-top-links">
+      <button class="nav active" data-view="home" id="i18n-nav-home">🏠 Home</button>
+      <button class="nav" data-view="editor" id="i18n-nav-editor">🎮 Stream Clipping</button>
+      <button class="nav" data-view="normal" id="i18n-nav-normal">🔗 Video Link</button>
+      <button class="nav" data-view="upload" id="i18n-nav-upload">📤 Your Video</button>
+      <button class="nav" data-view="downloader" id="i18n-nav-downloader">📥 Link Downloader</button>
+      <button class="nav" data-view="guide" id="i18n-nav-guide">📖 Guide</button>
+      <button class="nav" data-view="library" id="i18n-nav-library">▦ My clips <span id="library-count">0</span></button>
     </div>
-    <div style="line-height:1.2;">
-      <span style="font-weight:900;letter-spacing:0.02em;">CLIPCUT</span> <small class="brand-studio-badge">Studio</small>
-      <small id="i18n-brand-sub" style="display:block;">AI VIRAL CLIP ENGINE</small>
+
+    <div class="dusk-top-right">
+      <div class="theme-switch dusk-theme-pill">
+        <label for="bg-theme-select" style="display:inline-flex;flex-direction:row;align-items:center;gap:4px;white-space:nowrap;font-size:11.5px;font-weight:700;margin:0;">🎨 <span id="i18n-bg-lbl" style="display:none;">Theme:</span></label>
+        <select id="bg-theme-select" class="theme-dropdown" aria-label="Theme">
+          <option value="dusk-day" id="opt-theme-dusk-day" selected>🌅 Dusk Day</option>
+          <option value="dusk-night" id="opt-theme-dusk-night">🌌 Dusk Night</option>
+          <option value="plain-slate" id="opt-theme-slate">Plain Slate</option>
+          <option value="pure-white" id="opt-theme-white">Pure White</option>
+          <option value="warm-neutral" id="opt-theme-warm">Warm Neutral</option>
+          <option value="matte-dark" id="opt-theme-dark">Matte Dark</option>
+        </select>
+      </div>
+      <div class="lang-switch">
+        <button id="lang-en" type="button" class="active">EN</button>
+        <button id="lang-hi" type="button">हिंदी</button>
+      </div>
+      <div id="auth-sidebar-card" class="auth-topbar-slot"></div>
     </div>
-  </a>
-  <div class="nav-label" id="i18n-nav-ws">WORKSPACE</div>
-  <button class="nav active" data-view="home" id="i18n-nav-home">🏠 &nbsp; Home &amp; Guide</button>
-  <button class="nav" data-view="editor" id="i18n-nav-editor">🎮 &nbsp; Stream Clipping</button>
-  <button class="nav" data-view="normal" id="i18n-nav-normal">🔗 &nbsp; Video Link Clipping</button>
-  <button class="nav" data-view="upload" id="i18n-nav-upload">📤 &nbsp; Your Video Clipping</button>
-  <button class="nav" data-view="downloader" id="i18n-nav-downloader">📥 &nbsp; Link Downloader</button>
-  <button class="nav" data-view="library" id="i18n-nav-library">▦ &nbsp; My clips <span id="library-count">0</span></button>
-  <button class="nav" data-view="guide" id="i18n-nav-guide" style="display:none;">📖 &nbsp; Studio Guide &amp; Blog</button>
-  <div id="auth-sidebar-card" class="auth-sidebar-card"></div>
-  <button class="side-report" id="report-side" type="button">⚑ <span id="i18n-report-btn">Report a problem</span><small id="i18n-report-sub">Submit feedback or issue report</small></button>
-  
-  <div class="signature">
-    <span id="i18n-sig-title">BUILT FOR THE NEXT VIRAL HIT.</span>
-    <small>by <a href="https://www.instagram.com/PANDEY_SUMIT21/" target="_blank" rel="noopener" style="color:inherit;display:inline-flex;align-items:center;gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg> <b>Sumit Pandey (PANSUM)</b></a> · <a href="https://github.com/pansum21/ClipCut" target="_blank" rel="noopener" style="color:inherit">open-source</a></small>
   </div>
-</aside>
+</nav>
 
 <main>
   <!-- HOME / OVERVIEW VIEW -->
@@ -48,25 +61,6 @@
       </div>
       <div class="dusk-stars" aria-hidden="true"></div>
       <div class="dusk-grain" aria-hidden="true"></div>
-
-      <div class="header-top-bar" style="display:flex;justify-content:flex-end;align-items:center;gap:10px;position:relative;z-index:4;flex-wrap:wrap;">
-        <button id="dusk-mode-btn" type="button" class="dusk-toggle-circle" title="Switch Dusk Day / Dusk Night" aria-label="Switch Dusk Day or Night mode">🌙</button>
-        <div class="theme-switch dusk-theme-pill" style="display:inline-flex;align-items:center;gap:6px;">
-          <label for="bg-theme-select" style="display:inline-flex;flex-direction:row;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:700;margin:0;">🎨 <span id="i18n-bg-lbl">Theme:</span></label>
-          <select id="bg-theme-select" class="theme-dropdown" style="padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;color:#0f0f1a;cursor:pointer;outline:none;">
-            <option value="dusk-day" id="opt-theme-dusk-day" selected>🌅 Dusk Day</option>
-            <option value="dusk-night" id="opt-theme-dusk-night">🌌 Dusk Night</option>
-            <option value="plain-slate" id="opt-theme-slate">Plain Slate</option>
-            <option value="pure-white" id="opt-theme-white">Pure White</option>
-            <option value="warm-neutral" id="opt-theme-warm">Warm Neutral</option>
-            <option value="matte-dark" id="opt-theme-dark">Matte Dark</option>
-          </select>
-        </div>
-        <div class="lang-switch">
-          <button id="lang-en" type="button" class="active">EN</button>
-          <button id="lang-hi" type="button">हिंदी</button>
-        </div>
-      </div>
 
       <div class="hero-center dusk-hero-center">
         <div class="eyebrow dusk-enter" id="i18n-eyebrow">CLIPCUT STUDIO · DUSK EDITION</div>
@@ -95,10 +89,11 @@
               <span>9:16 SHORTS</span>
               <span class="dusk-live-dot">● LIVE ENGINE</span>
             </div>
-            <div class="dusk-device-cam">
-              <span>FACECAM · AUTO SPLIT</span>
+            <div class="dusk-device-brand">
+              <img src="/assets/clipcut_logo.png" alt="ClipCut Studio Logo">
+              <strong>ClipCut Studio</strong>
+              <small>Auto Facecam · 11 Layouts</small>
             </div>
-            <div class="dusk-device-orb" aria-hidden="true"></div>
             <div class="dusk-device-sub">"INSANE CLUTCH!! 🔥"</div>
             <div class="dusk-device-bot">
               <span>1440p Lanczos · H.264</span>
@@ -140,7 +135,8 @@
             Follow @PANDEY_SUMIT21
           </a>
           <button class="capsule don" id="donate">♥ Support via UPI / Dodo</button>
-          <button class="capsule" type="button" onclick="document.getElementById('home-guide-section').scrollIntoView({behavior:'smooth'})">📖 <span id="i18n-hero-guide-btn">Studio Guide &amp; Option Manual ↓</span></button>
+          <button class="capsule" type="button" onclick="document.querySelector('[data-view=\'guide\']')?.click()">📖 <span id="i18n-hero-guide-btn">Studio Guide &amp; Option Manual →</span></button>
+          <a class="capsule" href="/link-downloader">📥 Link Downloader Page ↗</a>
         </div>
       </div>
 
@@ -245,25 +241,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Detailed Home Overview Features -->
-        <div class="dusk-overview-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:18px;margin:28px 0 0;">
-          <div class="dusk-overview-card" data-glow>
-            <div style="font-size:24px;margin-bottom:8px;">⚡</div>
-            <h3>1-Click AI Virality Engine</h3>
-            <p>Feed any long YouTube URL, Twitch VOD, or local MP4. Analyzes speech energy, chat hype, and camera action automatically.</p>
-          </div>
-          <div class="dusk-overview-card" data-glow>
-            <div style="font-size:24px;margin-bottom:8px;">💎</div>
-            <h3>1440p (2K QHD) &amp; 4K Lanczos</h3>
-            <p>Never post blurry clips again. Lanczos filtering and CQ18 mastering unlock sharp VP09 / AV01 quality on Shorts and Reels.</p>
-          </div>
-          <div class="dusk-overview-card" data-glow>
-            <div style="font-size:24px;margin-bottom:8px;">🎯</div>
-            <h3>⚡ Dynamic Punch-Zoom</h3>
-            <p>Auto-zooms (1.12x) on high-energy punchlines and reactions, keeping viewers glued from second one.</p>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -334,186 +311,32 @@
       </div>
     </section>
 
-    <!-- Studio Mastery Guide & Creator Blog Section (Integrated inside Dusk Paper Sheet 2) -->
+    <!-- Home FAQ Section inside Dusk Paper Sheet 2 -->
     <div class="dusk-sheet-wrap dusk-sheet-lower">
       <div class="dusk-sheet-tab dusk-tab-a" aria-hidden="true"></div>
       <div class="dusk-sheet-tab dusk-tab-b" aria-hidden="true"></div>
       <div class="dusk-sheet">
-        <section id="home-guide-section" class="home-guide-section" style="margin-top:0;border-top:none;padding-top:4px;">
-      <div style="margin-bottom:20px;">
-        <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:6px;">COMPLETE STUDIO GUIDE</span>
-        <h2 style="font-size:24px;font-weight:800;color:#0f172a;margin:0;" id="i18n-guide-title">How Every ClipCut Tool Works · <em>Quick Guide</em></h2>
-        <p class="muted" style="margin:4px 0 0;font-size:14px;" id="i18n-guide-desc">Pick the exact tool for your job — Live/Gaming Stream links, Normal Video/Movie links, Device MP4 uploads, or Full Downloads.</p>
-      </div>
-
-      <!-- Clear 4-Tool Directory Grid -->
-      <div class="tool-guide-grid">
-        <article class="tool-guide-card">
-          <div class="tg-head"><span class="tg-badge tg-purple">1 · STREAMERS &amp; LIVE</span><b>🎮 Stream Clipping</b></div>
-          <p id="i18n-tg-1-desc">For Twitch, Kick, and YouTube Gaming streams (both recorded replay links and live broadcasts). Auto-splits Facecam + Gameplay (11 layouts), tracks chat spikes, and auto-watches Creators.</p>
-          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'editor\']').click()">Open Stream Clipping →</button>
-        </article>
-        <article class="tool-guide-card">
-          <div class="tg-head"><span class="tg-badge tg-blue">2 · MOVIES &amp; VIDEOS</span><b>🔗 Video Link Clipping</b></div>
-          <p id="i18n-tg-2-desc">Paste any normal YouTube link, 1-hour+ movie, podcast, or vlog. Cut fast equal parts (15s/30s/60s) or AI viral highlights from any start timestamp with custom background &amp; clean subtitles.</p>
-          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'normal\']').click()">Open Video Link Clipping →</button>
-        </article>
-        <article class="tool-guide-card">
-          <div class="tg-head"><span class="tg-badge tg-emerald">3 · OWN VIDEO FILES</span><b>📤 Your Video Clipping</b></div>
-          <p id="i18n-tg-3-desc">Upload MP4, MOV, or MKV directly from your phone or PC (no URL needed). Add your own background photo &amp; brand logo watermark, cut shorts, or send straight into Facecam Split Studio.</p>
-          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'upload\']').click()">Open Your Video Clipping →</button>
-        </article>
-        <article class="tool-guide-card">
-          <div class="tg-head"><span class="tg-badge tg-amber">4 · FULL MEDIA SAVE</span><b>📥 Link Downloader</b></div>
-          <p id="i18n-tg-4-desc">Save full MP4 video (up to 4K/1080p/480p) or MP3 audio (320 kbps) from YouTube, Twitch, Kick, and public links, or batch-download multiple URLs together.</p>
-          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'downloader\']').click()">Open Link Downloader →</button>
-        </article>
-      </div>
-
-      <div class="guide-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(340px, 1fr));gap:20px;">
-        <!-- Article 1: 5-step workflow -->
-        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-          <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:10px;">STEP-BY-STEP WORKFLOW</span>
-          <h3 style="margin:0 0 10px;font-size:16px;color:#0f172a;">1 · The 5-Step Viral Engine Architecture</h3>
-          <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:12px;">Why does ClipCut Studio follow this exact sequence? Because professional short-form mastering requires a strict dependency flow:</p>
-          <ul style="font-size:12px;line-height:1.75;color:#334155;padding-left:18px;margin:0 0 12px;">
-            <li><b>01 Bring video:</b> Input your YouTube/Twitch link or raw video. Extracts video metadata and speech tracks in 5s.</li>
-            <li><b>02 Format:</b> Lock your canvas (9:16 Shorts / 1:1 / 16:9) and set high-clarity <b>1440p (2K)</b> with Lanczos filters.</li>
-            <li><b>03 Framing:</b> Split streamers: camera box on face, gameplay box on action.</li>
-            <li><b>04 Voice &amp; Subs:</b> Auto-transcribe into GTA Glow, Hormozi, or MrBeast pop captions.</li>
-            <li><b>05 Style &amp; Extras:</b> Background padding, branding watermark logo, and outro ribbon.</li>
-          </ul>
-          <div style="background:#f8fafc;padding:10px 14px;border-radius:10px;border-left:4px solid #7c3aed;font-size:12px;color:#64748b;">
-            💡 <b>Casual Users:</b> Just paste the link and click <b>⚡ Make clips</b> in Step 01 to do all 5 steps in 1-click!
-          </div>
-        </article>
-
-        <!-- Article 2: 1440p -->
-        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-          <span style="display:inline-block;padding:3px 10px;background:#e0f2fe;color:#0284c7;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:10px;">VIDEO ENGINEERING</span>
-          <h3 style="margin:0 0 10px;font-size:16px;color:#0f172a;">2 · 1440p (2K QHD) &amp; 4K Lanczos Mastering</h3>
-          <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:12px;">Why do 1080p clips look blurry on YouTube Shorts and Instagram? Because platforms aggressively re-compress low-resolution uploads.</p>
-          <ul style="font-size:12px;line-height:1.75;color:#334155;padding-left:18px;margin:0 0 12px;">
-            <li><b>The YouTube Codec Secret:</b> Videos uploaded at 1440p+ receive the premium <code>VP09 / AV01</code> codec instead of generic <code>AVC1</code>.</li>
-            <li><b>Lanczos Sinc Filter:</b> Up-scales pixel grids smoothly without blur or fuzzy edge artifacts.</li>
-            <li><b>Constant Quality 18 (CQ 18):</b> Master-grade high bitrate encoding guarantees zero compression macro-blocking on gaming action.</li>
-          </ul>
-          <div style="background:#f0fdf4;padding:10px 14px;border-radius:10px;border-left:4px solid #22c55e;font-size:12px;color:#166534;">
-            🚀 <b>Hardware Accelerated:</b> Renders on your local AMD / NVIDIA GPU in under 4 seconds!
-          </div>
-        </article>
-
-        <!-- Article 3: Chat Spike -->
-        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-          <span style="display:inline-block;padding:3px 10px;background:#fef3c7;color:#d97706;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:10px;">STREAMER SPECIALTY</span>
-          <h3 style="margin:0 0 10px;font-size:16px;color:#0f172a;">3 · Live Chat Spike Detection &amp; ⚡ Punch-Zoom</h3>
-          <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:12px;">How does ClipCut Studio identify viral moments from 3-hour Twitch / YouTube streams automatically?</p>
-          <ul style="font-size:12px;line-height:1.75;color:#334155;padding-left:18px;margin:0 0 12px;">
-            <li><b>Chat Velocity Monitoring:</b> When chat spikes (e.g. "LOL", "OMG", "W", "CLIP IT"), it automatically cuts 24s before and 14s after the spike.</li>
-            <li><b>Dynamic Punch-Zoom:</b> When sound energy rises, a 1.12x punch zoom activates to pull the viewer's focus right into the streamer's reaction.</li>
-            <li><b>Motion + Explosion Cues:</b> Optical flow sensors detect sudden flashes, boss battles, or victory screens.</li>
-          </ul>
-          <div style="background:#fffbeb;padding:10px 14px;border-radius:10px;border-left:4px solid #f59e0b;font-size:12px;color:#92400e;">
-            🎮 <b>Compatible:</b> Twitch, Kick, and YouTube Gaming livestreams.
-          </div>
-        </article>
-
-        <!-- Article 4: Auto-Posting -->
-        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-          <span style="display:inline-block;padding:3px 10px;background:#fce7f3;color:#db2777;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:10px;">AUTO-POSTING AUTOMATION</span>
-          <h3 style="margin:0 0 10px;font-size:16px;color:#0f172a;">4 · YouTube Shorts &amp; Instagram Reels Auto-Publishing</h3>
-          <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:12px;">Can your exported clips publish directly to your social channels automatically? Yes! Here is the architecture:</p>
-          <ul style="font-size:12px;line-height:1.75;color:#334155;padding-left:18px;margin:0 0 12px;">
-            <li><b>YouTube Data API v3:</b> Secure OAuth2 token connection uploads completed vertical MP4s directly as YouTube Shorts with tags and title.</li>
-            <li><b>Meta Graph API:</b> Uploads video to Instagram Reels container via Content Publishing API without phone apps.</li>
-            <li><b>TikTok Content API:</b> Direct post integration publishes to TikTok Creator accounts.</li>
-          </ul>
-          <div style="background:#fdf2f8;padding:10px 14px;border-radius:10px;border-left:4px solid #ec4899;font-size:12px;color:#9d174d;">
-            ⚙ <b>Local Security:</b> Tokens stay stored exclusively on your own computer in encrypted JSON.
-          </div>
-        </article>
-
-        <!-- Article 5: Streamer Split -->
-        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-          <span style="display:inline-block;padding:3px 10px;background:#f3e8ff;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:10px;">CREATOR MASTERCLASS</span>
-          <h3 style="margin:0 0 10px;font-size:16px;color:#0f172a;">5 · Streamer Split: Facecam &amp; Gameplay Alignment</h3>
-          <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:12px;">The human brain focuses on facial expressions within 150 milliseconds of watching a vertical video.</p>
-          <ul style="font-size:12px;line-height:1.75;color:#334155;padding-left:18px;margin:0 0 12px;">
-            <li><b>Rule of Facecam Placement:</b> Keep the camera box in the upper 32% of the screen. Viewers' thumbs won't cover it.</li>
-            <li><b>Gameplay Crop:</b> Center the primary HUD, crosshair, or action center so the viewer immediately understands the context.</li>
-            <li><b>Audio Ducking:</b> Gameplay audio is automatically ducked by 4dB whenever the streamer speaks, keeping voices crystal-clear.</li>
-          </ul>
-          <div style="background:#faf5ff;padding:10px 14px;border-radius:10px;border-left:4px solid #a855f7;font-size:12px;color:#6b21a8;">
-            🎯 <b>Pre-configured:</b> Choose from 6 ready-to-use presets (TL, TR, BL, BR, BC, or None).
-          </div>
-        </article>
-      </div>
-
-      <!-- Complete Option-by-Option Studio Reference -->
-      <div style="margin-top:26px;background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 18px rgba(0,0,0,0.03);">
-        <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:8px;">COMPLETE OPTION MANUAL · EVERY CONTROL EXPLAINED</span>
-        <h3 style="margin:0 0 14px;font-size:18px;color:#0f172a;">Every Tool, Setting, Shortcut &amp; Button in ClipCut Studio</h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:16px;font-size:12px;line-height:1.7;color:#334155;">
-          <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
-            <b style="display:block;font-size:13.5px;color:#6d28d9;margin-bottom:6px;">🎮 Stream Clipping · Step 01 (Source, Live &amp; Automation)</b>
-            <ul style="padding-left:16px;margin:0;">
-              <li><b>Stream Replay / VOD:</b> Paste Twitch VOD, Twitch clip, Kick VOD, or YouTube Live replay. Use <b>Get preview ↗</b> to inspect frames first, or <b>⚡ Make clips</b> for 1-click AI auto-clipping.</li>
-              <li><b>Only a part / YouTube blocked:</b> Download just a custom <code>From → To</code> window on multi-hour streams, or select your browser cookies if YouTube prompts bot check.</li>
-              <li><b>Live Stream (Real-Time):</b> Paste an active Twitch/Kick/YouTube Live link. Set <b>Clip length</b> (10s/20s/30s/Auto 38s), <b>Hook text</b> (AI/Title/Custom), toggle live captions, watch the <b>🔥 Chat hype meter</b>, and click <b>✂ Clip the last 30 s now</b> anytime.</li>
-              <li><b>Creators Auto-Watch:</b> Add streamers once; ClipCut polls every minute and auto-records + clips chat spikes whenever they go live.</li>
-              <li><b>Queue, 🤖 Long stream AI &amp; ☁ Cloud AI:</b> Batch-queue links, split 2h+ transcripts into parts for any external AI chatbot, or connect Groq/OpenRouter/Gemini keys for faster highlight titles.</li>
-            </ul>
-          </div>
-          <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
-            <b style="display:block;font-size:13.5px;color:#0284c7;margin-bottom:6px;">📐 Stream Clipping · Step 02 (Formats, 11 Layouts &amp; AI Filters)</b>
-            <ul style="padding-left:16px;margin:0;">
-              <li><b>5 Output Formats:</b> <code>9:16</code> Shorts/Reels, <code>1:1</code> Square, <code>4:5</code> Feed, <code>3:4</code> Portrait, <code>16:9</code> YouTube Widescreen.</li>
-              <li><b>Quality &amp; Speed:</b> Resolution (<code>720p / 1080p / 1440p / 4K</code>), FPS (<code>Original / 24 / 30 / 60</code>), Mode (<code>Fast</code> vs <code>Deep</code>), <b>Moment mix</b> (Balanced / Action / Dialogue), and <b>Focus topic / must-mention / exclude phrases</b>.</li>
-              <li><b>11 Layouts:</b> <code>Face + gameplay</code> (cam top), <code>Gameplay + face</code> (cam bottom), <code>Blurred fill</code>, <code>Fill screen</code>, <code>Gameplay only</code>, 4 corner <code>PiP</code> overlays (TL/TR/BL/BR), <code>Circle camera</code> (top-center round cam), and <code>Side by side</code> (columns).</li>
-              <li><b>⚡ Punch-Zoom &amp; Cam Detect:</b> 1.12x zoom on energetic peaks; use 6 corner presets, <b>🔎 Find my facecam</b>, or auto-detect on Make clips.</li>
-            </ul>
-          </div>
-          <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
-            <b style="display:block;font-size:13.5px;color:#059669;margin-bottom:6px;">🎯 Step 03 (Framing) &amp; ✍ Step 04 (Captions, Fonts &amp; Hooks)</b>
-            <ul style="padding-left:16px;margin:0;">
-              <li><b>Step 03 Framing:</b> Draw pink <b>Facecam</b> and cyan <b>Gameplay</b> boxes directly on source frames, switch view modes, save/load layouts, tune <b>Face size (20–50%)</b>, adjust <b>Facecam look</b> (Contrast, Brightness, Colour, Clarity), and toggle <b>Platform safe zones</b>. Shortcuts: <code>I</code> = In point, <code>O</code> = Out point, <code>Space</code> = Play/Pause.</li>
-              <li><b>Step 04 Fonts &amp; Subtitles:</b> Pick 5 styles (<code>Cyan Glow</code>, <code>Bold Green</code>, <code>White &amp; Cyan</code>, <code>Yellow &amp; Orange</code>, <code>Clean White</code>), 6 animations (<code>Highlight</code>, <code>Pop-in</code>, <code>Pop-in line</code>, <code>One by one</code>, <code>Build up</code>, <code>Full line</code>), <b>50+ languages + Hinglish</b>, custom font/colours/profiles, SRT/ASS/VTT import, word timing shift, and 4 <b>Opening hook</b> styles (<code>Impact</code>, <code>Cyber glow</code>, <code>Banner bar</code>, <code>Classic box</code>).</li>
-            </ul>
-          </div>
-          <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
-            <b style="display:block;font-size:13.5px;color:#d97706;margin-bottom:6px;">✨ Step 05 (Extras, Music) + Other Studio Tools &amp; Cloud</b>
-            <ul style="padding-left:16px;margin:0;">
-              <li><b>Step 05 Style &amp; Music:</b> Social card <b>Templates</b> (<code>X light / X dark / TikTok hook / Breaking news</code>), <b>Background</b> (<code>Blur / Colour / Gradient / Image</code> + Padding &amp; Rounded corners), <b>Logo watermark</b> (4 corners, size, opacity), <b>Credit line</b>, animated <b>Outro ribbon</b>, and uploaded <b>🎵 Music track</b> with volume &amp; end-riser mix.</li>
-              <li><b>Video Link Clipping &amp; Your Video Clipping:</b> Dedicated link-cutter &amp; resumable MP4 uploader featuring Equal Slices / AI Highlights, custom <code>hr:min:sec</code> timer, <b>🏷 Show "Part 1, Part 2..."</b> toggle, custom background &amp; logo preview, and built-in <b>🎵 Viral Background Music</b> (Lo-Fi, Phonk, Ambient).</li>
-              <li><b>Link Downloader &amp; My Clips:</b> Single/Batch (20 links) MP4/MP3 saver + Launch to Studio. Sign in with <b>Google</b> to auto-save clips directly into <b>your own Google Drive</b> (<code>ClipCut Studio</code> folder) and view/play them permanently in <b>My Clips → Google Drive</b>. Server copies auto-expire in <b>48h</b> (live countdown), while <b>Backblaze B2 (9 GB)</b> &amp; <b>Restore from cloud</b> provide fallback recovery. Switch <b>4 UI Themes</b> &amp; <b>EN/HI</b> anytime at the top-right.</li>
-            </ul>
+        <div class="dusk-faq-wrap" style="margin-top:0;">
+          <h3 style="margin:0 0 14px;font-size:20px;">Frequently Asked Questions (FAQ)</h3>
+          <div class="dusk-faq-list">
+            <details class="dusk-faq" open>
+              <summary>Why does ClipCut Studio render faster and sharper than basic clippers? <span class="dusk-faq-plus" aria-hidden="true">+</span></summary>
+              <p>ClipCut Studio uses Lanczos 1440p/4K scaling, CQ18 mastering, and hardware encoders (AMD AMF / NVIDIA NVENC / Intel QSV locally) so action frames never pixelate on YouTube Shorts or Instagram Reels.</p>
+            </details>
+            <details class="dusk-faq">
+              <summary>Which subtitle language works best for Indian gaming streams? <span class="dusk-faq-plus" aria-hidden="true">+</span></summary>
+              <p>Choose <b>Hinglish</b> in Step 04! Our local transliteration engine automatically turns Hindi voice speech into crisp Roman Hinglish captions animated in GTA Glow, Hormozi, or MrBeast styles.</p>
+            </details>
+            <details class="dusk-faq">
+              <summary>How does Personal Google Drive saving protect my clips? <span class="dusk-faq-plus" aria-hidden="true">+</span></summary>
+              <p>When you sign in via the top bar, ClipCut uses the minimal <code>drive.file</code> scope to save finished clips straight inside a dedicated <b>ClipCut Studio</b> folder in your own Google Drive—so you keep permanent access across phones and browsers while saving cloud server space.</p>
+            </details>
+            <details class="dusk-faq">
+              <summary>What video sources and formats are supported? <span class="dusk-faq-plus" aria-hidden="true">+</span></summary>
+              <p>Any YouTube video or live replay, Twitch VODs &amp; live streams, Kick streams, and local MP4, MOV, MKV, or WebM files across 5 aspect ratios (<code>9:16</code>, <code>1:1</code>, <code>4:5</code>, <code>3:4</code>, <code>16:9</code>).</p>
+            </details>
           </div>
         </div>
-      </div>
-
-      <!-- FAQ Section (Dusk Accordion inside Home & Guide) -->
-      <div class="dusk-faq-wrap">
-        <h3 style="margin:0 0 14px;font-size:20px;">Frequently Asked Questions (FAQ)</h3>
-        <div class="dusk-faq-list">
-          <details class="dusk-faq" open>
-            <summary>Why does ClipCut Studio render faster and sharper than basic clippers? <span class="dusk-faq-plus" aria-hidden="true">+</span></summary>
-            <p>ClipCut Studio uses Lanczos 1440p/4K scaling, CQ18 mastering, and hardware encoders (AMD AMF / NVIDIA NVENC / Intel QSV locally) so action frames never pixelate on YouTube Shorts or Instagram Reels.</p>
-          </details>
-          <details class="dusk-faq">
-            <summary>Which subtitle language works best for Indian gaming streams? <span class="dusk-faq-plus" aria-hidden="true">+</span></summary>
-            <p>Choose <b>Hinglish</b> in Step 04! Our local transliteration engine automatically turns Hindi voice speech into crisp Roman Hinglish captions animated in GTA Glow, Hormozi, or MrBeast styles.</p>
-          </details>
-          <details class="dusk-faq">
-            <summary>How does Personal Google Drive saving protect my clips? <span class="dusk-faq-plus" aria-hidden="true">+</span></summary>
-            <p>When you sign in via the left panel, ClipCut uses the minimal <code>drive.file</code> scope to save finished clips straight inside a dedicated <b>ClipCut Studio</b> folder in your own Google Drive—so you keep permanent access across phones and browsers while saving cloud server space.</p>
-          </details>
-          <details class="dusk-faq">
-            <summary>What video sources and formats are supported? <span class="dusk-faq-plus" aria-hidden="true">+</span></summary>
-            <p>Any YouTube video or live replay, Twitch VODs &amp; live streams, Kick streams, and local MP4, MOV, MKV, or WebM files across 5 aspect ratios (<code>9:16</code>, <code>1:1</code>, <code>4:5</code>, <code>3:4</code>, <code>16:9</code>).</p>
-          </details>
-        </div>
-      </div>
-    </section>
       </div>
     </div>
 
@@ -1788,113 +1611,102 @@
     <div id="library" class="library-grid"></div>
   </section>
 
-  <!-- STUDIO GUIDE & BLOG VIEW -->
+  <!-- STUDIO GUIDE & COMPLETE OPTION MANUAL VIEW (Separate Page) -->
   <section id="guide-view" hidden>
     <section class="library-heading">
-      <h2 id="i18n-guide-title">Studio Mastery Guide &amp; <em>Creator Blog</em></h2>
+      <h2 id="i18n-guide-title">How Every ClipCut Tool Works · <em>Complete Studio Guide</em></h2>
+      <button type="button" onclick="document.querySelector('[data-view=\'editor\']')?.click()">Open Stream Clipping →</button>
     </section>
-    <p class="muted" id="i18n-guide-desc">Every single step, viral clipping technique, and automation architecture explained in plain detail.</p>
+    <p class="muted" id="i18n-guide-desc">Every single tool, workflow step, layout, caption font, shortcut &amp; cloud setting explained cleanly.</p>
 
-    <div class="guide-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(360px, 1fr));gap:20px;margin-top:24px;">
-      
-      <!-- Article 1 -->
-      <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-        <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">STEP-BY-STEP WORKFLOW</span>
-        <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">1 · The 5-Step Viral Engine Architecture</h3>
-        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">Why does ClipCut Studio follow this exact sequence? Because professional short-form mastering requires a strict dependency flow:</p>
-        <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
-          <li><b>01 Bring video:</b> Input your YouTube/Twitch link or raw video. Extracts video metadata and speech tracks in 5s.</li>
-          <li><b>02 Format:</b> Lock your canvas (9:16 Shorts / 1:1 / 16:9) and set high-clarity <b>1440p (2K)</b> with Lanczos filters.</li>
-          <li><b>03 Framing:</b> Split streamers: camera box on face, gameplay box on action.</li>
-          <li><b>04 Voice &amp; Subs:</b> Auto-transcribe into GTA Glow, Hormozi, or MrBeast pop captions.</li>
-          <li><b>05 Style &amp; Extras:</b> Background padding, branding watermark logo, and outro ribbon.</li>
-        </ul>
-        <div style="background:#f8fafc;padding:10px 14px;border-radius:10px;border-left:4px solid #7c3aed;font-size:12px;color:#64748b;">
-          💡 <b>Casual Users:</b> Just paste the link and click <b>⚡ Make clips</b> in Step 01 to do all 5 steps in 1-click!
+    <section id="home-guide-section" class="home-guide-section" style="margin-top:16px;border-top:none;padding-top:0;">
+      <div class="tool-guide-grid">
+        <article class="tool-guide-card">
+          <div class="tg-head"><span class="tg-badge tg-purple">1 · STREAMERS &amp; LIVE</span><b>🎮 Stream Clipping</b></div>
+          <p id="i18n-tg-1-desc">For Twitch, Kick, and YouTube Gaming streams (both recorded replay links and live broadcasts). Auto-splits Facecam + Gameplay (11 layouts), tracks chat spikes, and auto-watches Creators.</p>
+          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'editor\']').click()">Open Stream Clipping →</button>
+        </article>
+        <article class="tool-guide-card">
+          <div class="tg-head"><span class="tg-badge tg-blue">2 · MOVIES &amp; VIDEOS</span><b>🔗 Video Link Clipping</b></div>
+          <p id="i18n-tg-2-desc">Paste any normal YouTube link, 1-hour+ movie, podcast, or vlog. Cut fast equal parts (15s/30s/60s) or AI viral highlights from any start timestamp with custom background &amp; clean subtitles.</p>
+          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'normal\']').click()">Open Video Link Clipping →</button>
+        </article>
+        <article class="tool-guide-card">
+          <div class="tg-head"><span class="tg-badge tg-emerald">3 · OWN VIDEO FILES</span><b>📤 Your Video Clipping</b></div>
+          <p id="i18n-tg-3-desc">Upload MP4, MOV, or MKV directly from your phone or PC (no URL needed). Add your own background photo &amp; brand logo watermark, cut shorts, or send straight into Facecam Split Studio.</p>
+          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'upload\']').click()">Open Your Video Clipping →</button>
+        </article>
+        <article class="tool-guide-card">
+          <div class="tg-head"><span class="tg-badge tg-amber">4 · FULL MEDIA SAVE</span><b>📥 Link Downloader</b></div>
+          <p id="i18n-tg-4-desc">Save full MP4 video (up to 4K/1080p/480p) or MP3 audio (320 kbps) from YouTube, Twitch, Kick, and public links, or batch-download multiple URLs together.</p>
+          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'downloader\']').click()">Open Link Downloader →</button>
+        </article>
+      </div>
+
+      <!-- Complete Option-by-Option Studio Reference -->
+      <div style="margin-top:22px;background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 18px rgba(0,0,0,0.03);">
+        <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:8px;">COMPLETE OPTION MANUAL · EVERY CONTROL EXPLAINED</span>
+        <h3 style="margin:0 0 14px;font-size:18px;color:#0f172a;">Every Tool, Setting, Shortcut &amp; Button in ClipCut Studio</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:16px;font-size:12px;line-height:1.7;color:#334155;">
+          <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
+            <b style="display:block;font-size:13.5px;color:#6d28d9;margin-bottom:6px;">🎮 Stream Clipping · Step 01 (Source, Live &amp; Automation)</b>
+            <ul style="padding-left:16px;margin:0;">
+              <li><b>Stream Replay / VOD:</b> Paste Twitch VOD, Twitch clip, Kick VOD, or YouTube Live replay. Use <b>Get preview ↗</b> to inspect frames first, or <b>⚡ Make clips</b> for 1-click AI auto-clipping.</li>
+              <li><b>Only a part / YouTube blocked:</b> Download just a custom <code>From → To</code> window on multi-hour streams, or select your browser cookies if YouTube prompts bot check.</li>
+              <li><b>Live Stream (Real-Time):</b> Paste an active Twitch/Kick/YouTube Live link. Set <b>Clip length</b> (10s/20s/30s/Auto 38s), <b>Hook text</b> (AI/Title/Custom), toggle live captions, watch the <b>🔥 Chat hype meter</b>, and click <b>✂ Clip the last 30 s now</b> anytime.</li>
+              <li><b>Creators Auto-Watch:</b> Add streamers once; ClipCut polls every minute and auto-records + clips chat spikes whenever they go live.</li>
+              <li><b>Queue, 🤖 Long stream AI &amp; ☁ Cloud AI:</b> Batch-queue links, split 2h+ transcripts into parts for any external AI chatbot, or connect Groq/OpenRouter/Gemini keys for faster highlight titles.</li>
+            </ul>
+          </div>
+          <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
+            <b style="display:block;font-size:13.5px;color:#0284c7;margin-bottom:6px;">📐 Stream Clipping · Step 02 (Formats, 11 Layouts &amp; AI Filters)</b>
+            <ul style="padding-left:16px;margin:0;">
+              <li><b>5 Output Formats:</b> <code>9:16</code> Shorts/Reels, <code>1:1</code> Square, <code>4:5</code> Feed, <code>3:4</code> Portrait, <code>16:9</code> YouTube Widescreen.</li>
+              <li><b>Quality &amp; Speed:</b> Resolution (<code>720p / 1080p / 1440p / 4K</code>), FPS (<code>Original / 24 / 30 / 60</code>), Mode (<code>Fast</code> vs <code>Deep</code>), <b>Moment mix</b> (Balanced / Action / Dialogue), and <b>Focus topic / must-mention / exclude phrases</b>.</li>
+              <li><b>11 Layouts:</b> <code>Face + gameplay</code> (cam top), <code>Gameplay + face</code> (cam bottom), <code>Blurred fill</code>, <code>Fill screen</code>, <code>Gameplay only</code>, 4 corner <code>PiP</code> overlays (TL/TR/BL/BR), <code>Circle camera</code> (top-center round cam), and <code>Side by side</code> (columns).</li>
+              <li><b>⚡ Punch-Zoom &amp; Cam Detect:</b> 1.12x zoom on energetic peaks; use 6 corner presets, <b>🔎 Find my facecam</b>, or auto-detect on Make clips.</li>
+            </ul>
+          </div>
+          <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
+            <b style="display:block;font-size:13.5px;color:#059669;margin-bottom:6px;">🎯 Step 03 (Framing) &amp; ✍ Step 04 (Captions, Fonts &amp; Hooks)</b>
+            <ul style="padding-left:16px;margin:0;">
+              <li><b>Step 03 Framing:</b> Draw pink <b>Facecam</b> and cyan <b>Gameplay</b> boxes directly on source frames, switch view modes, save/load layouts, tune <b>Face size (20–50%)</b>, adjust <b>Facecam look</b> (Contrast, Brightness, Colour, Clarity), and toggle <b>Platform safe zones</b>. Shortcuts: <code>I</code> = In point, <code>O</code> = Out point, <code>Space</code> = Play/Pause.</li>
+              <li><b>Step 04 Fonts &amp; Subtitles:</b> Pick 5 styles (<code>Cyan Glow</code>, <code>Bold Green</code>, <code>White &amp; Cyan</code>, <code>Yellow &amp; Orange</code>, <code>Clean White</code>), 6 animations (<code>Highlight</code>, <code>Pop-in</code>, <code>Pop-in line</code>, <code>One by one</code>, <code>Build up</code>, <code>Full line</code>), <b>50+ languages + Hinglish</b>, custom font/colours/profiles, SRT/ASS/VTT import, word timing shift, and 4 <b>Opening hook</b> styles (<code>Impact</code>, <code>Cyber glow</code>, <code>Banner bar</code>, <code>Classic box</code>).</li>
+            </ul>
+          </div>
+          <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
+            <b style="display:block;font-size:13.5px;color:#d97706;margin-bottom:6px;">✨ Step 05 (Extras, Music) + Other Studio Tools &amp; Cloud</b>
+            <ul style="padding-left:16px;margin:0;">
+              <li><b>Step 05 Style &amp; Music:</b> Social card <b>Templates</b> (<code>X light / X dark / TikTok hook / Breaking news</code>), <b>Background</b> (<code>Blur / Colour / Gradient / Image</code> + Padding &amp; Rounded corners), <b>Logo watermark</b> (4 corners, size, opacity), <b>Credit line</b>, animated <b>Outro ribbon</b>, and uploaded <b>🎵 Music track</b> with volume &amp; end-riser mix.</li>
+              <li><b>Video Link Clipping &amp; Your Video Clipping:</b> Dedicated link-cutter &amp; resumable MP4 uploader featuring Equal Slices / AI Highlights, custom <code>hr:min:sec</code> timer, <b>🏷 Show "Part 1, Part 2..."</b> toggle, custom background &amp; logo preview, and built-in <b>🎵 Viral Background Music</b> (Lo-Fi, Phonk, Ambient).</li>
+              <li><b>Link Downloader &amp; My Clips:</b> Single/Batch (20 links) MP4/MP3 saver + dedicated <a href="/link-downloader">SEO Downloader page</a>. Sign in at the top bar to auto-save clips directly into <b>your own Google Drive</b> (<code>ClipCut Studio</code> folder) and view/play them permanently in <b>My Clips</b>.</li>
+            </ul>
+          </div>
         </div>
-      </article>
+      </div>
 
-      <!-- Article 2 -->
-      <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-        <span style="display:inline-block;padding:3px 10px;background:#e0f2fe;color:#0284c7;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">VIDEO ENGINEERING</span>
-        <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">2 · 1440p (2K QHD) &amp; 4K Lanczos Mastering</h3>
-        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">Why do 1080p clips look blurry on YouTube Shorts and Instagram? Because platforms aggressively re-compress low-resolution uploads.</p>
-        <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
-          <li><b>The YouTube Codec Secret:</b> Videos uploaded at 1440p+ receive the premium <code>VP09 / AV01</code> codec instead of generic <code>AVC1</code>.</li>
-          <li><b>Lanczos Sinc Filter:</b> Up-scales pixel grids smoothly without blur or fuzzy edge artifacts.</li>
-          <li><b>Constant Quality 18 (CQ 18):</b> Master-grade high bitrate encoding guarantees zero compression macro-blocking on gaming action.</li>
-        </ul>
-        <div style="background:#f0fdf4;padding:10px 14px;border-radius:10px;border-left:4px solid #22c55e;font-size:12px;color:#166534;">
-          🚀 <b>Hardware Accelerated:</b> Renders on your local AMD / NVIDIA GPU in under 4 seconds!
-        </div>
-      </article>
-
-      <!-- Article 3 -->
-      <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-        <span style="display:inline-block;padding:3px 10px;background:#fef3c7;color:#d97706;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">STREAMER SPECIALTY</span>
-        <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">3 · Live Chat Spike Detection &amp; ⚡ Punch-Zoom</h3>
-        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">How does ClipCut Studio identify viral moments from 3-hour Twitch / YouTube streams automatically?</p>
-        <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
-          <li><b>Chat Velocity Monitoring:</b> When chat messages spike (e.g. "LOL", "OMG", "W", "CLIP IT"), it automatically cuts 24s before and 14s after the spike.</li>
-          <li><b>Dynamic Punch-Zoom (Cutawan style):</b> When sound energy rises, a 1.12x punch zoom activates to pull the viewer's focus right into the streamer's reaction.</li>
-          <li><b>Motion + Explosion Cues:</b> Optical flow sensors detect sudden flashes, boss battles, or victory screens.</li>
-        </ul>
-        <div style="background:#fffbeb;padding:10px 14px;border-radius:10px;border-left:4px solid:#f59e0b;font-size:12px;color:#92400e;">
-          🎮 <b>Compatible:</b> Twitch, Kick, and YouTube Gaming livestreams.
-        </div>
-      </article>
-
-      <!-- Article 4 -->
-      <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-        <span style="display:inline-block;padding:3px 10px;background:#fce7f3;color:#db2777;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">AUTO-POSTING AUTOMATION</span>
-        <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">4 · YouTube Shorts &amp; Instagram Reels Auto-Publishing</h3>
-        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">Can your exported clips publish directly to your social channels automatically? Yes! Here is the architecture:</p>
-        <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
-          <li><b>YouTube Data API v3:</b> Secure OAuth2 token connection uploads completed vertical MP4s directly as YouTube Shorts with tags and title.</li>
-          <li><b>Meta Graph API:</b> Uploads video to Instagram Reels container via Content Publishing API without phone apps.</li>
-          <li><b>TikTok Content API:</b> Direct post integration publishes to TikTok Creator accounts.</li>
-        </ul>
-        <div style="background:#fdf2f8;padding:10px 14px;border-radius:10px;border-left:4px solid #ec4899;font-size:12px;color:#9d174d;">
-          ⚙ <b>Local Security:</b> Tokens stay stored exclusively on your own computer in encrypted JSON.
-        </div>
-      </article>
-
-      <!-- Article 5 -->
-      <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-        <span style="display:inline-block;padding:3px 10px;background:#f3e8ff;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">CREATOR MASTERCLASS</span>
-        <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">5 · Streamer Split: Facecam &amp; Gameplay Alignment</h3>
-        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">How top Twitch &amp; Kick clippers maximize viewer engagement on split-screen gaming shorts:</p>
-        <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
-          <li><b>Facecam Framing:</b> In Step 03, draw the purple camera box snugly around the streamer's face and shoulders. Keep eyes in the upper third of the box.</li>
-          <li><b>Gameplay Box:</b> Draw the green action box around the crosshair, kill feed, or active game action.</li>
-          <li><b>Layout Choice:</b> Use <b>Face + gameplay</b> (camera above action) for high-reaction moments; use <b>Blurred fill</b> for panoramic cinematics.</li>
-          <li><b>Subtitle Clearance:</b> Adjust Caption Height so animated words sit right in the middle divider, never covering the streamer's mouth or the game's crosshairs.</li>
-        </ul>
-        <div style="background:#f5f3ff;padding:10px 14px;border-radius:10px;border-left:4px solid #8b5cf6;font-size:12px;color:#5b21b6;">
-          🎯 <b>Pro Tip:</b> Enable <b>⚡ Punch-Zoom</b> so funny screaming reactions get an automatic camera zoom!
-        </div>
-      </article>
-
-      <!-- Article 6 -->
-      <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-        <span style="display:inline-block;padding:3px 10px;background:#ecfdf5;color:#059669;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">ALGORITHM STRATEGY</span>
-        <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">6 · The 3-Second Rule: YouTube Shorts &amp; Reels Algorithm</h3>
-        <p style="font-size:13px;line-height:1.6;color:#475569;margin-bottom:14px;">Short-form algorithms (YouTube, Instagram, TikTok) decide whether a clip goes viral based on two metrics: <b>Viewed vs Swiped Away %</b> and <b>Average Percentage Viewed (APV)</b>.</p>
-        <ul style="font-size:12px;line-height:1.8;color:#334155;padding-left:18px;margin:0 0 14px;">
-          <li><b>The Opening Hook (0:00–0:03):</b> Never start with silence. Use Step 04's "Opening hook" field to put an editorial question or bold claim right on screen.</li>
-          <li><b>Dynamic Pop Subtitles:</b> Over 75% of mobile viewers watch shorts without audio. High-contrast word pops (GTA Glow, MrBeast yellow) keep viewer eyes glued.</li>
-          <li><b>Looping Transitions:</b> End the clip on a cliffhanger or punchline that seamlessly flows back into the opening second to trigger 120%+ retention loops.</li>
-        </ul>
-        <div style="background:#ecfdf5;padding:10px 14px;border-radius:10px;border-left:4px solid #10b981;font-size:12px;color:#047857;">
-          📈 <b>Benchmark:</b> Aim for 70%+ View rate and 100%+ retention for viral feed distribution.
-        </div>
-      </article>
-
-    </div>
+      <div class="guide-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(340px, 1fr));gap:20px;margin-top:22px;">
+        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+          <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">VIDEO ENGINEERING</span>
+          <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">1440p (2K QHD) &amp; 4K Lanczos Mastering</h3>
+          <p style="font-size:13px;line-height:1.6;color:#475569;margin:0;">Upscaling exports cleanly to 1440p with Lanczos sinc filtering &amp; CQ18 mastering unlocks higher-bitrate VP09/AV01 playback on YouTube Shorts and Reels.</p>
+        </article>
+        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+          <span style="display:inline-block;padding:3px 10px;background:#fef3c7;color:#d97706;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">STREAMER SPECIALTY</span>
+          <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">Live Chat Velocity + Dynamic Punch-Zoom</h3>
+          <p style="font-size:13px;line-height:1.6;color:#475569;margin:0;">Automatically captures 24s before and 14s after chat spikes ("W", "OMG", "LOL") and punches in 1.12x on audio hype peaks.</p>
+        </article>
+      </div>
+    </section>
   </section>
 
-  <footer>
-    CLIPCUT STUDIO <span id="i18n-footer-desc">Review your moment. AI-Powered Local Viral Video Studio · Built by Sumit Pandey</span>
+  <footer class="dusk-site-footer">
+    <span><b id="i18n-sig-title">BUILT FOR THE NEXT VIRAL HIT.</b> · <span id="i18n-footer-desc">ClipCut Studio by Sumit Pandey (PANSUM)</span></span>
+    <span class="dusk-footer-links">
+      <a href="/link-downloader">Link Downloader</a>
+      <a href="https://github.com/pansum21/ClipCut" target="_blank" rel="noopener">GitHub</a>
+      <button class="side-report-inline" id="report-side" type="button">⚑ <span id="i18n-report-btn">Report a problem</span></button>
+    </span>
   </footer>
 </main>
 
@@ -1987,11 +1799,11 @@
   </div>
 </div>
 
-<script src="/assets/app.js?v=20261209-dusk-v2"></script>
+<script src="/assets/app.js?v=20261209-wide-v1"></script>
 <script src="/assets/extras.js?v=20261209-clipcut-v6"></script>
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>
 <script src="/assets/report.js?v=20261123-clean-v1"></script>
-<script type="module" src="/assets/firebase-drive.js?v=20261209-proauth-v1"></script>
+<script type="module" src="/assets/firebase-drive.js?v=20261209-wide-v1"></script>
 </body>
 </html>

@@ -420,7 +420,7 @@ function formatRemaining(sec){const s=Math.max(0,Math.floor(sec));const h=Math.f
 function tickClipTimers(){const now=Date.now()/1000;document.querySelectorAll('.clip-ttl-timer[data-expires]').forEach(el=>{const exp=Number(el.dataset.expires)||0;const rem=exp-now;el.textContent=rem>0?('⏳ Auto-deletes in '+formatRemaining(rem)):'⏳ Expiring soon (cleanup pending)';});}
 setInterval(()=>{if(!document.hidden&&document.querySelector('.clip-ttl-timer'))tickClipTimers();},1000);
 async function refreshLibrary(){refreshBackupStatus();const clips=await request('/library');$('library-count').textContent=clips.length;const _bk=$('backup-library');if(_bk){_bk.href=apiUrl('/library/backup');_bk.hidden=!(cloudBackupApi&&clips.length);_bk.title='One ZIP with every MP4, SRT and a manifest';}const host=$('library');host.replaceChildren();if(!clips.length){const empty=document.createElement('div');empty.className='empty-library';empty.textContent='Your first clip belongs here. Export a moment to start your library.';host.append(empty);}for(const clip of clips){const card=document.createElement('article');card.className='clip-card';const video=document.createElement('video');video.src=apiUrl('/media/'+clip.id);video.controls=true;lazyVideo(video);const title=document.createElement('h3');title.textContent=clip.title;const meta=document.createElement('p');meta.textContent=(clip.meta.duration||0).toFixed(1)+' seconds · '+(clip.settings.layout||'stack')+' · '+new Date(clip.created*1000).toLocaleDateString();const timer=document.createElement('span');timer.className='clip-ttl-timer';timer.dataset.expires=String((Number(clip.created)||Date.now()/1000)+cloudRetentionHours*3600);const links=document.createElement('div');links.className='card-links';const download=document.createElement('a');download.className='capsule-link dl-btn';download.href=apiUrl('/media/'+clip.id);download.download='pansum-clipcut-'+clip.id+'.mp4';download.textContent='↓ MP4';links.append(download);if(clip.srt){const sub=document.createElement('a');sub.className='capsule-link srt-btn';sub.href=apiUrl('/text/'+clip.id+'/srt');sub.textContent='↓ SRT';links.append(sub);}const cover=document.createElement('a');cover.className='capsule-link cover-btn';cover.href=apiUrl('/cover/'+clip.id);cover.target='_blank';cover.rel='noopener';cover.textContent='🖼 Cover';links.append(cover);const edit=document.createElement('button');edit.className='capsule-link edit-btn';edit.type='button';edit.textContent='✏ Edit clip';edit.onclick=()=>openSavedClip(clip.id).catch(e=>status(e.message));links.append(edit);const drvBtn=document.createElement('button');drvBtn.className='capsule-link dl-btn';drvBtn.type='button';const inDrive=window.ClipCutDrive?.hasClip?.(clip.id);drvBtn.textContent=inDrive?'✓ In My Drive':'☁ Save to Drive';drvBtn.onclick=async()=>{drvBtn.disabled=true;const prev=drvBtn.textContent;drvBtn.textContent='Uploading…';try{if(!window.ClipCutDrive)throw Error('Google Drive integration loading…');if(!window.ClipCutDrive.isConnected())await window.ClipCutDrive.signIn();await window.ClipCutDrive.saveClipToDrive({id:clip.id,title:clip.title,downloadUrl:apiUrl('/media/'+clip.id),duration:clip.meta?.duration,layout:clip.settings?.layout,aspect:clip.settings?.aspect});drvBtn.textContent='✓ In My Drive';}catch(e){drvBtn.disabled=false;drvBtn.textContent=prev;status(e.message);}};links.append(drvBtn);const bkBadge=document.createElement('small');if(clip.backup_error){bkBadge.className='clip-backup-err';bkBadge.textContent='⚠ Cloud backup failed';bkBadge.title=String(clip.backup_error);}else if(clip.backed_up){bkBadge.className='clip-backup-ok';bkBadge.textContent='☁ Backed up';}card.append(video,title,meta,timer);if(bkBadge.textContent)card.append(bkBadge);card.append(links);appendVisualReview(card,clip.settings.visual_review);if(clip.settings.features)liveStars(card,clip.id);host.append(card);}tickClipTimers();}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;if($('home-view'))$('home-view').hidden=(v!=='home'&&v!=='guide');if($('editor-view'))$('editor-view').hidden=v!=='editor';if($('normal-view'))$('normal-view').hidden=v!=='normal';if($('upload-view'))$('upload-view').hidden=v!=='upload';if($('downloader-view'))$('downloader-view').hidden=v!=='downloader';if($('library-view'))$('library-view').hidden=v!=='library';if($('guide-view'))$('guide-view').hidden=true;if(v==='library'){refreshLibrary().catch(e=>status(e.message));window.ClipCutDrive?.refreshGallery?.();}if(v==='guide'){const g=document.getElementById('home-guide-section');if(g)g.scrollIntoView({behavior:'smooth'});}else{window.scrollTo({top:0,behavior:'smooth'});}});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));if($('cloud-list'))$('cloud-list').onclick=()=>loadCloudClips().catch(e=>status(e.message));if($('retry-backup'))$('retry-backup').onclick=async()=>{const btn=$('retry-backup');btn.disabled=true;const old=btn.textContent;btn.textContent='Retrying…';try{const r=await request('/cloud/retry',{});status(r.queued?('Retrying '+r.queued+' clip(s)…'):(r.reason||'Nothing to retry.'));if(r.queued)setTimeout(()=>{refreshBackupStatus();refreshLibrary().catch(()=>{});},6000);}catch(e){if(/404/.test(e.message))status('Retry needs the newest engine build — deploy the latest commit on Render.');else status(e.message);}finally{setTimeout(()=>{btn.disabled=false;btn.textContent=old;},4000);}};
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));const v=b.dataset.view;if($('home-view'))$('home-view').hidden=v!=='home';if($('editor-view'))$('editor-view').hidden=v!=='editor';if($('normal-view'))$('normal-view').hidden=v!=='normal';if($('upload-view'))$('upload-view').hidden=v!=='upload';if($('downloader-view'))$('downloader-view').hidden=v!=='downloader';if($('library-view'))$('library-view').hidden=v!=='library';if($('guide-view'))$('guide-view').hidden=v!=='guide';if($('autopost-view'))$('autopost-view').hidden=v!=='autopost';document.getElementById('dusk-top-links')?.classList.remove('open');document.getElementById('dusk-mobile-nav-btn')?.setAttribute('aria-expanded','false');if(v==='library'){refreshLibrary().catch(e=>status(e.message));window.ClipCutDrive?.refreshGallery?.();}window.scrollTo({top:0,behavior:'smooth'});});$('refresh-library').onclick=()=>refreshLibrary().catch(e=>status(e.message));if($('cloud-list'))$('cloud-list').onclick=()=>loadCloudClips().catch(e=>status(e.message));if($('retry-backup'))$('retry-backup').onclick=async()=>{const btn=$('retry-backup');btn.disabled=true;const old=btn.textContent;btn.textContent='Retrying…';try{const r=await request('/cloud/retry',{});status(r.queued?('Retrying '+r.queued+' clip(s)…'):(r.reason||'Nothing to retry.'));if(r.queued)setTimeout(()=>{refreshBackupStatus();refreshLibrary().catch(()=>{});},6000);}catch(e){if(/404/.test(e.message))status('Retry needs the newest engine build — deploy the latest commit on Render.');else status(e.message);}finally{setTimeout(()=>{btn.disabled=false;btn.textContent=old;},4000);}};
 if($('prune-backup'))$('prune-backup').onclick=async()=>{const btn=$('prune-backup');btn.disabled=true;const old=btn.textContent;btn.textContent='Pruning…';try{const r=await request('/cloud/prune',{});status(r.reason?r.reason:(r.removed?('Pruned '+r.removed+' old off-site cop'+(r.removed===1?'y':'ies')+'.'):'Nothing to prune — every off-site copy is inside the keep window.'));refreshBackupStatus();if(!$('cloud-restore')?.hidden)await loadCloudClips();}catch(e){status(/404/.test(e.message)?'Pruning needs the newest engine build — deploy the latest commit on Render.':e.message);}finally{btn.disabled=false;btn.textContent=old;}};
 document.querySelectorAll('.step-link').forEach(link=>{link.onclick=(e)=>{e.preventDefault();const edBtn=document.querySelector('[data-view="editor"]');if(edBtn&&!edBtn.classList.contains('active'))edBtn.click();const targetId=link.dataset.step;const targetEl=document.getElementById(targetId);if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.step-link').forEach(x=>x.classList.toggle('active',x===link));}};});
 window.addEventListener('scroll',()=>{const steps=['step-01','step-02','step-03','step-04','style-panel'];const cur=steps.find(id=>{const el=document.getElementById(id);if(!el)return false;const r=el.getBoundingClientRect();return r.top<=240&&r.bottom>240;});if(cur){document.querySelectorAll('.step-link').forEach(l=>l.classList.toggle('active',l.dataset.step===cur));}},{passive:true});
@@ -770,13 +770,13 @@ const PANSUM_I18N = {
   en: {
     brand_sub: "AI VIRAL CLIP ENGINE",
     nav_ws: "WORKSPACE",
-    nav_home: "🏠 &nbsp; Home & Guide",
-    nav_editor: "🎮 &nbsp; Stream Clipping",
-    nav_normal: "🔗 &nbsp; Video Link Clipping",
-    nav_upload: "📤 &nbsp; Your Video Clipping",
-    nav_downloader: "📥 &nbsp; Link Downloader",
-    nav_library: "▦ &nbsp; My clips",
-    nav_guide: "📖 &nbsp; Studio Guide & Blog",
+    nav_home: "🏠 Home",
+    nav_editor: "🎮 Stream Clipping",
+    nav_normal: "🔗 Video Link",
+    nav_upload: "📤 Your Video",
+    nav_downloader: "📥 Link Downloader",
+    nav_library: "▦ My clips",
+    nav_guide: "📖 Guide",
     hero_cta_title: "⚡ Launch Studio →",
     hero_cta_sub: "Upload video or paste YouTube / Twitch link · 100% Free",
     back_overview: "← Back to Overview",
@@ -1014,13 +1014,13 @@ const PANSUM_I18N = {
   hi: {
     brand_sub: "AI वायरल क्लिप इंजन",
     nav_ws: "कार्यक्षेत्र",
-    nav_home: "🏠 &nbsp; होम & गाइड",
-    nav_editor: "🎮 &nbsp; स्ट्रीम क्लिपिंग",
-    nav_normal: "🔗 &nbsp; वीडियो लिंक क्लिपिंग",
-    nav_upload: "📤 &nbsp; अपलोड वीडियो क्लिपिंग",
-    nav_downloader: "📥 &nbsp; लिंक डाउनलोडर",
-    nav_library: "▦ &nbsp; मेरी क्लिप्स",
-    nav_guide: "📖 &nbsp; स्टूडियो गाइड व ब्लॉग",
+    nav_home: "🏠 होम",
+    nav_editor: "🎮 स्ट्रीम क्लिपिंग",
+    nav_normal: "🔗 वीडियो लिंक",
+    nav_upload: "📤 अपलोड वीडियो",
+    nav_downloader: "📥 लिंक डाउनलोडर",
+    nav_library: "▦ मेरी क्लिप्स",
+    nav_guide: "📖 गाइड",
     hero_cta_title: "⚡ स्टूडियो खोलें · क्लिप्स बनाएँ",
     hero_cta_sub: "वीडियो अपलोड करें या YouTube / Twitch लिंक पेस्ट करें →",
     back_overview: "← ओवरव्यू पर वापस जाएँ",
@@ -1582,13 +1582,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const bgSelect = document.getElementById('bg-theme-select');
   const bgSelectStudio = document.getElementById('bg-theme-select-studio');
-  const duskModeBtn = document.getElementById('dusk-mode-btn');
+  const mobileNavBtn = document.getElementById('dusk-mobile-nav-btn');
+  const topLinksEl = document.getElementById('dusk-top-links');
 
-  function syncDuskToggleBtn(theme) {
-    if (!duskModeBtn) return;
-    const isNight = theme === 'dusk-night' || theme === 'matte-dark';
-    duskModeBtn.textContent = isNight ? '☀' : '🌙';
-    duskModeBtn.title = isNight ? 'Switch to Dusk Day mode' : 'Switch to Dusk Night mode';
+  if (mobileNavBtn && topLinksEl) {
+    mobileNavBtn.onclick = () => {
+      const open = topLinksEl.classList.toggle('open');
+      mobileNavBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
   }
 
   function applyTheme(theme) {
@@ -1596,16 +1597,8 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem('pansum_bg_theme', theme);
     if (bgSelect) bgSelect.value = theme;
     if (bgSelectStudio) bgSelectStudio.value = theme;
-    syncDuskToggleBtn(theme);
   }
 
-  syncDuskToggleBtn(savedTheme);
-  if (duskModeBtn) {
-    duskModeBtn.onclick = () => {
-      const cur = localStorage.getItem('pansum_bg_theme') || savedTheme;
-      applyTheme(cur === 'dusk-night' || cur === 'matte-dark' ? 'dusk-day' : 'dusk-night');
-    };
-  }
   if (bgSelect) {
     bgSelect.value = savedTheme;
     bgSelect.onchange = () => applyTheme(bgSelect.value);
@@ -1778,6 +1771,14 @@ document.addEventListener('DOMContentLoaded', () => {
   initDownloader();
   initNormalClipCut();
   initUploadClipCut();
+
+  try {
+    const qp = new URLSearchParams(location.search);
+    const v = qp.get('view');
+    const u = qp.get('url');
+    if (v) document.querySelector(`[data-view="${v}"]`)?.click();
+    if (u && document.getElementById('url')) document.getElementById('url').value = u;
+  } catch (_) {}
 });
 
 // Universal Link Downloader Logic
