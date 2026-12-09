@@ -158,7 +158,7 @@ def assets(name:str):
  if name == 'pansum_upi_qr.jpg':return FileResponse(ROOT/'assets'/'pansum_upi_qr.jpg',media_type='image/jpeg')
  if name == 'pansum_logo.svg':return FileResponse(ROOT/'assets'/'pansum_logo.svg',media_type='image/svg+xml')
  if (ROOT/'assets'/name).is_file():return FileResponse(ROOT/'assets'/name)
- if name in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js') and (ROOT/name).is_file():return FileResponse(ROOT/name)
+ if name in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js','firebase-drive.js') and (ROOT/name).is_file():return FileResponse(ROOT/name)
  raise HTTPException(404)
 @app.get('/text/{id}/{kind}')
 def text_file(id:str,kind:str):
@@ -223,6 +223,19 @@ def library_restore(b:dict):
  """Bring one backed-up clip (mp4 + srt + its edit settings) back into the studio's library."""
  try:return cloudbackup.restore(DATA,b.get('id') or b.get('key') or '')
  except ValueError as e:raise HTTPException(400,str(e))
+
+@app.post('/library/delete')
+def library_delete(b:dict):
+ """Delete one local clip (used after a user has saved it directly to their own Google Drive)."""
+ cid=str(b.get('id') or '').strip()
+ if not cid or not cid.isalnum():raise HTTPException(400,'Invalid clip id.')
+ removed=0
+ for ext in ('.mp4','.json','.srt','.vtt','.ass','.cover.jpg','.request.json'):
+  p=DATA/(cid+ext)
+  if p.is_file():
+   try:p.unlink();removed+=1
+   except OSError:pass
+ return {'ok':True,'id':cid,'removed':removed}
 
 def source_range(b):
  id=str(b.get('id',''))

@@ -28,6 +28,7 @@
   <button class="nav" data-view="downloader" id="i18n-nav-downloader">📥 &nbsp; Link Downloader</button>
   <button class="nav" data-view="library" id="i18n-nav-library">▦ &nbsp; My clips <span id="library-count">0</span></button>
   <button class="nav" data-view="guide" id="i18n-nav-guide" style="display:none;">📖 &nbsp; Studio Guide &amp; Blog</button>
+  <div id="auth-sidebar-card" class="auth-sidebar-card"></div>
   <button class="side-report" id="report-side" type="button">⚑ <span id="i18n-report-btn">Report a problem</span><small id="i18n-report-sub">Submit feedback or issue report</small></button>
   
   <div class="signature">
@@ -40,7 +41,8 @@
   <!-- HOME / OVERVIEW VIEW -->
   <section id="home-view">
     <header>
-      <div class="header-top-bar" style="display:flex;justify-content:flex-end;align-items:center;gap:12px;">
+      <div class="header-top-bar" style="display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div id="header-auth-chip" class="header-auth-chip"></div>
         <div class="theme-switch" style="display:inline-flex;align-items:center;gap:6px;">
           <label for="bg-theme-select" style="display:inline-flex;flex-direction:row;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:700;color:#64748b;margin:0;">🎨 <span id="i18n-bg-lbl">Theme:</span></label>
           <select id="bg-theme-select" class="theme-dropdown" style="padding:6px 12px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;color:#334155;cursor:pointer;outline:none;">
@@ -301,7 +303,7 @@
             <ul style="padding-left:16px;margin:0;">
               <li><b>Step 05 Style &amp; Music:</b> Social card <b>Templates</b> (<code>X light / X dark / TikTok hook / Breaking news</code>), <b>Background</b> (<code>Blur / Colour / Gradient / Image</code> + Padding &amp; Rounded corners), <b>Logo watermark</b> (4 corners, size, opacity), <b>Credit line</b>, animated <b>Outro ribbon</b>, and uploaded <b>🎵 Music track</b> with volume &amp; end-riser mix.</li>
               <li><b>Video Link Clipping &amp; Your Video Clipping:</b> Dedicated link-cutter &amp; resumable MP4 uploader featuring Equal Slices / AI Highlights, custom <code>hr:min:sec</code> timer, <b>🏷 Show "Part 1, Part 2..."</b> toggle, custom background &amp; logo preview, and built-in <b>🎵 Viral Background Music</b> (Lo-Fi, Phonk, Ambient).</li>
-              <li><b>Link Downloader &amp; My Clips:</b> Single/Batch (20 links) MP4/MP3 saver + Launch to Studio. Clips auto-expire locally in <b>48h</b> (live countdown shown), while <b>Backblaze B2 (9 GB)</b> keeps 30-day off-site backups via <b>☁ Restore from cloud</b> &amp; <b>🧹 Prune old backups</b>. Switch <b>4 UI Themes</b> &amp; <b>EN/HI</b> anytime at the top-right.</li>
+              <li><b>Link Downloader &amp; My Clips:</b> Single/Batch (20 links) MP4/MP3 saver + Launch to Studio. Sign in with <b>Google</b> to auto-save clips directly into <b>your own Google Drive</b> (<code>ClipCut Studio</code> folder) and view/play them permanently in <b>My Clips → Google Drive</b>. Server copies auto-expire in <b>48h</b> (live countdown), while <b>Backblaze B2 (9 GB)</b> &amp; <b>Restore from cloud</b> provide fallback recovery. Switch <b>4 UI Themes</b> &amp; <b>EN/HI</b> anytime at the top-right.</li>
             </ul>
           </div>
         </div>
@@ -1518,6 +1520,33 @@
 
   <!-- LIBRARY VIEW -->
   <section id="library-view" hidden>
+    <section id="drive-section" class="drive-section">
+      <div class="drive-head">
+        <div>
+          <h3>☁ Your Personal Google Drive Gallery</h3>
+          <p class="muted" style="margin:2px 0 0;font-size:12.5px;">Clips upload privately into <b>your own Google Drive</b> (<code>ClipCut Studio</code> folder) — zero server storage needed.</p>
+        </div>
+        <div class="drive-actions">
+          <button id="drive-refresh-btn" type="button" class="capsule-link" hidden>↻ Refresh Drive</button>
+          <button id="drive-reconnect-btn" type="button" class="capsule-link" hidden>🔑 Reconnect Drive</button>
+        </div>
+      </div>
+      <div id="drive-quota-badge" class="drive-quota-badge" hidden></div>
+      <div class="drive-toggles">
+        <label><input type="checkbox" id="drive-autosave-toggle" checked> Auto-save every finished clip to my Google Drive</label>
+        <label><input type="checkbox" id="drive-free-server-toggle"> Free temporary server copy right after saving to my Drive</label>
+      </div>
+      <div id="drive-status-note" class="muted" style="font-size:12px;margin-top:6px;"></div>
+      <div id="drive-connect-prompt" class="drive-connect-prompt">
+        <div>
+          <b>Connect your own Google Drive (15 GB / 1 TB / Jio 5 TB)</b>
+          <small>Sign in with Google once — your clips save directly in your private Drive and stay visible in My Clips across devices.</small>
+        </div>
+        <button id="drive-connect-btn" type="button" class="google-auth-btn"><span class="g-dot">G</span> <span>Connect Google Drive</span></button>
+      </div>
+      <div id="drive-gallery" class="library-grid" hidden></div>
+    </section>
+
     <section class="library-heading">
       <h2 id="i18n-lib-h2">Your clips, <em>ready to go.</em></h2>
       <button id="refresh-library">Refresh library</button>
@@ -1663,10 +1692,11 @@
   </footer>
 </main>
 
-<script src="/assets/app.js?v=20261212-batch4"></script>
+<script src="/assets/app.js?v=20261212-drive1"></script>
 <script src="/assets/extras.js?v=20261209-clipcut-v6"></script>
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>
 <script src="/assets/report.js?v=20261123-clean-v1"></script>
+<script type="module" src="/assets/firebase-drive.js?v=20261209-drive-v1"></script>
 </body>
 </html>
