@@ -73,3 +73,6 @@ __pycache__/
 !.github/workflows/
 !.github/workflows/*
 !render.yaml
+!firebase-drive.js
+!firebase.json
+!.firebaserc

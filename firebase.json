@@ -1,0 +1,15 @@
+{
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "ClipCut Studio",
+        "supportEmail": "suprimesumit@gmail.com",
+        "authorizedRedirectUris": [
+          "https://fifth-incentive-515407-t6.firebaseapp.com/__/auth/handler",
+          "https://clipcut-ochre.vercel.app/__/auth/handler",
+          "http://localhost:8770"
+        ]
+      }
+    }
+  }
+}
