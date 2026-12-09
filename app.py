@@ -865,8 +865,8 @@ def llm_test():
 @app.get('/ytdl/settings')
 def ytdl_settings_get():
  import ytdl
- browser,cookie_file=ytdl._config()
- return {'cookies_browser':browser,'cookie_file':bool(Path(cookie_file).is_file()),'js_runtime':sorted(ytdl.js_runtimes())}
+ browser,cookie_file,proxy,po_token=ytdl._config()
+ return {'cookies_browser':browser,'cookie_file':bool(Path(cookie_file).is_file()),'proxy':bool(proxy),'po_token':bool(po_token),'js_runtime':sorted(ytdl.js_runtimes())}
 @app.post('/ytdl/settings')
 def ytdl_settings_set(b:dict):
  """Which browser's YouTube login to borrow when YouTube shows its bot check ('' turns it off)."""
@@ -878,8 +878,14 @@ def ytdl_settings_set(b:dict):
  except (OSError,ValueError):cfg={}
  if browser:cfg['cookies_browser']=browser
  else:cfg.pop('cookies_browser',None)
+ proxy=str(b.get('proxy') or '').strip()
+ if proxy:cfg['proxy']=proxy
+ else:cfg.pop('proxy',None)
+ po_token=str(b.get('po_token') or '').strip()
+ if po_token:cfg['po_token']=po_token
+ else:cfg.pop('po_token',None)
  ytdl.DATA.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(cfg),encoding='utf-8')
- return {'ok':True,'cookies_browser':browser}
+ return {'ok':True,'cookies_browser':browser,'proxy':bool(proxy),'po_token':bool(po_token)}
 @app.post('/ytdl/cookies')
 def ytdl_cookies_set(b:dict):
  """Accept a Netscape-format cookies.txt body and save it as data/youtube_cookies.txt."""

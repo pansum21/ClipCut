@@ -67,7 +67,9 @@ def _config():
         pass
     browser = (os.environ.get('CLIPCUT_COOKIES_BROWSER') or saved.get('cookies_browser') or '').strip().lower()
     cookie_file = os.environ.get('CLIPCUT_COOKIES_FILE') or saved.get('cookies_file') or str(DATA / 'youtube_cookies.txt')
-    return browser, cookie_file
+    proxy = (os.environ.get('CLIPCUT_PROXY') or saved.get('proxy') or '').strip()
+    po_token = (os.environ.get('CLIPCUT_PO_TOKEN') or saved.get('po_token') or '').strip()
+    return browser, cookie_file, proxy, po_token
 
 def js_runtimes():
     """YouTube needs a JavaScript runtime to unlock every video quality. yt-dlp only looks for Deno by default; also allow Node."""
@@ -84,15 +86,24 @@ def variants(base):
     runtimes = js_runtimes()
     if runtimes and 'js_runtimes' not in base:
         base = {**base, 'js_runtimes': runtimes}
-    browser, cookie_file = _config()
+    browser, cookie_file, proxy, po_token = _config()
     out = []
     if Path(cookie_file).is_file():
-        out.append(({**base, 'cookiefile': cookie_file}, False))
+        _o = {**base, 'cookiefile': cookie_file}
+        if proxy: _o['proxy'] = proxy
+        out.append((_o, False))
     if browser:
-        out.append(({**base, 'cookiesfrombrowser': (browser,)}, False))
-    out.append((dict(base), True))
-    for clients in (['tv', 'web_safari'], ['android'], ['ios'], ['mweb']):
-        out.append(({**base, 'extractor_args': {'youtube': {'player_client': clients}}}, False))
+        _o = {**base, 'cookiesfrombrowser': (browser,)}
+        if proxy: _o['proxy'] = proxy
+        out.append((_o, False))
+    _base = dict(base)
+    if proxy: _base['proxy'] = proxy
+    out.append((_base, True))
+    for clients in (['tv', 'web_safari'], ['android'], ['ios'], ['mweb'], ['android_vr'], ['web_embedded']):
+        _o = {**base, 'extractor_args': {'youtube': {'player_client': clients}}}
+        if proxy: _o['proxy'] = proxy
+        if po_token: _o['extractor_args']['youtube']['po_token'] = po_token
+        out.append((_o, False))
     return out
 
 GUIDE = ("YouTube blocked this download (its bot check). This happens on shared, mobile-data or VPN internet. Fix, easiest first: "
