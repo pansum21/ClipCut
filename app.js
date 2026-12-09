@@ -1873,22 +1873,15 @@ function initDownloader() {
     };
   }
 
-  if (fetchBtn && urlInput) {
+  if (urlInput) {
     let dlTimer = null;
-    urlInput.addEventListener('paste', () => {
-      clearTimeout(dlTimer);
-      dlTimer = setTimeout(() => {
-        const u = urlInput.value.trim();
-        if ((u.startsWith('http://') || u.startsWith('https://')) && !fetchBtn.disabled) fetchBtn.click();
-      }, 120);
-    });
-
-    fetchBtn.onclick = async () => {
+    let dlLastUrl = '';
+    const loadDlInfo = async (force = false) => {
       const url = urlInput.value.trim();
-      if (!url) { setDlStatus('Please paste a video or audio link first.', true); return; }
-      fetchBtn.disabled = true;
-      fetchBtn.textContent = '⏳ Loading...';
-      setDlStatus('Connecting and reading media metadata...');
+      if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) return;
+      if (!force && url === dlLastUrl) return;
+      dlLastUrl = url;
+      setDlStatus('⏳ Auto-fetching video metadata...');
       try {
         const info = await request('/downloader/info', { url });
         dlCurrentInfo = info;
@@ -1939,13 +1932,14 @@ function initDownloader() {
             info.resolutions.map(h => `<option value="${h}">${h}p ${h >= 1080 ? 'Full HD' : h >= 720 ? 'HD' : 'SD'}</option>`).join('');
         }
       } catch (e) {
+        dlLastUrl = '';
         setDlStatus(e.message, true);
-      } finally {
-        fetchBtn.disabled = false;
-        const lang = localStorage.getItem('pansum_lang') || 'en';
-        fetchBtn.textContent = PANSUM_I18N[lang] ? '🔍 ' + PANSUM_I18N[lang].dl_fetch : '🔍 Fetch Video';
       }
     };
+    urlInput.addEventListener('paste', () => { clearTimeout(dlTimer); dlTimer = setTimeout(() => loadDlInfo(false), 120); });
+    urlInput.addEventListener('input', () => { clearTimeout(dlTimer); dlTimer = setTimeout(() => loadDlInfo(false), 450); });
+    urlInput.addEventListener('change', () => loadDlInfo(false));
+    urlInput.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); loadDlInfo(true); } });
   }
 
   if (startBtn) {
@@ -2158,11 +2152,13 @@ function initNormalClipCut() {
     };
   }
 
-  const fetchBtn = document.getElementById('nc-fetch-btn');
-  if (fetchBtn && urlInput) {
-    fetchBtn.onclick = () => {
-      if (urlInput._ensurePreviewLoaded) urlInput._ensurePreviewLoaded();
-    };
+  if (urlInput) {
+    urlInput.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && urlInput._ensurePreviewLoaded) {
+        ev.preventDefault();
+        urlInput._ensurePreviewLoaded();
+      }
+    });
   }
 
   attachAutoFetch('nc-url-input', 'nc', (info) => {

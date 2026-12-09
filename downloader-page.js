@@ -130,13 +130,15 @@ if (modeVidBtn && modeAudBtn) {
   };
 }
 
-if (fetchBtn && urlInput) {
-  fetchBtn.onclick = async () => {
+if (urlInput) {
+  let lastFetched = '';
+  let dlAutoTimer = null;
+  const runAutoFetch = async (force = false) => {
     const url = urlInput.value.trim();
-    if (!url) { setStatus('Please paste a video or audio URL first.', true); return; }
-    fetchBtn.disabled = true;
-    fetchBtn.textContent = '⏳ Loading...';
-    setStatus('Reading video metadata...');
+    if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) return;
+    if (!force && url === lastFetched) return;
+    lastFetched = url;
+    setStatus('⏳ Auto-fetching video metadata...');
     try {
       const info = await apiReq('/downloader/info', { url });
       setStatus('');
@@ -154,12 +156,16 @@ if (fetchBtn && urlInput) {
           info.resolutions.map((h) => `<option value="${h}">${h}p ${h >= 1080 ? 'Full HD' : h >= 720 ? 'HD' : 'SD'}</option>`).join('');
       }
     } catch (e) {
+      lastFetched = '';
       setStatus(e.message, true);
-    } finally {
-      fetchBtn.disabled = false;
-      fetchBtn.textContent = '🔍 Fetch Video';
     }
   };
+  urlInput.addEventListener('paste', () => { clearTimeout(dlAutoTimer); dlAutoTimer = setTimeout(() => runAutoFetch(false), 120); });
+  urlInput.addEventListener('input', () => { clearTimeout(dlAutoTimer); dlAutoTimer = setTimeout(() => runAutoFetch(false), 450); });
+  urlInput.addEventListener('change', () => runAutoFetch(false));
+  urlInput.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); runAutoFetch(true); } });
+  const qUrl = new URLSearchParams(location.search).get('url');
+  if (qUrl) { urlInput.value = qUrl; runAutoFetch(true); }
 }
 
 if (startBtn) {
@@ -300,16 +306,16 @@ if (batchBtn) {
   const statusEl = document.getElementById('dl-yt-status');
   if (!saveBtn) return;
   try {
-    const r = await fetch('/ytdl/settings');
+    const r = await fetch(apiUrl('/ytdl/settings'));
     const d = await r.json();
     if (browserEl) browserEl.value = d.cookies_browser || '';
     if (proxyEl) proxyEl.value = d.proxy || '';
   } catch (e) {}
   saveBtn.onclick = async () => {
     try {
-      await fetch('/ytdl/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cookies_browser: browserEl?.value || '', proxy: proxyEl?.value?.trim() || '', po_token: '' }) });
+      await fetch(apiUrl('/ytdl/settings'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cookies_browser: browserEl?.value || '', proxy: proxyEl?.value?.trim() || '', po_token: '' }) });
       const c = cookiesEl?.value?.trim();
-      if (c) await fetch('/ytdl/cookies', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cookies: c }) });
+      if (c) await fetch(apiUrl('/ytdl/cookies'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cookies: c }) });
       if (statusEl) { statusEl.textContent = 'Saved.'; statusEl.style.color = '#166534'; }
     } catch (e) {
       if (statusEl) { statusEl.textContent = 'Save failed: ' + (e.message || e); statusEl.style.color = '#991b1b'; }
