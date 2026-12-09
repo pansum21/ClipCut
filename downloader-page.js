@@ -290,3 +290,29 @@ if (batchBtn) {
     }
   };
 }
+
+// YouTube settings (proxy / cookies)
+(async function ytSettings() {
+  const proxyEl = document.getElementById('dl-yt-proxy');
+  const browserEl = document.getElementById('dl-yt-browser');
+  const cookiesEl = document.getElementById('dl-yt-cookies');
+  const saveBtn = document.getElementById('dl-yt-save');
+  const statusEl = document.getElementById('dl-yt-status');
+  if (!saveBtn) return;
+  try {
+    const r = await fetch('/ytdl/settings');
+    const d = await r.json();
+    if (browserEl) browserEl.value = d.cookies_browser || '';
+    if (proxyEl) proxyEl.value = '';
+  } catch (e) {}
+  saveBtn.onclick = async () => {
+    try {
+      await fetch('/ytdl/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cookies_browser: browserEl?.value || '', proxy: proxyEl?.value?.trim() || '', po_token: '' }) });
+      const c = cookiesEl?.value?.trim();
+      if (c) await fetch('/ytdl/cookies', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cookies: c }) });
+      if (statusEl) { statusEl.textContent = 'Saved.'; statusEl.style.color = '#166534'; }
+    } catch (e) {
+      if (statusEl) { statusEl.textContent = 'Save failed: ' + (e.message || e); statusEl.style.color = '#991b1b'; }
+    }
+  };
+})();
