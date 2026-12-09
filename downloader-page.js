@@ -303,7 +303,7 @@ if (batchBtn) {
     const r = await fetch('/ytdl/settings');
     const d = await r.json();
     if (browserEl) browserEl.value = d.cookies_browser || '';
-    if (proxyEl) proxyEl.value = '';
+    if (proxyEl) proxyEl.value = d.proxy || '';
   } catch (e) {}
   saveBtn.onclick = async () => {
     try {

@@ -866,7 +866,7 @@ def llm_test():
 def ytdl_settings_get():
  import ytdl
  browser,cookie_file,proxy,po_token=ytdl._config()
- return {'cookies_browser':browser,'cookie_file':bool(Path(cookie_file).is_file()),'proxy':bool(proxy),'po_token':bool(po_token),'js_runtime':sorted(ytdl.js_runtimes())}
+ return {'cookies_browser':browser,'cookie_file':bool(Path(cookie_file).is_file()),'proxy':proxy,'po_token':po_token,'js_runtime':sorted(ytdl.js_runtimes())}
 @app.post('/ytdl/settings')
 def ytdl_settings_set(b:dict):
  """Which browser's YouTube login to borrow when YouTube shows its bot check ('' turns it off)."""
