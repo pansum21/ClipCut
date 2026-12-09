@@ -165,7 +165,7 @@ def assets(name:str):
  if name == 'pansum_upi_qr.jpg':return FileResponse(ROOT/'assets'/'pansum_upi_qr.jpg',media_type='image/jpeg')
  if name == 'pansum_logo.svg':return FileResponse(ROOT/'assets'/'pansum_logo.svg',media_type='image/svg+xml')
  if (ROOT/'assets'/name).is_file():return FileResponse(ROOT/'assets'/name)
- if name in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js','firebase-drive.js','downloader-page.js') and (ROOT/name).is_file():return FileResponse(ROOT/name)
+ if name in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js','firebase-drive.js','downloader-page.js','autopost.js') and (ROOT/name).is_file():return FileResponse(ROOT/name)
  raise HTTPException(404)
 @app.get('/text/{id}/{kind}')
 def text_file(id:str,kind:str):
@@ -350,7 +350,7 @@ def export(b:dict, job:str='', resumed:bool=False):
    base=['ffmpeg']+(['-threads','1'] if os.environ.get('CLIPCUT_CLOUD')=='1' else [])+['-progress',str(ffprog),'-nostats','-y','-v','error','-ss',str(start),'-t',str(end-start),'-i',str(src),*(plan.inputs if plan else []),'-filter_complex',fc,'-map',vmap,'-map',amap or '0:a?',*(['-af',fade_af] if fade_af else []),'-t',str(dur),'-c:a','aac','-b:a','160k','-movflags','+faststart']
    if fps:base+=['-r',str(fps),'-fps_mode','cfr']
    target_cq = 18 if int(b.get('resolution', 1080)) >= 1440 else 20
-   for encoder in encoders.h264(cq=target_cq,x264_preset='fast',nv_preset='p5'):
+   for encoder in encoders.h264(cq=target_cq,x264_preset='veryfast',nv_preset='p4'):
     # NVIDIA: also decode the source on the GPU (4K VP9/AV1 on the CPU is what pinned it at 100%); retry on the CPU if that fails.
     for hw in ((['-hwaccel','auto'],[]) if encoder[1]!='libx264' and encoder[1]!='h264_videotoolbox' else ([],)):
      r=subprocess.run(base[:4]+hw+base[4:]+encoder+['-pix_fmt','yuv420p',str(out)],capture_output=True,text=True,cwd=str(DATA))
@@ -370,7 +370,7 @@ except ValueError:LIVE_AUTO_HOURS=3.0
 PAD=4.0         # seconds fetched before a section: yt-dlp cuts on a keyframe, export trims exactly
 FAST_OVER=600   # seconds: longer videos go audio-first, short ones are downloaded whole
 def _yt(opts):
- return ytdl.YDL({'noplaylist':True,'quiet':True,'no_warnings':True,'socket_timeout':20,'retries':3,'fragment_retries':3,'concurrent_fragment_downloads':6,**opts})
+ return ytdl.YDL({'noplaylist':True,'quiet':True,'no_warnings':True,'socket_timeout':20,'retries':3,'fragment_retries':3,'concurrent_fragment_downloads':8,**opts})
 def _dur(p):
  r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(p)],capture_output=True,text=True,check=True);return float(r.stdout.strip())
 
@@ -1014,6 +1014,12 @@ def downloader_start(b: dict):
  if not url:raise HTTPException(400, 'Enter a valid video URL.')
  mode = b.get('mode', 'video') # 'video' or 'audio'
  quality = str(b.get('quality') or ('1080' if mode == 'video' else '320')).strip()
+ try: t_start = float(b.get('start')) if b.get('start') is not None else None
+ except (TypeError, ValueError): t_start = None
+ try: t_end = float(b.get('end')) if b.get('end') is not None else None
+ except (TypeError, ValueError): t_end = None
+ if (t_start is not None or t_end is not None) and (t_start is None or t_end is None or t_end <= t_start):
+  raise HTTPException(400, 'Invalid trim range.')
  job = uuid.uuid4().hex
  state[job] = {'status': 'running', 'stage': 'Starting download...', 'progress': 0.05, 'mode': mode, 'quality': quality}
  
@@ -1036,6 +1042,11 @@ def downloader_start(b: dict):
      'postprocessors': [{'key': 'FFmpegExtractAudio', 'preferredcodec': 'mp3', 'preferredquality': quality if quality in ('320','256','192','128') else '320'}],
      'progress_hooks': [phook]
     }
+    if t_start is not None and t_end is not None:
+     try:
+      from yt_dlp.utils import download_range_func
+      opts['download_ranges'] = download_range_func(None, [(max(0.0, t_start), t_end)])
+     except Exception: pass
    else:
     if quality == 'best':
      f_spec = 'bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/best'
@@ -1049,6 +1060,11 @@ def downloader_start(b: dict):
      'merge_output_format': 'mp4',
      'progress_hooks': [phook]
     }
+   if t_start is not None and t_end is not None:
+    try:
+     from yt_dlp.utils import download_range_func
+     opts['download_ranges'] = download_range_func(None, [(max(0.0, t_start), t_end)])
+    except Exception: pass
    with _yt(opts) as y:
     info = y.extract_info(url, download=True)
    ext = 'mp3' if mode == 'audio' else 'mp4'
@@ -1422,8 +1438,10 @@ def normal_clipcut_start(b: dict):
       filter_str += ';[bgmus]anull[aout]'
      amap = '[aout]'
 
+    cloud_flags = ['-threads', '1'] if os.environ.get('CLIPCUT_CLOUD') == '1' else []
     base_cmd = [
      'ffmpeg', '-y', '-v', 'error',
+     *cloud_flags,
      '-ss', f'{s_start:.2f}', '-t', f'{clip_dur:.2f}',
      '-i', str(src_path),
      *extra_inputs,
@@ -1434,7 +1452,7 @@ def normal_clipcut_start(b: dict):
     ]
 
     encoded = False
-    for encoder in encoders.h264(cq=20, x264_preset='fast', nv_preset='p5'):
+    for encoder in encoders.h264(cq=20, x264_preset='veryfast', nv_preset='p4'):
      hw_flags = ['-hwaccel', 'auto'] if encoder[1] not in ('libx264', 'h264_videotoolbox') else []
      cmd = base_cmd[:4] + hw_flags + base_cmd[4:] + encoder + ['-pix_fmt', 'yuv420p', str(out_path)]
      r = subprocess.run(cmd, capture_output=True, text=True, cwd=str(DATA))
@@ -1509,6 +1527,9 @@ vision.attach(app,DATA,state,probe)
 
 import creators
 creators.attach(app,DATA,LIVE,lambda target,opts,cid:start_live(target,opts,cid))
+
+import autopost
+autopost.attach(app,DATA)
 
 if __name__=='__main__':
  port=int(os.environ.get('PORT') or os.environ.get('CLIPCUT_PORT','8770'))

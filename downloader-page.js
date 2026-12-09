@@ -51,9 +51,12 @@ if (themeSel) {
 
 let mode = 'video';
 const tabSingle = document.getElementById('dl-tab-single');
+const tabTrim = document.getElementById('dl-tab-trim');
 const tabBatch = document.getElementById('dl-tab-batch');
 const singleBox = document.getElementById('dl-single-container');
 const batchBox = document.getElementById('dl-batch-container');
+const trimWrap = document.getElementById('dl-trim-wrap');
+const trimDurationEl = document.getElementById('dl-trim-duration');
 const urlInput = document.getElementById('dl-url-input');
 const fetchBtn = document.getElementById('dl-fetch-btn');
 const statusBanner = document.getElementById('dl-status-banner');
@@ -82,18 +85,31 @@ function setStatus(msg, isErr = false) {
   statusBanner.style.border = isErr ? '1px solid #fecaca' : '1px solid #bbf7d0';
 }
 
-if (tabSingle && tabBatch) {
-  tabSingle.onclick = () => {
-    tabSingle.classList.add('active');
+function setTrimVisible(v) { if (trimWrap) trimWrap.style.display = v ? 'block' : 'none'; updateTrimDuration(); }
+if (tabTrim && tabSingle && tabBatch) {
+  tabTrim.onclick = () => {
+    tabTrim.classList.add('active');
+    tabSingle.classList.remove('active');
     tabBatch.classList.remove('active');
     singleBox.style.display = 'block';
     batchBox.style.display = 'none';
+    setTrimVisible(true);
+  };
+  tabSingle.onclick = () => {
+    tabSingle.classList.add('active');
+    tabTrim.classList.remove('active');
+    tabBatch.classList.remove('active');
+    singleBox.style.display = 'block';
+    batchBox.style.display = 'none';
+    setTrimVisible(false);
   };
   tabBatch.onclick = () => {
     tabBatch.classList.add('active');
+    tabTrim.classList.remove('active');
     tabSingle.classList.remove('active');
     singleBox.style.display = 'none';
     batchBox.style.display = 'block';
+    setTrimVisible(false);
   };
 }
 
@@ -147,10 +163,55 @@ if (fetchBtn && urlInput) {
 }
 
 if (startBtn) {
-  startBtn.onclick = async () => {
+  
+function trimToSeconds(h, m, sec) {
+  const allEmpty = (String(h||'').trim() === '' && String(m||'').trim() === '' && String(sec||'').trim() === '');
+  if (allEmpty) return null;
+  const hh = Math.max(0, parseInt(h, 10) || 0);
+  const mm = Math.min(59, Math.max(0, parseInt(m, 10) || 0));
+  const ss = Math.min(59, Math.max(0, parseInt(sec, 10) || 0));
+  return hh * 3600 + mm * 60 + ss;
+}
+['dl-trim-sh','dl-trim-sm','dl-trim-ss','dl-trim-eh','dl-trim-em','dl-trim-es'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', updateTrimDuration);
+});
+function getTrimStart() {
+  if (!trimWrap || trimWrap.style.display === 'none') return null;
+  const v = trimToSeconds(document.getElementById('dl-trim-sh')?.value, document.getElementById('dl-trim-sm')?.value, document.getElementById('dl-trim-ss')?.value);
+  return (v === null) ? null : v;
+}
+function getTrimEnd() {
+  if (!trimWrap || trimWrap.style.display === 'none') return null;
+  const v = trimToSeconds(document.getElementById('dl-trim-eh')?.value, document.getElementById('dl-trim-em')?.value, document.getElementById('dl-trim-es')?.value);
+  return (v === null) ? null : v;
+}
+function fmtDur(sec) {
+  if (sec === null || sec === undefined) return '--';
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  return (h ? h + 'h ' : '') + (m ? m + 'm ' : '') + s + 's';
+}
+function updateTrimDuration() {
+  if (!trimDurationEl) return;
+  if (!trimWrap || trimWrap.style.display === 'none') { trimDurationEl.style.display = 'none'; return; }
+  const ts = getTrimStart();
+  const te = getTrimEnd();
+  if (ts === null || te === null || te <= ts) { trimDurationEl.style.display = 'none'; return; }
+  trimDurationEl.style.display = 'block';
+  trimDurationEl.textContent = 'Trimmed duration: ' + fmtDur(te - ts);
+}
+startBtn.onclick = async () => {
     const url = urlInput?.value.trim() || '';
     if (!url) { setStatus('Enter a link first.', true); return; }
     const quality = (mode === 'video' ? document.getElementById('dl-video-quality') : document.getElementById('dl-audio-quality'))?.value || 'best';
+    const ts = getTrimStart();
+    const te = getTrimEnd();
+    if (trimWrap && trimWrap.style.display !== 'none') {
+      if (ts === null || te === null) { setStatus('Enter both start and end time (HH:MM:SS).', true); return; }
+      if (te <= ts) { setStatus('End time must be greater than start time.', true); return; }
+    }
     startBtn.disabled = true;
     startBtn.textContent = '⏳ Preparing Download...';
     progressBox.style.display = 'block';
@@ -159,7 +220,7 @@ if (startBtn) {
     progressStatus.textContent = 'Fetching media stream...';
     progressPercent.textContent = '8%';
     try {
-      const { job } = await apiReq('/downloader/start', { url, mode, quality });
+      const { job } = await apiReq('/downloader/start', { url, mode, quality, start: getTrimStart(), end: getTrimEnd() });
       for (;;) {
         const s = await apiReq('/status/' + job);
         const pct = Math.round((s.progress || 0) * 100);

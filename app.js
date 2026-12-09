@@ -771,11 +771,12 @@ const PANSUM_I18N = {
     brand_sub: "AI VIRAL CLIP ENGINE",
     nav_ws: "WORKSPACE",
     nav_home: "🏠 Home",
-    nav_editor: "🎮 Stream Clipping",
+    nav_editor: "🎮 Stream",
     nav_normal: "🔗 Video Link",
     nav_upload: "📤 Your Video",
-    nav_downloader: "📥 Link Downloader",
-    nav_library: "▦ My clips",
+    nav_downloader: "📥 Downloader",
+    nav_autopost: "⏰ Auto-Post",
+    nav_library: "▦ Clips",
     nav_guide: "📖 Guide",
     hero_cta_title: "⚡ Launch Studio →",
     hero_cta_sub: "Upload video or paste YouTube / Twitch link · 100% Free",
@@ -1015,11 +1016,12 @@ const PANSUM_I18N = {
     brand_sub: "AI वायरल क्लिप इंजन",
     nav_ws: "कार्यक्षेत्र",
     nav_home: "🏠 होम",
-    nav_editor: "🎮 स्ट्रीम क्लिपिंग",
+    nav_editor: "🎮 स्ट्रीम",
     nav_normal: "🔗 वीडियो लिंक",
-    nav_upload: "📤 अपलोड वीडियो",
-    nav_downloader: "📥 लिंक डाउनलोडर",
-    nav_library: "▦ मेरी क्लिप्स",
+    nav_upload: "📤 अपलोड",
+    nav_downloader: "📥 डाउनलोडर",
+    nav_autopost: "⏰ ऑटो-पोस्ट",
+    nav_library: "▦ क्लिप्स",
     nav_guide: "📖 गाइड",
     hero_cta_title: "⚡ स्टूडियो खोलें · क्लिप्स बनाएँ",
     hero_cta_sub: "वीडियो अपलोड करें या YouTube / Twitch लिंक पेस्ट करें →",
@@ -1282,6 +1284,7 @@ function setPansumLanguage(lang) {
   setT('i18n-nav-normal', t.nav_normal, true);
   setT('i18n-nav-upload', t.nav_upload, true);
   setT('i18n-nav-downloader', t.nav_downloader, true);
+  setT('i18n-nav-autopost', t.nav_autopost, true);
   const libCountEl = document.getElementById('library-count');
   const countText = libCountEl ? libCountEl.outerHTML : '<span id="library-count">0</span>';
   setT('i18n-nav-library', t.nav_library + ' ' + countText, true);
@@ -1585,11 +1588,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobileNavBtn = document.getElementById('dusk-mobile-nav-btn');
   const topLinksEl = document.getElementById('dusk-top-links');
 
+  const topbarEl = document.querySelector('.dusk-topbar');
+  function updatePanelTop() {
+    if (!topLinksEl || !topbarEl) return;
+    const rect = topbarEl.getBoundingClientRect();
+    topLinksEl.style.top = (rect.bottom + 6) + 'px';
+  }
+  updatePanelTop();
+  window.addEventListener('resize', updatePanelTop);
   if (mobileNavBtn && topLinksEl) {
-    mobileNavBtn.onclick = () => {
+    mobileNavBtn.onclick = (e) => {
+      e.stopPropagation();
+      updatePanelTop();
       const open = topLinksEl.classList.toggle('open');
       mobileNavBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     };
+    document.addEventListener('click', (e) => {
+      if (!topLinksEl.classList.contains('open')) return;
+      if (topLinksEl.contains(e.target) || mobileNavBtn.contains(e.target)) return;
+      topLinksEl.classList.remove('open');
+      mobileNavBtn.setAttribute('aria-expanded', 'false');
+    });
   }
 
   function applyTheme(theme) {

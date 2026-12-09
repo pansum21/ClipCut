@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "mkdir -p dist/assets && cp index.html mobile.html downloader.html robots.txt sitemap.xml dist/ && cp style.css app.js extras.js transcripts.js vision.js report.js firebase-drive.js downloader-page.js dist/assets/ && cp -r assets/* dist/assets/",
+  "buildCommand": "mkdir -p dist/assets && cp index.html mobile.html downloader.html robots.txt sitemap.xml dist/ && cp style.css app.js extras.js transcripts.js vision.js report.js firebase-drive.js downloader-page.js autopost.js dist/assets/ && cp -r assets/* dist/assets/",
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/link-downloader", "destination": "/downloader.html" },

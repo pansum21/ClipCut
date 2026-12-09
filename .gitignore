@@ -80,3 +80,4 @@ __pycache__/
 !downloader-page.js
 !robots.txt
 !sitemap.xml
+!autopost.js

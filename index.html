@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ClipCut Studio · AI Viral Clip Engine</title>
   <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
-  <link rel="stylesheet" href="/assets/style.css?v=20261209-wide-v1">
+  <link rel="stylesheet" href="/assets/style.css?v=20261209-wide-v2">
 </head>
 <body>
 
@@ -17,20 +17,17 @@
       <span><b>CLIPCUT</b> <small class="brand-studio-badge">Studio</small></span>
     </a>
 
-    <button id="dusk-mobile-nav-btn" type="button" class="dusk-mobile-nav-btn" aria-label="Toggle menu" aria-expanded="false">☰</button>
-
     <div class="dusk-top-links" id="dusk-top-links">
-      <button class="nav active" data-view="home" id="i18n-nav-home">🏠 Home</button>
-      <button class="nav" data-view="editor" id="i18n-nav-editor">🎮 Stream Clipping</button>
-      <button class="nav" data-view="normal" id="i18n-nav-normal">🔗 Video Link</button>
+      <button class="nav active" data-view="home" id="i18n-nav-home" style="display:none;">🏠 Home</button>
+      <button class="nav" data-view="editor" id="i18n-nav-editor" title="Stream Clipping">🎮 Stream Clipping</button>
+      <button class="nav" data-view="normal" id="i18n-nav-normal">🔗 Video Link Clipping</button>
       <button class="nav" data-view="upload" id="i18n-nav-upload">📤 Your Video</button>
-      <button class="nav" data-view="downloader" id="i18n-nav-downloader">📥 Link Downloader</button>
-      <button class="nav" data-view="guide" id="i18n-nav-guide">📖 Guide</button>
-      <button class="nav" data-view="library" id="i18n-nav-library">▦ My clips <span id="library-count">0</span></button>
-    </div>
-
-    <div class="dusk-top-right">
-      <div class="theme-switch dusk-theme-pill">
+      <button class="nav" data-view="downloader" id="i18n-nav-downloader" title="Link Downloader">📥 Link Downloader</button>
+      <button class="nav" data-view="autopost" id="i18n-nav-autopost" title="Multi-Platform Social Auto-Poster">⏰ Auto-Post Scheduler</button>
+      <button class="nav" data-view="guide" id="i18n-nav-guide">📖 Studio Guide</button>
+      <button class="nav" data-view="library" id="i18n-nav-library" title="My clips">▦ My Clips <span id="library-count">0</span></button>
+      <div style="height:1px;background:rgba(148,163,184,0.25);margin:6px 0;"></div>
+      <div class="theme-switch dusk-theme-pill" style="padding:4px 6px;">
         <label for="bg-theme-select" style="display:inline-flex;flex-direction:row;align-items:center;gap:4px;white-space:nowrap;font-size:11.5px;font-weight:700;margin:0;">🎨 <span id="i18n-bg-lbl" style="display:none;">Theme:</span></label>
         <select id="bg-theme-select" class="theme-dropdown" aria-label="Theme">
           <option value="dusk-day" id="opt-theme-dusk-day" selected>🌅 Dusk Day</option>
@@ -41,11 +38,15 @@
           <option value="matte-dark" id="opt-theme-dark">Matte Dark</option>
         </select>
       </div>
-      <div class="lang-switch">
+      <div class="lang-switch" style="padding:4px 6px;">
         <button id="lang-en" type="button" class="active">EN</button>
         <button id="lang-hi" type="button">हिंदी</button>
       </div>
+    </div>
+
+    <div class="dusk-top-right">
       <div id="auth-sidebar-card" class="auth-topbar-slot"></div>
+      <button id="dusk-mobile-nav-btn" type="button" class="dusk-mobile-nav-btn" aria-label="Toggle menu" aria-expanded="false" style="display:inline-flex;align-items:center;justify-content:center;">☰</button>
     </div>
   </div>
 </nav>
@@ -195,7 +196,9 @@
               <b id="i18n-sc-title-1">Facecam + Gameplay</b>
               <p id="i18n-sc-desc-1">Auto-splits streamer facecam &amp; 16:9 gameplay into 11 vertical layouts.</p>
             </div>
-            <div class="dusk-bento-art">
+            <div class="dusk-bento-art" style="padding-top:56px;">
+              <img src="/assets/clipcut_logo.png" alt="ClipCut Studio" style="width:40px;height:40px;border-radius:10px;object-fit:contain;position:absolute;top:8px;left:8px;z-index:2;">
+              <span style="position:absolute;top:12px;right:8px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:6px;z-index:2;">ClipCut Studio</span>
               <div class="dusk-mini-cam"><span>CAM</span></div>
               <div class="dusk-mini-game"><span>16:9 ACTION</span></div>
             </div>
@@ -1700,6 +1703,135 @@
     </section>
   </section>
 
+  <!-- SOCIAL AUTO-PUBLISHER & SCHEDULER VIEW -->
+  <section id="autopost-view" hidden>
+    <section class="library-heading">
+      <h2>Social Auto-Post · <em>YouTube, Reels, Threads &amp; Pinterest</em></h2>
+      <button id="ap-refresh-sched" type="button">↻ Refresh Queue</button>
+    </section>
+    <p class="muted">Schedule any clip (or batch of clips staggered every X hours / minutes) straight to <b>YouTube Shorts</b>, <b>Instagram Reels</b>, <b>Facebook Reels</b>, <b>Threads</b>, and <b>Pinterest Video Pins</b>.</p>
+
+    <div id="ap-account-badges" class="ap-account-badges"></div>
+    <div id="ap-status-msg" class="ap-status-msg" hidden></div>
+
+    <div class="ap-grid">
+      <div class="panel ap-card">
+        <h3>1 · Select Clips &amp; Schedule Time</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="muted" style="font-size:12px;">Pick one or more finished clips:</span>
+          <button id="ap-refresh-clips" type="button" class="capsule-link">↻ Reload Clips</button>
+        </div>
+        <div id="ap-clip-picker" class="ap-clip-picker"></div>
+
+        <label style="margin-top:12px;">Platforms to publish on</label>
+        <div class="ap-plat-grid">
+          <label><input type="checkbox" class="ap-plat-chk" value="youtube" checked> ▶ YouTube Shorts</label>
+          <label><input type="checkbox" class="ap-plat-chk" value="instagram"> 📸 Instagram Reels</label>
+          <label><input type="checkbox" class="ap-plat-chk" value="facebook"> 📘 Facebook Reels</label>
+          <label><input type="checkbox" class="ap-plat-chk" value="threads"> 🧵 Threads</label>
+          <label><input type="checkbox" class="ap-plat-chk" value="pinterest"> 📌 Pinterest Video</label>
+        </div>
+
+        <div class="ap-row-2">
+          <div>
+            <label for="ap-title">Title (Shorts / Pinterest)</label>
+            <input id="ap-title" type="text" placeholder="INSANE 1v3 CLUTCH #Shorts">
+          </div>
+          <div>
+            <label for="ap-exact-time">Exact date/time (optional)</label>
+            <input id="ap-exact-time" type="datetime-local">
+          </div>
+        </div>
+
+        <label for="ap-caption">Caption &amp; Hashtags (IG / FB / Threads / Description)</label>
+        <textarea id="ap-caption" rows="2" placeholder="Wait till the end! 🔥 #gaming #shorts #reels #viral"></textarea>
+
+        <div class="ap-row-3">
+          <div>
+            <label>First post delay</label>
+            <div class="ap-hm">
+              <input id="ap-delay-hr" type="number" min="0" value="0"><span>hr</span>
+              <input id="ap-delay-min" type="number" min="0" value="5"><span>min</span>
+            </div>
+          </div>
+          <div>
+            <label>Gap per extra clip</label>
+            <div class="ap-hm">
+              <input id="ap-stagger-hr" type="number" min="0" value="2"><span>hr</span>
+              <input id="ap-stagger-min" type="number" min="0" value="0"><span>min</span>
+            </div>
+          </div>
+          <div>
+            <label>Auto-repeat interval</label>
+            <div class="ap-hm">
+              <input id="ap-repeat-hr" type="number" min="0" value="0"><span>hr</span>
+              <input id="ap-repeat-min" type="number" min="0" value="0"><span>min</span>
+            </div>
+          </div>
+        </div>
+
+        <label for="ap-public-base" class="muted" style="font-size:11.5px;margin-top:8px;">Public Backend Base URL (needed by Instagram &amp; Threads to fetch MP4)</label>
+        <input id="ap-public-base" type="url" placeholder="https://clipcut-engine2.onrender.com">
+
+        <button id="ap-schedule-btn" type="button" class="primary" style="width:100%;margin-top:12px;">⏰ Schedule Auto-Post</button>
+      </div>
+
+      <div class="panel ap-card">
+        <h3>2 · Connect Social API Tokens &amp; Queue</h3>
+        <details class="ap-token-drawer">
+          <summary>🔑 Configure Platform OAuth / Graph API Tokens</summary>
+          <div class="ap-token-body">
+            <label for="ap-token-platform">Platform</label>
+            <select id="ap-token-platform">
+              <option value="youtube">▶ YouTube Data API v3</option>
+              <option value="instagram">📸 Instagram Graph API (v21.0)</option>
+              <option value="facebook">📘 Facebook Page Reels API (v21.0)</option>
+              <option value="threads">🧵 Threads Graph API (v1.0)</option>
+              <option value="pinterest">📌 Pinterest API v5</option>
+            </select>
+
+            <label for="ap-tok-access">Access Token (Bearer / Graph Token)</label>
+            <input id="ap-tok-access" type="password" placeholder="Paste OAuth / Page access token">
+
+            <div data-plat-only="youtube">
+              <label for="ap-tok-refresh">YouTube Refresh Token (optional auto-refresh)</label>
+              <input id="ap-tok-refresh" type="password" placeholder="1//0g...">
+              <div class="ap-row-2">
+                <div><label for="ap-tok-cid">Google Client ID</label><input id="ap-tok-cid" type="text" placeholder="...apps.googleusercontent.com"></div>
+                <div><label for="ap-tok-csec">Client Secret</label><input id="ap-tok-csec" type="password" placeholder="GOCSPX-..."></div>
+              </div>
+            </div>
+
+            <div data-plat-only="instagram">
+              <label for="ap-tok-ig-id">Instagram Business Account ID (ig_user_id)</label>
+              <input id="ap-tok-ig-id" type="text" placeholder="1784140...">
+            </div>
+
+            <div data-plat-only="facebook">
+              <label for="ap-tok-page-id">Facebook Page ID</label>
+              <input id="ap-tok-page-id" type="text" placeholder="1049281...">
+            </div>
+
+            <div data-plat-only="threads">
+              <label for="ap-tok-threads-id">Threads User ID</label>
+              <input id="ap-tok-threads-id" type="text" placeholder="2649182...">
+            </div>
+
+            <div data-plat-only="pinterest">
+              <label for="ap-tok-board-id">Pinterest Board ID</label>
+              <input id="ap-tok-board-id" type="text" placeholder="918273645">
+            </div>
+
+            <button id="ap-token-save-btn" type="button" class="primary" style="margin-top:10px;width:100%;">💾 Save Token</button>
+          </div>
+        </details>
+
+        <h4 style="margin:14px 0 8px;">Scheduled &amp; Published Posts</h4>
+        <div id="ap-schedule-list" class="ap-schedule-list"></div>
+      </div>
+    </div>
+  </section>
+
   <footer class="dusk-site-footer">
     <span><b id="i18n-sig-title">BUILT FOR THE NEXT VIRAL HIT.</b> · <span id="i18n-footer-desc">ClipCut Studio by Sumit Pandey (PANSUM)</span></span>
     <span class="dusk-footer-links">
@@ -1799,11 +1931,12 @@
   </div>
 </div>
 
-<script src="/assets/app.js?v=20261209-wide-v1"></script>
+<script src="/assets/app.js?v=20261209-wide-v2"></script>
 <script src="/assets/extras.js?v=20261209-clipcut-v6"></script>
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>
 <script src="/assets/report.js?v=20261123-clean-v1"></script>
+<script src="/assets/autopost.js?v=20261209-autopost-v1"></script>
 <script type="module" src="/assets/firebase-drive.js?v=20261209-wide-v1"></script>
 </body>
 </html>

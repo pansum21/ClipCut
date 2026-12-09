@@ -45,7 +45,8 @@ def _load(WhisperModel,spec,data):
             list(m.transcribe(__import__('numpy').zeros(16000,dtype='float32'))[0])   # prove cuDNN/cuBLAS really load
             return m
         except Exception:pass
-    return WhisperModel(spec,device='cpu',compute_type='int8',cpu_threads=max(1,(os.cpu_count() or 4)-2),download_root=str(data/'models'))
+    cpu_threads=1 if os.environ.get('CLIPCUT_CLOUD')=='1' else max(1,(os.cpu_count() or 4)-2)
+    return WhisperModel(spec,device='cpu',compute_type='int8',cpu_threads=cpu_threads,download_root=str(data/'models'))
 def ascii_fold(text):
     """Hinglish is written in plain English letters: fold accents (nosga, funcao) and drop stray non-Latin symbols Whisper hallucinates."""
     import unicodedata
@@ -128,16 +129,16 @@ def transcribe(source,start,end,data,report=lambda message:None,language=None,mo
             words=collapse_repeats(words)
             result={'words':words,'language':info.language,'duration':end-start,'model':model_tag}
             cached.write_text(json.dumps(result,ensure_ascii=False),encoding='utf-8')
-            # free the model on memory-constrained hosts so ffmpeg render does not OOM
+            return result
+        finally:
+            audio.unlink(missing_ok=True)
             if os.environ.get('CLIPCUT_CLOUD')=='1':
                 try:
                     del MODELS[spec]
-                except KeyError: pass
+                except (KeyError, NameError): pass
                 try:
                     import gc; gc.collect()
                 except Exception: pass
-            return result
-        finally:audio.unlink(missing_ok=True)
 
 def stamp(t,ass=False):
     units=int(round(max(0,float(t))*(100 if ass else 1000)));h,units=divmod(units,(360000 if ass else 3600000));m,units=divmod(units,(6000 if ass else 60000));s,u=divmod(units,(100 if ass else 1000))
