@@ -4275,6 +4275,7 @@ body.theme-matte-dark .dusk-sheet { background: #0f172a; border-color: #1e293b; 
   margin-bottom: 28px;
 }
 .dusk-statement {
+  display: block;
   flex: 1 1 560px;
   max-width: none;
   margin: 0;
