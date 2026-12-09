@@ -651,10 +651,9 @@ class AutoPostManager:
 
 
 def attach(app, data_dir: Path) -> AutoPostManager:
+    import atexit
     mgr = AutoPostManager(data_dir)
-    @app.on_event('shutdown')
-    def _close_autopost() -> None:
-        mgr.close()
+    atexit.register(mgr.close)
 
     @app.get('/social/accounts')
     def social_accounts_list():
