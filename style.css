@@ -4994,6 +4994,196 @@ body.theme-matte-dark .dusk-top-links .nav.active { color: #ffffff !important; }
 .ap-run-btn, .ap-del-btn { padding:6px 10px !important; font-size:11.5px !important; border-radius:8px !important; }
 @media (max-width: 640px) { .ap-row-2, .ap-row-3 { grid-template-columns:1fr; } }
 
+/* Front Page Studio Tools Suite (Dusk Style) */
+.dusk-tools-suite {
+  margin: 0 0 26px;
+}
+.dusk-tools-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.dusk-tools-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6d28d9;
+  background: rgba(124, 58, 237, 0.1);
+  border: 1px solid rgba(124, 58, 237, 0.22);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.dusk-tools-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--dusk-ink, #0f172a);
+}
+.dusk-tools-sub {
+  font-size: 13px;
+  color: #475569;
+  font-weight: 500;
+}
+.dusk-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.dusk-tool-card {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 10px;
+  padding: 18px 18px 16px !important;
+  border-radius: 22px !important;
+  background: var(--dusk-card, #ffffff) !important;
+  border: 1.5px solid rgba(124, 58, 237, 0.14) !important;
+  box-shadow: 0 6px 22px rgba(24, 24, 58, 0.06);
+  color: #0f172a !important;
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  min-height: 176px;
+}
+.dusk-tool-featured {
+  grid-column: span 2;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.09), rgba(236, 72, 153, 0.06), #ffffff 70%) !important;
+  border-color: rgba(124, 58, 237, 0.3) !important;
+}
+.dusk-tool-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(124, 58, 237, 0.48) !important;
+  box-shadow: 0 14px 32px rgba(99, 102, 241, 0.16);
+}
+.dusk-tool-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dusk-tool-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+  flex-shrink: 0;
+}
+.dusk-tool-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+  color: #334155;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  white-space: nowrap;
+}
+.dusk-tool-card b {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #0f172a;
+}
+.dusk-tool-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: #475569;
+  font-weight: 500;
+  flex: 1;
+}
+.dusk-tool-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #6d28d9;
+  margin-top: 2px;
+}
+.dusk-tool-go i {
+  font-style: normal;
+  transition: transform 0.2s ease;
+}
+.dusk-tool-card:hover .dusk-tool-go i {
+  transform: translateX(4px);
+}
+
+/* Dark / Dusk Night Overrides for Front Tools Suite */
+body.theme-dusk-night .dusk-tools-kicker,
+body.theme-matte-dark .dusk-tools-kicker {
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.2);
+  border-color: rgba(167, 139, 250, 0.35);
+}
+body.theme-dusk-night .dusk-tools-heading,
+body.theme-matte-dark .dusk-tools-heading {
+  color: #f8fafc !important;
+}
+body.theme-dusk-night .dusk-tools-sub,
+body.theme-matte-dark .dusk-tools-sub {
+  color: #94a3b8 !important;
+}
+body.theme-dusk-night .dusk-tool-card,
+body.theme-matte-dark .dusk-tool-card {
+  background: #171638 !important;
+  border-color: rgba(139, 92, 246, 0.28) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 10px 28px rgba(4, 4, 18, 0.45);
+}
+body.theme-dusk-night .dusk-tool-featured,
+body.theme-matte-dark .dusk-tool-featured {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(236, 72, 153, 0.16), #171638 75%) !important;
+  border-color: rgba(167, 139, 250, 0.45) !important;
+}
+body.theme-dusk-night .dusk-tool-card:hover,
+body.theme-matte-dark .dusk-tool-card:hover {
+  border-color: #a78bfa !important;
+  box-shadow: 0 14px 36px rgba(124, 58, 237, 0.28);
+}
+body.theme-dusk-night .dusk-tool-pill,
+body.theme-matte-dark .dusk-tool-pill {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+body.theme-dusk-night .dusk-tool-card b,
+body.theme-matte-dark .dusk-tool-card b {
+  color: #ffffff !important;
+}
+body.theme-dusk-night .dusk-tool-card p,
+body.theme-matte-dark .dusk-tool-card p {
+  color: #cbd5e1 !important;
+}
+body.theme-dusk-night .dusk-tool-go,
+body.theme-matte-dark .dusk-tool-go {
+  color: #c4b5fd !important;
+}
+
+@media (max-width: 1024px) {
+  .dusk-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .dusk-tools-grid { grid-template-columns: 1fr; }
+  .dusk-tool-featured { grid-column: span 1; }
+}
+
 
 
 

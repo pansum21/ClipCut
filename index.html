@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ClipCut Studio · AI Viral Clip Engine</title>
   <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
-  <link rel="stylesheet" href="/assets/style.css?v=20261209-simple-v1">
+  <link rel="stylesheet" href="/assets/style.css?v=20261210-tools-v1">
 </head>
 <body>
 
@@ -186,6 +186,89 @@
             </span>
           </button>
         </div>
+
+        <!-- Studio Tools Suite (All ☰ Menu Tools Prominently on Front Page) -->
+        <section class="dusk-tools-suite" id="home-tools-suite" aria-label="ClipCut Studio Tools">
+          <div class="dusk-tools-head">
+            <div>
+              <span class="dusk-tools-kicker" id="i18n-tools-kicker">ALL STUDIO TOOLS · 1-CLICK LAUNCH</span>
+              <h3 class="dusk-tools-heading" id="i18n-tools-heading">Pick a tool and start in seconds</h3>
+            </div>
+            <span class="dusk-tools-sub" id="i18n-tools-sub">Every ClipCut tool in one place — no hidden menus required.</span>
+          </div>
+
+          <div class="dusk-tools-grid">
+            <button type="button" class="dusk-tool-card dusk-tool-featured" data-glow onclick="document.querySelector('.dusk-top-links [data-view=\'editor\']')?.click()">
+              <div class="dusk-tool-top">
+                <span class="dusk-tool-icon" style="background:linear-gradient(135deg,#7c3aed,#ec4899);">🎮</span>
+                <span class="dusk-tool-pill">VOD &amp; LIVE</span>
+              </div>
+              <b id="i18n-ft-editor-b">Stream Clipping</b>
+              <p id="i18n-ft-editor-p">Turn YouTube, Twitch &amp; Live streams into 9:16, 1:1, 4:5 or 16:9 viral clips with auto-facecam &amp; captions.</p>
+              <span class="dusk-tool-go" id="i18n-ft-go-1">Open Stream Clipper <i>→</i></span>
+            </button>
+
+            <button type="button" class="dusk-tool-card" data-glow onclick="document.querySelector('.dusk-top-links [data-view=\'normal\']')?.click()">
+              <div class="dusk-tool-top">
+                <span class="dusk-tool-icon" style="background:linear-gradient(135deg,#2563eb,#06b6d4);">🔗</span>
+                <span class="dusk-tool-pill">URL → PARTS</span>
+              </div>
+              <b id="i18n-ft-normal-b">Your Video Clipping</b>
+              <p id="i18n-ft-normal-p">Paste any video URL to slice equal Part 1, Part 2 reels or AI viral moments automatically.</p>
+              <span class="dusk-tool-go" id="i18n-ft-go-2">Clip a Link <i>→</i></span>
+            </button>
+
+            <button type="button" class="dusk-tool-card" data-glow onclick="document.querySelector('.dusk-top-links [data-view=\'upload\']')?.click()">
+              <div class="dusk-tool-top">
+                <span class="dusk-tool-icon" style="background:linear-gradient(135deg,#059669,#10b981);">📤</span>
+                <span class="dusk-tool-pill">PC / PHONE MP4</span>
+              </div>
+              <b id="i18n-ft-upload-b">Upload Your Video</b>
+              <p id="i18n-ft-upload-p">Pick a video file from your device and trim it into clean, subtitled vertical or square shorts.</p>
+              <span class="dusk-tool-go" id="i18n-ft-go-3">Upload &amp; Clip <i>→</i></span>
+            </button>
+
+            <button type="button" class="dusk-tool-card" data-glow onclick="document.querySelector('.dusk-top-links [data-view=\'downloader\']')?.click()">
+              <div class="dusk-tool-top">
+                <span class="dusk-tool-icon" style="background:linear-gradient(135deg,#ea580c,#f59e0b);">📥</span>
+                <span class="dusk-tool-pill">MP4 &amp; MP3</span>
+              </div>
+              <b id="i18n-ft-dl-b">Link Downloader</b>
+              <p id="i18n-ft-dl-p">Download full videos or trimmed HD MP4 &amp; 320 kbps MP3 audio from YouTube, Twitch or Insta.</p>
+              <span class="dusk-tool-go" id="i18n-ft-go-4">Open Downloader <i>→</i></span>
+            </button>
+
+            <button type="button" class="dusk-tool-card" data-glow onclick="document.querySelector('.dusk-top-links [data-view=\'autopost\']')?.click()">
+              <div class="dusk-tool-top">
+                <span class="dusk-tool-icon" style="background:linear-gradient(135deg,#db2777,#f43f5e);">⏰</span>
+                <span class="dusk-tool-pill">AUTOMATION</span>
+              </div>
+              <b id="i18n-ft-ap-b">Auto Post Scheduler</b>
+              <p id="i18n-ft-ap-p">Schedule clips to publish automatically on YouTube, Instagram, Facebook, Threads &amp; Pinterest.</p>
+              <span class="dusk-tool-go" id="i18n-ft-go-5">Open Auto-Post <i>→</i></span>
+            </button>
+
+            <button type="button" class="dusk-tool-card" data-glow onclick="document.querySelector('.dusk-top-links [data-view=\'library\']')?.click()">
+              <div class="dusk-tool-top">
+                <span class="dusk-tool-icon" style="background:linear-gradient(135deg,#4f46e5,#0ea5e9);">▦</span>
+                <span class="dusk-tool-pill">CLOUD &amp; LOCAL</span>
+              </div>
+              <b id="i18n-ft-lib-b">My Clips &amp; Drive</b>
+              <p id="i18n-ft-lib-p">Watch your exported shorts, download MP4s, check timers &amp; view your synced Google Drive clips.</p>
+              <span class="dusk-tool-go" id="i18n-ft-go-6">View My Clips <i>→</i></span>
+            </button>
+
+            <button type="button" class="dusk-tool-card" data-glow onclick="document.querySelector('.dusk-top-links [data-view=\'guide\']')?.click()">
+              <div class="dusk-tool-top">
+                <span class="dusk-tool-icon" style="background:linear-gradient(135deg,#0d9488,#0284c7);">📖</span>
+                <span class="dusk-tool-pill">EASY GUIDE</span>
+              </div>
+              <b id="i18n-ft-guide-b">Studio Guide</b>
+              <p id="i18n-ft-guide-p">Simple 1-2-3 walkthrough explaining every clipping tool, format and setup step clearly.</p>
+              <span class="dusk-tool-go" id="i18n-ft-go-7">Read Guide <i>→</i></span>
+            </button>
+          </div>
+        </section>
 
         <!-- 4-Column Dusk Bento Showcase Cards (ClipCut Features + Grain Texture + Pointer Glow) -->
         <div class="showcase-slider dusk-bento-grid">
@@ -1849,7 +1932,7 @@
   </div>
 </div>
 
-<script src="/assets/app.js?v=20261209-simple-v1"></script>
+<script src="/assets/app.js?v=20261210-tools-v1"></script>
 <script src="/assets/extras.js?v=20261209-simple-v1"></script>
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>

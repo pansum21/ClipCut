@@ -778,6 +778,23 @@ const PANSUM_I18N = {
     nav_autopost: "⏰ Auto Post Scheduler",
     nav_library: "▦ My Clips",
     nav_guide: "📖 Studio Guide",
+    tools_kicker: "ALL STUDIO TOOLS · 1-CLICK LAUNCH",
+    tools_heading: "Pick a tool and start in seconds",
+    tools_sub: "Every ClipCut tool in one place — no hidden menus required.",
+    ft_editor_b: "Stream Clipping",
+    ft_editor_p: "Turn YouTube, Twitch & Live streams into 9:16, 1:1, 4:5 or 16:9 viral clips with auto-facecam & captions.",
+    ft_normal_b: "Your Video Clipping",
+    ft_normal_p: "Paste any video URL to slice equal Part 1, Part 2 reels or AI viral moments automatically.",
+    ft_upload_b: "Upload Your Video",
+    ft_upload_p: "Pick a video file from your device and trim it into clean, subtitled vertical or square shorts.",
+    ft_dl_b: "Link Downloader",
+    ft_dl_p: "Download full videos or trimmed HD MP4 & 320 kbps MP3 audio from YouTube, Twitch or Insta.",
+    ft_ap_b: "Auto Post Scheduler",
+    ft_ap_p: "Schedule clips to publish automatically on YouTube, Instagram, Facebook, Threads & Pinterest.",
+    ft_lib_b: "My Clips & Drive",
+    ft_lib_p: "Watch your exported shorts, download MP4s, check timers & view your synced Google Drive clips.",
+    ft_guide_b: "Studio Guide",
+    ft_guide_p: "Simple 1-2-3 walkthrough explaining every clipping tool, format and setup step clearly.",
     hero_cta_title: "⚡ Launch Studio →",
     hero_cta_sub: "Upload video or paste YouTube / Twitch link · 100% Free",
     back_overview: "← Back to Overview",
@@ -1023,6 +1040,23 @@ const PANSUM_I18N = {
     nav_autopost: "⏰ ऑटो पोस्ट शेड्यूलर",
     nav_library: "▦ मेरे क्लिप्स",
     nav_guide: "📖 स्टूडियो गाइड",
+    tools_kicker: "सभी स्टूडियो टूल्स · 1-क्लिक लॉन्च",
+    tools_heading: "अपना टूल चुनें और तुरंत शुरू करें",
+    tools_sub: "हर ज़रूरी टूल अब सीधे फ्रंट पेज पर — मेनू ढूँढने की ज़रूरत नहीं।",
+    ft_editor_b: "स्ट्रीम क्लिपिंग",
+    ft_editor_p: "YouTube, Twitch या लाइव स्ट्रीम से ऑटो फेसकैम व कैप्शन के साथ 9:16, 1:1, 4:5 या 16:9 शॉर्ट्स बनाएँ।",
+    ft_normal_b: "आपका वीडियो क्लिपिंग",
+    ft_normal_p: "किसी भी वीडियो लिंक से Part 1, Part 2 रील्स या AI वायरल क्लिप्स अपने-आप काटें।",
+    ft_upload_b: "अपना वीडियो अपलोड करें",
+    ft_upload_p: "अपने फोन या कंप्यूटर से वीडियो चुनें और आसान कैप्शन व फॉर्मेट में शॉर्ट्स बनाएँ।",
+    ft_dl_b: "लिंक डाउनलोडर",
+    ft_dl_p: "YouTube, Twitch या Instagram से पूरा या कटा हुआ HD MP4 और 320k MP3 डाउनलोड करें।",
+    ft_ap_b: "ऑटो पोस्ट शेड्यूलर",
+    ft_ap_p: "YouTube, Instagram, Facebook, Threads और Pinterest पर तय समय पर ऑटो-पोस्ट सेट करें।",
+    ft_lib_b: "मेरे क्लिप्स और ड्राइव",
+    ft_lib_p: "अपनी बनी हुई क्लिप्स देखें, डाउनलोड करें, टाइमर चेक करें और Google Drive गैलरी खोलें।",
+    ft_guide_b: "स्टूडियो गाइड",
+    ft_guide_p: "हर टूल और फॉर्मेट को इस्तेमाल करने का एकदम आसान 1-2-3 तरीका पढ़ें।",
     hero_cta_title: "⚡ स्टूडियो खोलें · क्लिप्स बनाएँ",
     hero_cta_sub: "वीडियो अपलोड करें या YouTube / Twitch लिंक पेस्ट करें →",
     back_overview: "← ओवरव्यू पर वापस जाएँ",
@@ -1355,6 +1389,25 @@ function setPansumLanguage(lang) {
   setT('i18n-supp-desc', t.supp_desc, true);
   setT('donate', t.donate_btn);
   setT('donate-bar', t.donate_bar);
+
+  // Front-Page Tools Suite
+  setT('i18n-tools-kicker', t.tools_kicker);
+  setT('i18n-tools-heading', t.tools_heading);
+  setT('i18n-tools-sub', t.tools_sub);
+  setT('i18n-ft-editor-b', t.ft_editor_b);
+  setT('i18n-ft-editor-p', t.ft_editor_p);
+  setT('i18n-ft-normal-b', t.ft_normal_b);
+  setT('i18n-ft-normal-p', t.ft_normal_p);
+  setT('i18n-ft-upload-b', t.ft_upload_b);
+  setT('i18n-ft-upload-p', t.ft_upload_p);
+  setT('i18n-ft-dl-b', t.ft_dl_b);
+  setT('i18n-ft-dl-p', t.ft_dl_p);
+  setT('i18n-ft-ap-b', t.ft_ap_b);
+  setT('i18n-ft-ap-p', t.ft_ap_p);
+  setT('i18n-ft-lib-b', t.ft_lib_b);
+  setT('i18n-ft-lib-p', t.ft_lib_p);
+  setT('i18n-ft-guide-b', t.ft_guide_b);
+  setT('i18n-ft-guide-p', t.ft_guide_p);
 
   // Showcase Cards
   setT('i18n-sc-title-1', t.sc_title_1);
