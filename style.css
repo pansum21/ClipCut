@@ -5184,6 +5184,83 @@ body.theme-matte-dark .dusk-tool-go {
   .dusk-tool-featured { grid-column: span 1; }
 }
 
+/* Auto-Post Beginner Connect Cards & Timing Presets */
+.ap-connect-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.ap-conn-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  background: rgba(148, 163, 184, 0.06);
+}
+.ap-conn-card.is-connected {
+  border-color: rgba(16, 185, 129, 0.48);
+  background: rgba(16, 185, 129, 0.09);
+}
+.ap-conn-title {
+  font-size: 13px;
+  font-weight: 800;
+}
+.ap-conn-sub {
+  font-size: 11.5px;
+  opacity: 0.82;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ap-conn-actions {
+  display: flex;
+  gap: 6px;
+}
+.ap-conn-btn {
+  width: 100%;
+  padding: 7px 10px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border-radius: 10px !important;
+}
+.ap-when-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.ap-when-pills .chip {
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ap-clip-item {
+  justify-content: space-between;
+}
+.ap-clip-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.ap-share-btn {
+  padding: 5px 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  border-radius: 8px !important;
+  flex-shrink: 0;
+}
+@media (max-width: 1024px) {
+  .ap-connect-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .ap-connect-grid { grid-template-columns: 1fr; }
+}
+
 
 
 

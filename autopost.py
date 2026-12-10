@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import os
+import secrets
 import sqlite3
 import threading
 import time
@@ -23,9 +25,102 @@ import urllib.request
 import uuid
 from pathlib import Path
 from typing import Any, Callable
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
 
 PLATFORMS = ('youtube', 'instagram', 'facebook', 'threads', 'pinterest')
+
+OAUTH_ENV_KEYS = {
+    'youtube': (('YT_CLIENT_ID', 'GOOGLE_CLIENT_ID'), ('YT_CLIENT_SECRET', 'GOOGLE_CLIENT_SECRET')),
+    'instagram': (('META_APP_ID', 'IG_APP_ID'), ('META_APP_SECRET', 'IG_APP_SECRET')),
+    'facebook': (('META_APP_ID', 'FB_APP_ID'), ('META_APP_SECRET', 'FB_APP_SECRET')),
+    'threads': (('THREADS_APP_ID', 'META_APP_ID'), ('THREADS_APP_SECRET', 'META_APP_SECRET')),
+    'pinterest': (('PINTEREST_APP_ID',), ('PINTEREST_APP_SECRET',)),
+}
+
+
+def _first_env(names: tuple[str, ...]) -> str:
+    for n in names:
+        val = str(os.environ.get(n) or '').strip()
+        if val:
+            return val
+    return ''
+
+
+def oauth_app_creds(platform: str, saved_accounts: dict[str, Any] | None = None) -> tuple[str, str]:
+    p = platform.strip().lower()
+    if p not in OAUTH_ENV_KEYS:
+        return '', ''
+    id_keys, sec_keys = OAUTH_ENV_KEYS[p]
+    cid = _first_env(id_keys)
+    csec = _first_env(sec_keys)
+    if (not cid or not csec) and saved_accounts:
+        acc = saved_accounts.get(p) or {}
+        if not cid:
+            cid = str(acc.get('client_id') or '').strip()
+        if not csec:
+            csec = str(acc.get('client_secret') or '').strip()
+    return cid, csec
+
+
+def _build_oauth_url(platform: str, client_id: str, redirect_uri: str, state: str) -> str:
+    if platform == 'youtube':
+        q = urllib.parse.urlencode({
+            'client_id': client_id,
+            'redirect_uri': redirect_uri,
+            'response_type': 'code',
+            'scope': 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly',
+            'access_type': 'offline',
+            'prompt': 'consent',
+            'state': state,
+        })
+        return f'https://accounts.google.com/o/oauth2/v2/auth?{q}'
+    if platform in ('instagram', 'facebook'):
+        q = urllib.parse.urlencode({
+            'client_id': client_id,
+            'redirect_uri': redirect_uri,
+            'response_type': 'code',
+            'scope': 'instagram_basic,instagram_content_publish,pages_show_list,pages_read_engagement,pages_manage_posts',
+            'state': state,
+        })
+        return f'https://www.facebook.com/v21.0/dialog/oauth?{q}'
+    if platform == 'threads':
+        q = urllib.parse.urlencode({
+            'client_id': client_id,
+            'redirect_uri': redirect_uri,
+            'response_type': 'code',
+            'scope': 'threads_basic,threads_content_publish',
+            'state': state,
+        })
+        return f'https://threads.net/oauth/authorize?{q}'
+    if platform == 'pinterest':
+        q = urllib.parse.urlencode({
+            'client_id': client_id,
+            'redirect_uri': redirect_uri,
+            'response_type': 'code',
+            'scope': 'boards:read,pins:read,pins:write',
+            'state': state,
+        })
+        return f'https://www.pinterest.com/oauth/?{q}'
+    raise HTTPException(400, f'OAuth not supported for {platform}')
+
+
+def _oauth_popup_html(ok: bool, platform: str, detail: str) -> str:
+    safe_p = platform.replace('<', '').replace('>', '')
+    safe_d = detail.replace('<', '&lt;').replace('>', '&gt;')
+    payload = json.dumps({'type': 'clipcut_oauth_done', 'ok': ok, 'platform': safe_p, 'detail': safe_d})
+    color = '#059669' if ok else '#dc2626'
+    title = f'{safe_p.title()} Connected!' if ok else f'{safe_p.title()} Connection Failed'
+    return (
+        '<!doctype html><html><head><meta charset="utf-8"><title>ClipCut OAuth</title>'
+        '<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#0f172a;color:#f8fafc;text-align:center;padding:24px;}'
+        '.card{background:#1e293b;border:1px solid #334155;border-radius:18px;padding:26px;max-width:420px;box-shadow:0 20px 45px rgba(0,0,0,.4);}'
+        f'h2{{color:{color};margin:0 0 8px;}}p{{color:#cbd5e1;font-size:14px;}}button{{margin-top:14px;padding:10px 18px;border-radius:10px;border:0;background:#7c3aed;color:#fff;font-weight:700;cursor:pointer;}}</style></head>'
+        f'<body><div class="card"><h2>{title}</h2><p>{safe_d}</p>'
+        '<button onclick="window.close()">Close Window</button></div>'
+        f'<script>try{{if(window.opener){{window.opener.postMessage({payload},"*");}}}}catch(e){{}}'
+        f'{"setTimeout(()=>window.close(),1200);" if ok else ""}</script></body></html>'
+    )
 
 
 def _http(
@@ -654,10 +749,247 @@ def attach(app, data_dir: Path) -> AutoPostManager:
     import atexit
     mgr = AutoPostManager(data_dir)
     atexit.register(mgr.close)
+    oauth_states: dict[str, dict[str, Any]] = {}
+
+    def _public_origin(request: Request, explicit: str = '') -> str:
+        if explicit and explicit.strip():
+            return explicit.strip().rstrip('/')
+        proto = request.headers.get('x-forwarded-proto') or request.url.scheme or 'http'
+        host = request.headers.get('x-forwarded-host') or request.headers.get('host') or request.url.netloc
+        return f'{proto}://{host}'.rstrip('/')
 
     @app.get('/social/accounts')
     def social_accounts_list():
         return {'accounts': mgr.get_accounts_masked()}
+
+    @app.get('/social/oauth/status')
+    def social_oauth_status(request: Request):
+        raw = mgr.get_accounts_raw()
+        apps = {p: bool(all(oauth_app_creds(p, raw))) for p in PLATFORMS}
+        return {
+            'apps': apps,
+            'accounts': mgr.get_accounts_masked(),
+            'redirect_base': _public_origin(request),
+        }
+
+    @app.get('/social/oauth/{platform}/start')
+    def social_oauth_start(platform: str, request: Request, redirect: int = 0, base_url: str = ''):
+        p = platform.strip().lower()
+        if p not in PLATFORMS:
+            raise HTTPException(400, f'Unsupported platform: {p}')
+        raw = mgr.get_accounts_raw()
+        cid, csec = oauth_app_creds(p, raw)
+        if not cid or not csec:
+            raise HTTPException(
+                400,
+                f'{p.title()} 1-click OAuth is not configured on the server yet. '
+                'Add the app Client ID / Secret below or ask the site admin to set server OAuth env keys.',
+            )
+        origin = _public_origin(request, base_url)
+        redir_uri = f'{origin}/social/oauth/{p}/callback'
+        state = secrets.token_urlsafe(24)
+        now = time.time()
+        for k in [k for k, v in oauth_states.items() if v.get('expires', 0) < now]:
+            oauth_states.pop(k, None)
+        oauth_states[state] = {'platform': p, 'redirect_uri': redir_uri, 'expires': now + 900}
+        auth_url = _build_oauth_url(p, cid, redir_uri, state)
+        if redirect:
+            return RedirectResponse(auth_url)
+        return {'ok': True, 'platform': p, 'url': auth_url, 'redirect_uri': redir_uri}
+
+    @app.get('/social/oauth/{platform}/callback')
+    def social_oauth_callback(
+        platform: str,
+        request: Request,
+        code: str = '',
+        state: str = '',
+        error: str = '',
+    ):
+        http_fn = _http
+        http_json = _http_json
+        p = platform.strip().lower()
+        if error:
+            return HTMLResponse(_oauth_popup_html(False, p, f'Authorization cancelled: {error}'), status_code=400)
+        st_info = oauth_states.pop(state, None)
+        if not st_info or st_info.get('platform') != p or st_info.get('expires', 0) < time.time():
+            return HTMLResponse(_oauth_popup_html(False, p, 'Expired or invalid OAuth state. Please click Connect again.'), status_code=400)
+        if not code:
+            return HTMLResponse(_oauth_popup_html(False, p, 'Missing authorization code.'), status_code=400)
+
+        raw = mgr.get_accounts_raw()
+        cid, csec = oauth_app_creds(p, raw)
+        redir_uri = st_info['redirect_uri']
+        try:
+            if p == 'youtube':
+                form = urllib.parse.urlencode({
+                    'code': code,
+                    'client_id': cid,
+                    'client_secret': csec,
+                    'redirect_uri': redir_uri,
+                    'grant_type': 'authorization_code',
+                }).encode('utf-8')
+                _, _, tok_raw = http_fn(
+                    'https://oauth2.googleapis.com/token',
+                    method='POST',
+                    headers={'Content-Type': 'application/x-www-form-urlencoded'},
+                    body=form,
+                )
+                tok = json.loads(tok_raw.decode('utf-8'))
+                access = tok.get('access_token') or ''
+                refresh = tok.get('refresh_token') or ''
+                if not access:
+                    raise RuntimeError('Google did not return an access token.')
+                ch_name = 'YouTube Channel'
+                try:
+                    ch = http_json(
+                        'https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true',
+                        headers={'Authorization': f'Bearer {access}'},
+                    )
+                    items = ch.get('items') or []
+                    if items:
+                        ch_name = items[0].get('snippet', {}).get('title') or ch_name
+                except Exception:
+                    pass
+                mgr.save_account('youtube', {
+                    'access_token': access,
+                    'refresh_token': refresh,
+                    'client_id': cid,
+                    'client_secret': csec,
+                    'account_name': ch_name,
+                })
+                return HTMLResponse(_oauth_popup_html(True, 'youtube', f'Connected {ch_name}!'))
+
+            if p in ('instagram', 'facebook'):
+                tok_q = urllib.parse.urlencode({
+                    'client_id': cid,
+                    'client_secret': csec,
+                    'redirect_uri': redir_uri,
+                    'code': code,
+                })
+                tok = http_json(f'https://graph.facebook.com/v21.0/oauth/access_token?{tok_q}')
+                short_tok = tok.get('access_token') or ''
+                if not short_tok:
+                    raise RuntimeError('Meta did not return an access token.')
+                ll_q = urllib.parse.urlencode({
+                    'grant_type': 'fb_exchange_token',
+                    'client_id': cid,
+                    'client_secret': csec,
+                    'fb_exchange_token': short_tok,
+                })
+                ll = http_json(f'https://graph.facebook.com/v21.0/oauth/access_token?{ll_q}')
+                user_tok = ll.get('access_token') or short_tok
+                pages = http_json(
+                    'https://graph.facebook.com/v21.0/me/accounts?' + urllib.parse.urlencode({
+                        'fields': 'id,name,access_token,instagram_business_account{id,username}',
+                        'access_token': user_tok,
+                    })
+                ).get('data') or []
+                saved_labels = []
+                for pg in pages:
+                    pg_tok = pg.get('access_token') or user_tok
+                    if pg.get('id'):
+                        mgr.save_account('facebook', {
+                            'page_id': str(pg['id']),
+                            'access_token': pg_tok,
+                            'account_name': str(pg.get('name') or 'Facebook Page'),
+                        })
+                        saved_labels.append(f"FB: {pg.get('name') or pg['id']}")
+                    ig = pg.get('instagram_business_account') or {}
+                    if ig.get('id'):
+                        ig_name = '@' + str(ig.get('username') or ig['id']).lstrip('@')
+                        mgr.save_account('instagram', {
+                            'ig_user_id': str(ig['id']),
+                            'access_token': pg_tok,
+                            'account_name': ig_name,
+                        })
+                        saved_labels.append(f"IG: {ig_name}")
+                    if saved_labels:
+                        break
+                if not saved_labels:
+                    raise RuntimeError('No Facebook Page or linked Instagram Business account found on this Meta profile.')
+                return HTMLResponse(_oauth_popup_html(True, p, f"Connected {', '.join(saved_labels)}!"))
+
+            if p == 'threads':
+                form = urllib.parse.urlencode({
+                    'client_id': cid,
+                    'client_secret': csec,
+                    'grant_type': 'authorization_code',
+                    'redirect_uri': redir_uri,
+                    'code': code,
+                }).encode('utf-8')
+                _, _, tok_raw = http_fn(
+                    'https://graph.threads.net/oauth/access_token',
+                    method='POST',
+                    headers={'Content-Type': 'application/x-www-form-urlencoded'},
+                    body=form,
+                )
+                tok = json.loads(tok_raw.decode('utf-8'))
+                access = tok.get('access_token') or ''
+                uid = str(tok.get('user_id') or '')
+                if not access:
+                    raise RuntimeError('Threads did not return an access token.')
+                uname = 'Threads Profile'
+                try:
+                    me = http_json(
+                        'https://graph.threads.net/v1.0/me?' + urllib.parse.urlencode({
+                            'fields': 'id,username',
+                            'access_token': access,
+                        })
+                    )
+                    uid = str(me.get('id') or uid)
+                    if me.get('username'):
+                        uname = '@' + str(me['username']).lstrip('@')
+                except Exception:
+                    pass
+                mgr.save_account('threads', {
+                    'threads_user_id': uid,
+                    'access_token': access,
+                    'account_name': uname,
+                })
+                return HTMLResponse(_oauth_popup_html(True, 'threads', f'Connected {uname}!'))
+
+            if p == 'pinterest':
+                import base64
+                auth_hdr = base64.b64encode(f'{cid}:{csec}'.encode('utf-8')).decode('ascii')
+                form = urllib.parse.urlencode({
+                    'grant_type': 'authorization_code',
+                    'code': code,
+                    'redirect_uri': redir_uri,
+                }).encode('utf-8')
+                _, _, tok_raw = http_fn(
+                    'https://api.pinterest.com/v5/oauth/token',
+                    method='POST',
+                    headers={
+                        'Authorization': f'Basic {auth_hdr}',
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body=form,
+                )
+                tok = json.loads(tok_raw.decode('utf-8'))
+                access = tok.get('access_token') or ''
+                if not access:
+                    raise RuntimeError('Pinterest did not return an access token.')
+                board_id = ''
+                board_name = 'Pinterest Board'
+                try:
+                    boards = http_json(
+                        'https://api.pinterest.com/v5/boards?page_size=5',
+                        headers={'Authorization': f'Bearer {access}'},
+                    ).get('items') or []
+                    if boards:
+                        board_id = str(boards[0].get('id') or '')
+                        board_name = str(boards[0].get('name') or board_name)
+                except Exception:
+                    pass
+                mgr.save_account('pinterest', {
+                    'board_id': board_id,
+                    'access_token': access,
+                    'account_name': board_name,
+                })
+                return HTMLResponse(_oauth_popup_html(True, 'pinterest', f'Connected board {board_name}!'))
+        except Exception as exc:
+            return HTMLResponse(_oauth_popup_html(False, p, str(exc)[:260]), status_code=400)
+        return HTMLResponse(_oauth_popup_html(False, p, 'Unsupported platform.'), status_code=400)
 
     @app.post('/social/accounts')
     def social_accounts_save(b: dict):

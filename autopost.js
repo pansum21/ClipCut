@@ -1,4 +1,4 @@
-/* ClipCut Studio — Multi-Platform Social Auto-Poster & Scheduler UI */
+/* ClipCut Studio — Beginner-Friendly 1-Click Auto-Poster & Quick Share */
 (() => {
   const $ = (id) => document.getElementById(id);
   const PLAT_LABELS = {
@@ -6,8 +6,12 @@
     instagram: '📸 Instagram Reels',
     facebook: '📘 Facebook Reels',
     threads: '🧵 Threads',
-    pinterest: '📌 Pinterest Video Pin',
+    pinterest: '📌 Pinterest Video',
   };
+
+  let oauthAppsReady = {};
+  let latestAccounts = {};
+  let activeWhenMode = 'now';
 
   function apiUrl(p) {
     return typeof window.apiUrl === 'function' ? window.apiUrl(p) : p;
@@ -21,7 +25,11 @@
     }
     const r = await fetch(apiUrl(path), opts);
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.detail || data.error || `HTTP ${r.status}`);
+    if (!r.ok) {
+      const err = new Error(data.detail || data.error || `HTTP ${r.status}`);
+      err.status = r.status;
+      throw err;
+    }
     return data;
   }
 
@@ -54,6 +62,37 @@
     return Array.from(document.querySelectorAll('.ap-clip-chk:checked')).map((el) => el.value);
   }
 
+  async function quickShareClip(clipId, title, btn) {
+    const oldTxt = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Preparing...';
+    const url = apiUrl('/media/' + clipId);
+    try {
+      if (navigator.share) {
+        const resp = await fetch(url);
+        const blob = await resp.blob();
+        const file = new File([blob], `${clipId}.mp4`, { type: 'video/mp4' });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: title || 'ClipCut Short', text: $('ap-caption')?.value || '', files: [file] });
+          showMsg(`✓ Opened share sheet for ${title || clipId}!`);
+          return;
+        }
+      }
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `clipcut-${clipId}.mp4`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showMsg(`⬇ Downloaded ${title || clipId}.mp4 — upload straight to Reels / Shorts!`);
+    } catch (e) {
+      if (e && e.name !== 'AbortError') showMsg('Quick Share fallback: ' + e.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldTxt;
+    }
+  }
+
   async function refreshClips() {
     const box = $('ap-clip-picker');
     if (!box) return;
@@ -68,8 +107,12 @@
       items.slice(0, 30).forEach((c, idx) => {
         const id = c.file || c.id || '';
         if (!id) return;
-        const lbl = document.createElement('label');
-        lbl.className = 'ap-clip-item';
+        const row = document.createElement('div');
+        row.className = 'ap-clip-item';
+        const left = document.createElement('label');
+        left.className = 'ap-clip-left';
+        left.style.margin = '0';
+        left.style.cursor = 'pointer';
         const chk = document.createElement('input');
         chk.type = 'checkbox';
         chk.className = 'ap-clip-chk';
@@ -78,12 +121,98 @@
         const txt = document.createElement('span');
         const dur = c.meta?.duration ? ` · ${Math.round(c.meta.duration)}s` : '';
         txt.innerHTML = `<b>${(c.title || id).replace(/</g, '&lt;')}</b><small class="muted">${id}${dur}</small>`;
-        lbl.append(chk, txt);
-        box.append(lbl);
+        left.append(chk, txt);
+
+        const shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.className = 'secondary ap-share-btn';
+        shareBtn.textContent = '📤 Share';
+        shareBtn.title = 'Share directly to Reels / Shorts / Phone without API login';
+        shareBtn.onclick = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          quickShareClip(id, c.title || id, shareBtn);
+        };
+
+        row.append(left, shareBtn);
+        box.append(row);
       });
     } catch (e) {
       box.innerHTML = `<div class="muted" style="padding:12px;">Could not load clips: ${e.message}</div>`;
     }
+  }
+
+  async function startOAuthConnect(plat, btn) {
+    const old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Opening...';
+    try {
+      const origin = apiUrl('').replace(/\/+$/, '') || window.location.origin;
+      const data = await req(`/social/oauth/${plat}/start?base_url=${encodeURIComponent(origin)}`);
+      if (data.url) {
+        const popup = window.open(data.url, `clipcut_oauth_${plat}`, 'width=560,height=680');
+        if (!popup) showMsg('Allow popups in your browser to finish signing in!', true);
+      }
+    } catch (e) {
+      if (e.status === 404) {
+        showMsg('Cloud Render backend needs one redeploy to enable 1-Click Auto-Post — meanwhile use 📤 Share beside any clip or run ClipCut locally on PC!', true);
+      } else {
+        showMsg(e.message + ' (Tip: Use 📤 Share beside any clip right now, zero login needed!)', true);
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = old;
+    }
+  }
+
+  async function disconnectPlatform(plat) {
+    try {
+      const res = await req(`/social/accounts/${plat}`, undefined, 'DELETE');
+      latestAccounts = res.accounts || {};
+      renderConnectCards(latestAccounts);
+      renderAccounts(latestAccounts);
+      showMsg(`Disconnected ${PLAT_LABELS[plat] || plat}.`);
+    } catch (e) {
+      showMsg(e.message, true);
+    }
+  }
+
+  function renderConnectCards(accounts) {
+    const grid = $('ap-connect-grid');
+    if (!grid) return;
+    grid.replaceChildren();
+    Object.keys(PLAT_LABELS).forEach((p) => {
+      const acc = (accounts || {})[p] || {};
+      const ok = !!acc.configured;
+      const card = document.createElement('div');
+      card.className = 'ap-conn-card' + (ok ? ' is-connected' : '');
+      const label = acc.account_name || (ok ? 'Ready to publish' : (oauthAppsReady[p] ? '1-click login ready' : 'Needs OAuth key / Token'));
+      card.innerHTML = `
+        <div>
+          <div class="ap-conn-title">${PLAT_LABELS[p]}</div>
+          <div class="ap-conn-sub">${ok ? '✓ ' + label.replace(/</g, '&lt;') : label}</div>
+        </div>
+      `;
+      const acts = document.createElement('div');
+      acts.className = 'ap-conn-actions';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = (ok ? 'secondary' : 'primary') + ' ap-conn-btn';
+      btn.textContent = ok ? '↻ Reconnect' : '🔗 Connect';
+      btn.onclick = () => startOAuthConnect(p, btn);
+      acts.append(btn);
+      if (ok) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'secondary ap-del-btn';
+        del.textContent = '✕';
+        del.title = 'Disconnect';
+        del.onclick = () => disconnectPlatform(p);
+        acts.append(del);
+      }
+      card.append(acts);
+      grid.append(card);
+    });
   }
 
   function renderAccounts(accounts) {
@@ -95,7 +224,7 @@
       const ok = !!acc.configured;
       const chip = document.createElement('span');
       chip.className = 'ap-acc-chip ' + (ok ? 'is-ok' : 'is-off');
-      chip.textContent = `${PLAT_LABELS[p]}: ${ok ? 'Connected' : 'Add Token'}`;
+      chip.textContent = `${PLAT_LABELS[p]}: ${ok ? (acc.account_name || 'Connected') : 'Not linked'}`;
       badges.append(chip);
     });
   }
@@ -105,7 +234,7 @@
     if (!list) return;
     list.replaceChildren();
     if (!items || !items.length) {
-      list.innerHTML = '<div class="muted" style="padding:16px;text-align:center;">No scheduled posts yet. Pick clips &amp; platforms on the left and click Schedule!</div>';
+      list.innerHTML = '<div class="muted" style="padding:16px;text-align:center;">No scheduled posts yet. Pick a clip on the left and click Publish!</div>';
       return;
     }
     items.forEach((job) => {
@@ -120,7 +249,7 @@
       }).join('');
       row.innerHTML = `
         <div class="ap-sched-main">
-          <div class="ap-sched-top">${statusBadge} <b>${(job.title || job.clip_id).replace(/</g, '&lt;')}</b> <small class="muted">(${job.clip_id})</small></div>
+          <div class="ap-sched-top">${statusBadge} <b>${(job.title || job.clip_id).replace(/</g, '&lt;')}</b></div>
           <div class="ap-sched-meta">${plats}</div>
           <div class="ap-sched-time">⏰ ${when} · <b>${job.status === 'queued' ? fmtCountdown(job.due_in_seconds) : job.status}</b></div>
           ${resultHtml}
@@ -158,23 +287,70 @@
   }
 
   async function refreshAll() {
+    renderConnectCards(latestAccounts);
     try {
-      const [accRes, schRes] = await Promise.all([req('/social/accounts'), req('/social/schedule')]);
-      renderAccounts(accRes.accounts);
+      const [oauthRes, schRes] = await Promise.all([
+        req('/social/oauth/status').catch(() => req('/social/accounts')),
+        req('/social/schedule'),
+      ]);
+      oauthAppsReady = oauthRes.apps || {};
+      latestAccounts = oauthRes.accounts || {};
+      renderConnectCards(latestAccounts);
+      renderAccounts(latestAccounts);
       renderSchedules(schRes.schedules);
     } catch (e) {
-      showMsg('Auto-Post backend offline: ' + e.message, true);
+      renderConnectCards({});
+      renderAccounts({});
+      if (e.status === 404) {
+        showMsg('Cloud Auto-Post endpoints are awaiting Render redeploy — Quick 📤 Share & Download above work right now, or run ClipCut locally on PC for full Auto-Post!', true);
+      } else {
+        showMsg('Auto-Post backend note: ' + e.message, true);
+      }
+    }
+  }
+
+  function applyWhenPreset(when) {
+    activeWhenMode = when;
+    document.querySelectorAll('#ap-when-pills .chip').forEach((c) => {
+      c.classList.toggle('active', c.dataset.when === when);
+    });
+    const customBox = $('ap-custom-timing');
+    if (customBox) customBox.hidden = when !== 'custom';
+    const setVal = (id, v) => { const el = $(id); if (el) el.value = String(v); };
+    if (when === 'now') {
+      setVal('ap-delay-hr', 0); setVal('ap-delay-min', 0); setVal('ap-repeat-hr', 0); setVal('ap-repeat-min', 0);
+      if ($('ap-exact-time')) $('ap-exact-time').value = '';
+    } else if (when === '1h') {
+      setVal('ap-delay-hr', 1); setVal('ap-delay-min', 0); setVal('ap-repeat-hr', 0); setVal('ap-repeat-min', 0);
+      if ($('ap-exact-time')) $('ap-exact-time').value = '';
+    } else if (when === '6h') {
+      setVal('ap-delay-hr', 0); setVal('ap-delay-min', 2); setVal('ap-repeat-hr', 6); setVal('ap-repeat-min', 0);
+      if ($('ap-exact-time')) $('ap-exact-time').value = '';
+    } else if (when === '24h') {
+      setVal('ap-delay-hr', 0); setVal('ap-delay-min', 2); setVal('ap-repeat-hr', 24); setVal('ap-repeat-min', 0);
+      if ($('ap-exact-time')) $('ap-exact-time').value = '';
     }
   }
 
   function init() {
-    const navBtn = document.querySelector('[data-view="autopost"]');
-    if (navBtn) {
+    window.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.type === 'clipcut_oauth_done') {
+        showMsg(ev.data.detail || `${ev.data.platform} updated`, !ev.data.ok);
+        refreshAll();
+      }
+    });
+
+    document.querySelectorAll('#ap-when-pills .chip').forEach((btn) => {
+      btn.addEventListener('click', () => applyWhenPreset(btn.dataset.when || 'now'));
+    });
+    applyWhenPreset('now');
+
+    document.querySelectorAll('[data-view="autopost"]').forEach((navBtn) => {
       navBtn.addEventListener('click', () => {
         refreshClips();
         refreshAll();
       });
-    }
+    });
 
     const schedBtn = $('ap-schedule-btn');
     if (schedBtn) {
@@ -183,7 +359,7 @@
         const plats = selectedPlatforms();
         if (!clipIds.length) return showMsg('Select at least one clip first.', true);
         if (!plats.length) return showMsg('Tick at least one social platform.', true);
-        const pubBase = window.CLIPCUT_API_BASE || (location.origin.startsWith('http') && !location.hostname.includes('127.0.0.1') ? '' : '');
+        const pubBase = apiUrl('').replace(/\/+$/, '') || window.location.origin;
         const exactVal = $('ap-exact-time')?.value;
         schedBtn.disabled = true;
         try {
@@ -203,7 +379,13 @@
           };
           const res = await req('/social/schedule', payload);
           renderSchedules(res.schedules);
-          showMsg(`✓ Scheduled ${(res.created || []).length} clip(s) across ${plats.join(', ')}!`);
+          if (activeWhenMode === 'now' && (res.created || []).length === 1 && res.created[0].id) {
+            const runRes = await req(`/social/schedule/${res.created[0].id}/run`, {});
+            renderSchedules(runRes.schedules);
+            showMsg(`Published check complete (${runRes.schedule?.status})`, runRes.schedule?.status === 'error');
+          } else {
+            showMsg(`✓ Scheduled ${(res.created || []).length} clip(s) across ${plats.join(', ')}!`);
+          }
         } catch (e) {
           showMsg(e.message, true);
         } finally {
@@ -228,8 +410,10 @@
         };
         try {
           const res = await req('/social/accounts', { platform: plat, creds });
-          renderAccounts(res.accounts);
-          showMsg(`✓ Saved ${PLAT_LABELS[plat] || plat} API credentials!`);
+          latestAccounts = res.accounts || {};
+          renderConnectCards(latestAccounts);
+          renderAccounts(latestAccounts);
+          showMsg(`✓ Saved ${PLAT_LABELS[plat] || plat} credentials!`);
         } catch (e) {
           showMsg(e.message, true);
         }
@@ -250,8 +434,8 @@
     }
 
     const pubInput = $('ap-public-base');
-    if (pubInput && !pubInput.value && typeof window.CLIPCUT_API_BASE === 'string') {
-      pubInput.value = window.CLIPCUT_API_BASE;
+    if (pubInput && !pubInput.value) {
+      pubInput.value = apiUrl('').replace(/\/+$/, '') || 'https://clipcut-engine2.onrender.com';
     }
 
     $('ap-refresh-clips')?.addEventListener('click', refreshClips);

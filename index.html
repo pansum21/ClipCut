@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ClipCut Studio · AI Viral Clip Engine</title>
   <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
-  <link rel="stylesheet" href="/assets/style.css?v=20261210-tools-v1">
+  <link rel="stylesheet" href="/assets/style.css?v=20261210-tools-v2">
 </head>
 <body>
 
@@ -1706,25 +1706,38 @@
 
   <!-- SOCIAL AUTO-PUBLISHER & SCHEDULER VIEW -->
   <section id="autopost-view" hidden>
-    <section class="library-heading">
-      <h2>Social Auto-Post · <em>YouTube, Reels, Threads &amp; Pinterest</em></h2>
-      <button id="ap-refresh-sched" type="button">↻ Refresh Queue</button>
-    </section>
-    <p class="muted">Schedule any clip (or batch of clips staggered every X hours / minutes) straight to <b>YouTube Shorts</b>, <b>Instagram Reels</b>, <b>Facebook Reels</b>, <b>Threads</b>, and <b>Pinterest Video Pins</b>.</p>
+    <div class="sc-guide-strip" style="margin-bottom:14px;">
+      <div><b>1️⃣ 1-Click Connect या Quick Share</b><span>YouTube, Insta, FB, Threads, Pinterest जोड़ें — या बिना लॉगिन किसी भी क्लिप के पास 📤 Share दबाएँ</span></div>
+      <div><b>2️⃣ आसान टाइम चुनें</b><span>"अभी डालें", "1 घंटे बाद" या "रोज़ (Daily)" — सिर्फ एक बटन चुनें</span></div>
+      <div><b>3️⃣ Schedule दबाएँ</b><span>तय समय पर आपके सारे कनेक्टेड अकाउंट्स पर वीडियो अपने-आप पब्लिश हो जाएगा</span></div>
+    </div>
 
-    <div id="ap-account-badges" class="ap-account-badges"></div>
+    <section class="library-heading">
+      <h2>Auto-Post · <em>3-Click Social Scheduler</em></h2>
+      <button id="ap-refresh-sched" type="button">↻ Refresh</button>
+    </section>
+
     <div id="ap-status-msg" class="ap-status-msg" hidden></div>
+
+    <!-- Step 1: 1-Click Connect Accounts -->
+    <section class="panel ap-connect-panel" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:16px;">1 · Connect Your Social Accounts <small class="muted" style="font-weight:500;">(1-Click Login — no API knowledge needed)</small></h3>
+        <div id="ap-account-badges" class="ap-account-badges" style="margin:0;"></div>
+      </div>
+      <div id="ap-connect-grid" class="ap-connect-grid"></div>
+    </section>
 
     <div class="ap-grid">
       <div class="panel ap-card">
-        <h3>1 · Select Clips &amp; Schedule Time</h3>
+        <h3>2 · Pick Clip &amp; When to Post</h3>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <span class="muted" style="font-size:12px;">Pick one or more finished clips:</span>
+          <span class="muted" style="font-size:12px;">Tick clips to post (or click 📤 Share directly to any app):</span>
           <button id="ap-refresh-clips" type="button" class="capsule-link">↻ Reload Clips</button>
         </div>
         <div id="ap-clip-picker" class="ap-clip-picker"></div>
 
-        <label style="margin-top:12px;">Platforms to publish on</label>
+        <label style="margin-top:12px;">Where to publish automatically</label>
         <div class="ap-plat-grid">
           <label><input type="checkbox" class="ap-plat-chk" value="youtube" checked> ▶ YouTube Shorts</label>
           <label><input type="checkbox" class="ap-plat-chk" value="instagram"> 📸 Instagram Reels</label>
@@ -1733,55 +1746,62 @@
           <label><input type="checkbox" class="ap-plat-chk" value="pinterest"> 📌 Pinterest Video</label>
         </div>
 
-        <div class="ap-row-2">
-          <div>
-            <label for="ap-title">Title (Shorts / Pinterest)</label>
-            <input id="ap-title" type="text" placeholder="INSANE 1v3 CLUTCH #Shorts">
-          </div>
-          <div>
-            <label for="ap-exact-time">Exact date/time (optional)</label>
-            <input id="ap-exact-time" type="datetime-local">
+        <label for="ap-title" style="margin-top:6px;">Title</label>
+        <input id="ap-title" type="text" placeholder="INSANE 1v3 CLUTCH #Shorts">
+
+        <label for="ap-caption">Caption &amp; Hashtags</label>
+        <textarea id="ap-caption" rows="2" placeholder="Wait till the end! 🔥 #shorts #reels #viral"></textarea>
+
+        <label style="margin-top:10px;">When to post?</label>
+        <div class="ap-when-pills" id="ap-when-pills">
+          <button type="button" class="chip active" data-when="now">⚡ Post Right Now</button>
+          <button type="button" class="chip" data-when="1h">⏱ In 1 Hour</button>
+          <button type="button" class="chip" data-when="6h">🔁 Every 6 Hours</button>
+          <button type="button" class="chip" data-when="24h">📆 Daily (24h)</button>
+          <button type="button" class="chip" data-when="custom">🗓 Custom Time</button>
+        </div>
+
+        <div id="ap-custom-timing" hidden style="margin-top:10px;">
+          <label for="ap-exact-time">Exact date &amp; time (optional)</label>
+          <input id="ap-exact-time" type="datetime-local">
+          <div class="ap-row-3">
+            <div>
+              <label>First post delay</label>
+              <div class="ap-hm">
+                <input id="ap-delay-hr" type="number" min="0" value="0"><span>hr</span>
+                <input id="ap-delay-min" type="number" min="0" value="0"><span>min</span>
+              </div>
+            </div>
+            <div>
+              <label>Gap per extra clip</label>
+              <div class="ap-hm">
+                <input id="ap-stagger-hr" type="number" min="0" value="2"><span>hr</span>
+                <input id="ap-stagger-min" type="number" min="0" value="0"><span>min</span>
+              </div>
+            </div>
+            <div>
+              <label>Repeat every</label>
+              <div class="ap-hm">
+                <input id="ap-repeat-hr" type="number" min="0" value="0"><span>hr</span>
+                <input id="ap-repeat-min" type="number" min="0" value="0"><span>min</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <label for="ap-caption">Caption &amp; Hashtags (IG / FB / Threads / Description)</label>
-        <textarea id="ap-caption" rows="2" placeholder="Wait till the end! 🔥 #gaming #shorts #reels #viral"></textarea>
-
-        <div class="ap-row-3">
-          <div>
-            <label>First post delay</label>
-            <div class="ap-hm">
-              <input id="ap-delay-hr" type="number" min="0" value="0"><span>hr</span>
-              <input id="ap-delay-min" type="number" min="0" value="5"><span>min</span>
-            </div>
-          </div>
-          <div>
-            <label>Gap per extra clip</label>
-            <div class="ap-hm">
-              <input id="ap-stagger-hr" type="number" min="0" value="2"><span>hr</span>
-              <input id="ap-stagger-min" type="number" min="0" value="0"><span>min</span>
-            </div>
-          </div>
-          <div>
-            <label>Auto-repeat interval</label>
-            <div class="ap-hm">
-              <input id="ap-repeat-hr" type="number" min="0" value="0"><span>hr</span>
-              <input id="ap-repeat-min" type="number" min="0" value="0"><span>min</span>
-            </div>
-          </div>
-        </div>
-
-        <label for="ap-public-base" class="muted" style="font-size:11.5px;margin-top:8px;">Public Backend Base URL (needed by Instagram &amp; Threads to fetch MP4)</label>
-        <input id="ap-public-base" type="url" placeholder="https://clipcut-engine2.onrender.com">
-
-        <button id="ap-schedule-btn" type="button" class="primary" style="width:100%;margin-top:12px;">⏰ Schedule Auto-Post</button>
+        <button id="ap-schedule-btn" type="button" class="primary" style="width:100%;margin-top:14px;">🚀 Post / Schedule Now</button>
       </div>
 
       <div class="panel ap-card">
-        <h3>2 · Connect Social API Tokens &amp; Queue</h3>
-        <details class="ap-token-drawer">
-          <summary>🔑 Configure Platform OAuth / Graph API Tokens</summary>
+        <h3>3 · Queue &amp; Live Post Status</h3>
+        <div id="ap-schedule-list" class="ap-schedule-list"></div>
+
+        <details class="ap-token-drawer" style="margin-top:14px;">
+          <summary>⚙️ Developer / Manual Token Setup <small class="muted">(optional — only if entering custom API keys)</small></summary>
           <div class="ap-token-body">
+            <label for="ap-public-base">Public Backend Base URL (needed by Instagram &amp; Threads)</label>
+            <input id="ap-public-base" type="url" placeholder="https://clipcut-engine2.onrender.com">
+
             <label for="ap-token-platform">Platform</label>
             <select id="ap-token-platform">
               <option value="youtube">▶ YouTube Data API v3</option>
@@ -1791,11 +1811,11 @@
               <option value="pinterest">📌 Pinterest API v5</option>
             </select>
 
-            <label for="ap-tok-access">Access Token (Bearer / Graph Token)</label>
+            <label for="ap-tok-access">Access Token (optional if using OAuth Connect)</label>
             <input id="ap-tok-access" type="password" placeholder="Paste OAuth / Page access token">
 
             <div data-plat-only="youtube">
-              <label for="ap-tok-refresh">YouTube Refresh Token (optional auto-refresh)</label>
+              <label for="ap-tok-refresh">YouTube Refresh Token</label>
               <input id="ap-tok-refresh" type="password" placeholder="1//0g...">
               <div class="ap-row-2">
                 <div><label for="ap-tok-cid">Google Client ID</label><input id="ap-tok-cid" type="text" placeholder="...apps.googleusercontent.com"></div>
@@ -1823,12 +1843,9 @@
               <input id="ap-tok-board-id" type="text" placeholder="918273645">
             </div>
 
-            <button id="ap-token-save-btn" type="button" class="primary" style="margin-top:10px;width:100%;">💾 Save Token</button>
+            <button id="ap-token-save-btn" type="button" class="primary" style="margin-top:10px;width:100%;">💾 Save Credentials</button>
           </div>
         </details>
-
-        <h4 style="margin:14px 0 8px;">Scheduled &amp; Published Posts</h4>
-        <div id="ap-schedule-list" class="ap-schedule-list"></div>
       </div>
     </div>
   </section>
@@ -1937,7 +1954,7 @@
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>
 <script src="/assets/report.js?v=20261123-clean-v1"></script>
-<script src="/assets/autopost.js?v=20261209-autopost-v1"></script>
+<script src="/assets/autopost.js?v=20261210-simple-v1"></script>
 <script type="module" src="/assets/firebase-drive.js?v=20261209-wide-v1"></script>
 </body>
 </html>

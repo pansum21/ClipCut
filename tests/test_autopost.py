@@ -198,6 +198,51 @@ class AutoPostTests(unittest.TestCase):
         self.assertEqual(r3.status_code, 200)
         self.assertEqual(len(r3.json()['schedules']), 2)
 
+    def test_oauth_status_start_and_youtube_callback(self):
+        app = FastAPI()
+        autopost.attach(app, self.data_dir)
+        client = TestClient(app)
+
+        # Unconfigured OAuth returns apps False cleanly and 400 on /start
+        st = client.get('/social/oauth/status')
+        self.assertEqual(st.status_code, 200)
+        self.assertIn('apps', st.json())
+        self.assertFalse(st.json()['apps']['youtube'])
+        missing = client.get('/social/oauth/youtube/start')
+        self.assertEqual(missing.status_code, 400)
+
+        # Save server/client credentials so OAuth becomes ready
+        client.post('/social/accounts', json={
+            'platform': 'youtube',
+            'creds': {'client_id': 'yt_cid_1', 'client_secret': 'yt_sec_1'},
+        })
+        st2 = client.get('/social/oauth/status')
+        self.assertTrue(st2.json()['apps']['youtube'])
+
+        started = client.get('/social/oauth/youtube/start?base_url=https://clipcut.example.com')
+        self.assertEqual(started.status_code, 200)
+        auth_url = started.json()['url']
+        self.assertIn('accounts.google.com/o/oauth2/v2/auth', auth_url)
+        state = auth_url.split('state=')[1].split('&')[0]
+
+        def fake_http(url, method='GET', headers=None, body=None, timeout=60):
+            return 200, {}, json.dumps({
+                'access_token': 'ya29.oauth_access_tok',
+                'refresh_token': '1//refresh_tok',
+            }).encode('utf-8')
+
+        def fake_json(url, method='GET', headers=None, payload=None, timeout=60):
+            return {'items': [{'snippet': {'title': 'PANSUM Gaming'}}]}
+
+        with mock.patch('autopost._http', side_effect=fake_http), mock.patch('autopost._http_json', side_effect=fake_json):
+            cb = client.get(f'/social/oauth/youtube/callback?code=auth_code_99&state={state}')
+            self.assertEqual(cb.status_code, 200)
+            self.assertIn('PANSUM Gaming', cb.text)
+
+        accs = client.get('/social/accounts').json()['accounts']
+        self.assertTrue(accs['youtube']['configured'])
+        self.assertEqual(accs['youtube']['account_name'], 'PANSUM Gaming')
+
 
 if __name__ == '__main__':
     unittest.main()
