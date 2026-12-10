@@ -53,7 +53,7 @@ function makeProvider(forceConsent = false) {
 
 function loadStoredToken(uid) {
   try {
-    const raw = sessionStorage.getItem(TOKEN_STORE_KEY);
+    const raw = localStorage.getItem(TOKEN_STORE_KEY) || sessionStorage.getItem(TOKEN_STORE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw);
     if (parsed.uid === uid && parsed.token && Number(parsed.expiresAt) > Date.now() + 60_000) {
@@ -68,11 +68,11 @@ function storeToken(uid, token) {
   driveTokenExpiresAt = token ? Date.now() + 50 * 60 * 1000 : 0;
   try {
     if (token && uid) {
-      sessionStorage.setItem(
-        TOKEN_STORE_KEY,
-        JSON.stringify({ uid, token, expiresAt: driveTokenExpiresAt })
-      );
+      const payload = JSON.stringify({ uid, token, expiresAt: driveTokenExpiresAt });
+      localStorage.setItem(TOKEN_STORE_KEY, payload);
+      sessionStorage.setItem(TOKEN_STORE_KEY, payload);
     } else {
+      localStorage.removeItem(TOKEN_STORE_KEY);
       sessionStorage.removeItem(TOKEN_STORE_KEY);
     }
   } catch (_) {}

@@ -13,7 +13,13 @@
   let latestAccounts = {};
   let activeWhenMode = 'now';
 
+  const SOCIAL_FALLBACK_ORIGIN = 'https://clipcut-engine.onrender.com';
+  let useSocialFallback = false;
+
   function apiUrl(p) {
+    if (useSocialFallback && p && p.startsWith('/social')) {
+      return SOCIAL_FALLBACK_ORIGIN + p;
+    }
     return typeof window.apiUrl === 'function' ? window.apiUrl(p) : p;
   }
 
@@ -23,7 +29,11 @@
       opts.headers['Content-Type'] = 'application/json';
       opts.body = JSON.stringify(body);
     }
-    const r = await fetch(apiUrl(path), opts);
+    let r = await fetch(apiUrl(path), opts);
+    if (r.status === 404 && path && path.startsWith('/social') && !/^(localhost|127\.0\.0\.1)$/i.test(location.hostname)) {
+      useSocialFallback = true;
+      r = await fetch(SOCIAL_FALLBACK_ORIGIN + path, opts);
+    }
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
       const err = new Error(data.detail || data.error || `HTTP ${r.status}`);
@@ -147,7 +157,9 @@
     btn.disabled = true;
     btn.textContent = 'Opening...';
     try {
-      const origin = apiUrl('').replace(/\/+$/, '') || window.location.origin;
+      const origin = useSocialFallback
+        ? SOCIAL_FALLBACK_ORIGIN
+        : ((typeof window.apiUrl === 'function' ? window.apiUrl('') : '').replace(/\/+$/, '') || window.location.origin);
       const data = await req(`/social/oauth/${plat}/start?base_url=${encodeURIComponent(origin)}`);
       if (data.url) {
         const popup = window.open(data.url, `clipcut_oauth_${plat}`, 'width=560,height=680');
