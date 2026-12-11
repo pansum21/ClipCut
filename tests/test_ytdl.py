@@ -162,5 +162,17 @@ class Update(unittest.TestCase):
             run.assert_not_called()
 
 
+class CookieNormalization(unittest.TestCase):
+    def test_json_cookies_normalized_to_netscape(self):
+        raw = '[{"domain": ".youtube.com", "name": "SID", "value": "abc123", "path": "/", "secure": true, "expirationDate": 1800000000}]'
+        out = ytdl.normalize_cookies_to_netscape(raw)
+        self.assertTrue(out.startswith('# Netscape HTTP Cookie File\n'))
+        self.assertIn('.youtube.com\tTRUE\t/\tTRUE\t1800000000\tSID\tabc123', out)
+
+    def test_cloud_fast_limits_player_clients(self):
+        v = ytdl.variants({'cloud_fast': True})
+        self.assertLessEqual(len(v), 3)
+
+
 if __name__ == '__main__':
     unittest.main()

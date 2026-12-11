@@ -494,6 +494,7 @@ class AutoPostManager:
         self.db_path = self.data_dir / 'autopost.db'
         self.stopped = threading.Event()
         self.wake = threading.Event()
+        self._exec_lock = threading.Lock()
         with self._connect() as db:
             db.execute(
                 'CREATE TABLE IF NOT EXISTS social_accounts ('
@@ -649,17 +650,37 @@ class AutoPostManager:
             db.execute('DELETE FROM social_schedules WHERE id=?', (job_id,))
 
     def execute_job(self, job_id: str) -> dict[str, Any]:
+        with self._exec_lock:
+            return self._execute_job_locked(job_id)
+
+    def _execute_job_locked(self, job_id: str) -> dict[str, Any]:
         job = self.get_schedule(job_id)
+        if job.get('status') == 'done':
+            return job
         with self._connect() as db:
             db.execute("UPDATE social_schedules SET status='running', updated=? WHERE id=?", (time.time(), job_id))
 
         clip_path = self.data_dir / f"{job['clip_id']}.mp4"
+        if not clip_path.exists():
+            try:
+                import cloudbackup
+                if cloudbackup.enabled():
+                    cloudbackup.restore(self.data_dir, job['clip_id'])
+            except Exception:
+                pass
         accounts = self.get_accounts_raw()
         results: dict[str, Any] = {}
         public_video = f"{job['public_base']}/media/{job['clip_id']}" if job.get('public_base') else ''
 
         if not clip_path.exists():
-            results['_error'] = {'ok': False, 'error': f"Clip {job['clip_id']}.mp4 no longer exists on server."}
+            results['_error'] = {
+                'ok': False,
+                'error': (
+                    f"Clip {job['clip_id']}.mp4 is no longer on server disk "
+                    "(free cloud containers reset temporary storage after idle spin-down). "
+                    "Re-export or upload the clip and retry."
+                ),
+            }
             status = 'error'
         else:
             ok_count = 0

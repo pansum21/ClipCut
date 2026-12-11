@@ -143,7 +143,7 @@ async def upload_stream(request:Request, name:str='', id:str='', offset:int=0, t
  except Exception:
   p.unlink(missing_ok=True);raise HTTPException(400,'Choose a playable video file.')
  return {'id':id,'name':name[:120],'bytes':written,**m}
-@app.get('/media/{id}')
+@app.api_route('/media/{id}', methods=['GET', 'HEAD'])
 def media(id:str):
  clean_id = ''.join(c for c in id if c.isalnum() or c in '-_.')
  if not clean_id or '..' in clean_id:raise HTTPException(404)
@@ -152,7 +152,7 @@ def media(id:str):
    return FileResponse(p, media_type='audio/mpeg' if p.suffix=='.mp3' else 'video/mp4')
  raise HTTPException(404)
 
-@app.get('/download/{file}')
+@app.api_route('/download/{file}', methods=['GET', 'HEAD'])
 def download_media_file(file:str):
  clean_name=os.path.basename(file)
  p=DATA/clean_name
@@ -900,12 +900,13 @@ def ytdl_settings_set(b:dict):
  return {'ok':True,'cookies_browser':browser,'proxy':bool(proxy),'po_token':bool(po_token)}
 @app.post('/ytdl/cookies')
 def ytdl_cookies_set(b:dict):
- """Accept a Netscape-format cookies.txt body and save it as data/youtube_cookies.txt."""
+ """Accept Netscape cookies.txt or JSON cookie exports and save normalized Netscape format as data/youtube_cookies.txt."""
  import ytdl
- text=str(b.get('cookies') or '')
- if not text.strip():raise HTTPException(400,'No cookies provided.')
+ raw=str(b.get('cookies') or '')
+ try:normalized=ytdl.normalize_cookies_to_netscape(raw)
+ except ValueError as e:raise HTTPException(400,str(e))
  ytdl.DATA.mkdir(parents=True,exist_ok=True)
- (ytdl.DATA/'youtube_cookies.txt').write_text(text,encoding='utf-8')
+ (ytdl.DATA/'youtube_cookies.txt').write_text(normalized,encoding='utf-8')
  return {'ok':True,'saved':True}
 
 @app.get('/update/status')
@@ -927,12 +928,87 @@ def _format_dur(s):
  h,m=divmod(m,60)
  return f"{h}:{m:02d}:{sec:02d}" if h else f"{m}:{sec:02d}"
 
+def _youtube_fast_info(url: str, note: str = ''):
+ import html as _html, json as _json, re as _re, urllib.parse as _up, urllib.request as _ur
+ yt_m = _re.search(r'(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|live/|shorts/|embed/))([A-Za-z0-9_-]{11})', url)
+ if not yt_m:
+  return None
+ yt_id = yt_m.group(1)
+ is_live_hint = '/live/' in url
+ title = ''
+ uploader = ''
+ thumb = f'https://i.ytimg.com/vi/{yt_id}/hqdefault.jpg'
+ dur = 0.0
+ view_count = None
+ try:
+  oe_url = 'https://www.youtube.com/oembed?url=' + _up.quote(f'https://www.youtube.com/watch?v={yt_id}', safe='') + '&format=json'
+  req = _ur.Request(oe_url, headers={'User-Agent': 'Mozilla/5.0'})
+  with _ur.urlopen(req, timeout=5) as resp:
+   oe = _json.loads(resp.read().decode('utf-8'))
+  title = (oe.get('title') or '').strip()
+  if not title and oe.get('html'):
+   im = _re.search(r'title="([^"]+)"', str(oe.get('html')))
+   if im:
+    title = _html.unescape(im.group(1)).strip()
+  uploader = (oe.get('author_name') or '').strip()
+  thumb = oe.get('thumbnail_url') or thumb
+ except Exception:
+  pass
+ try:
+  wreq = _ur.Request(f'https://www.youtube.com/watch?v={yt_id}', headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9'})
+  with _ur.urlopen(wreq, timeout=5) as wresp:
+   whtml = wresp.read(900000).decode('utf-8', 'ignore')
+  lm = _re.search(r'"isLive(?:Now)?"\s*:\s*(true|false)', whtml)
+  if lm:
+   is_live_hint = lm.group(1) == 'true'
+  dm = _re.search(r'"lengthSeconds"\s*:\s*"(\d+)"', whtml)
+  if dm:
+   dur = float(dm.group(1))
+  vm = _re.search(r'"viewCount"\s*:\s*"(\d+)"', whtml)
+  if vm:
+   view_count = int(vm.group(1))
+  if not title:
+   tm = _re.search(r'<meta\s+name="title"\s+content="([^"]+)"', whtml, _re.I) or _re.search(r'<title>([^<]+)</title>', whtml, _re.I)
+   if tm:
+    title = _html.unescape(_re.sub(r'\s*-\s*YouTube\s*$', '', tm.group(1), flags=_re.I)).strip()
+  if not uploader:
+   cm = _re.search(r'"ownerChannelName"\s*:\s*"([^"]+)"', whtml)
+   if cm:
+    uploader = _html.unescape(cm.group(1)).strip()
+ except Exception:
+  pass
+ if title or uploader:
+  res = {
+   'ok': True,
+   'title': title or 'YouTube Video',
+   'thumbnail': thumb,
+   'duration': 0 if is_live_hint else dur,
+   'duration_formatted': '🔴 LIVE' if is_live_hint else (_format_dur(dur) if dur else '–'),
+   'is_live': is_live_hint,
+   'uploader': uploader or 'YouTube Creator',
+   'view_count': view_count,
+   'resolutions': [720, 480, 360] if is_live_hint else [1080, 720, 480, 360],
+   'embed_url': f'https://www.youtube.com/embed/{yt_id}?rel=0',
+   'url': url
+  }
+  if note:
+   res['note'] = note[:140]
+  return res
+ return None
+
 @app.post('/downloader/info')
 def downloader_info(b: dict):
  url = str(b.get('url') or '').strip()
  if not url:raise HTTPException(400, 'Enter a video URL.')
+ is_cloud = os.environ.get('CLIPCUT_CLOUD') == '1'
+ if is_cloud:
+  _, cookie_file, proxy, _ = ytdl._config()
+  if not proxy and not ytdl._valid_cookie_file(cookie_file):
+   fast = _youtube_fast_info(url)
+   if fast:
+    return fast
  try:
-  with _yt({'skip_download': True, 'socket_timeout': 8}) as y:
+  with _yt({'skip_download': True, 'socket_timeout': 8, 'cloud_fast': is_cloud}) as y:
    info = y.extract_info(url, download=False)
   dur = float(info.get('duration') or 0)
   is_live = bool(info.get('is_live'))
@@ -962,68 +1038,9 @@ def downloader_info(b: dict):
    'url': url
   }
  except Exception as e:
-  import html as _html, json as _json, re as _re, urllib.parse as _up, urllib.request as _ur
-  yt_m = _re.search(r'(?:youtu\.be/|youtube\.com/(?:watch\?(?:.*&)?v=|live/|shorts/|embed/))([A-Za-z0-9_-]{11})', url)
-  if yt_m:
-   yt_id = yt_m.group(1)
-   is_live_hint = '/live/' in url
-   title = ''
-   uploader = ''
-   thumb = f'https://i.ytimg.com/vi/{yt_id}/hqdefault.jpg'
-   dur = 0.0
-   view_count = None
-   try:
-    oe_url = 'https://www.youtube.com/oembed?url=' + _up.quote(f'https://www.youtube.com/watch?v={yt_id}', safe='') + '&format=json'
-    req = _ur.Request(oe_url, headers={'User-Agent': 'Mozilla/5.0'})
-    with _ur.urlopen(req, timeout=5) as resp:
-     oe = _json.loads(resp.read().decode('utf-8'))
-    title = (oe.get('title') or '').strip()
-    if not title and oe.get('html'):
-     im = _re.search(r'title="([^"]+)"', str(oe.get('html')))
-     if im:
-      title = _html.unescape(im.group(1)).strip()
-    uploader = (oe.get('author_name') or '').strip()
-    thumb = oe.get('thumbnail_url') or thumb
-   except Exception:
-    pass
-   try:
-    wreq = _ur.Request(f'https://www.youtube.com/watch?v={yt_id}', headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9'})
-    with _ur.urlopen(wreq, timeout=5) as wresp:
-     whtml = wresp.read(900000).decode('utf-8', 'ignore')
-    lm = _re.search(r'"isLive(?:Now)?"\s*:\s*(true|false)', whtml)
-    if lm:
-     is_live_hint = lm.group(1) == 'true'
-    dm = _re.search(r'"lengthSeconds"\s*:\s*"(\d+)"', whtml)
-    if dm:
-     dur = float(dm.group(1))
-    vm = _re.search(r'"viewCount"\s*:\s*"(\d+)"', whtml)
-    if vm:
-     view_count = int(vm.group(1))
-    if not title:
-     tm = _re.search(r'<meta\s+name="title"\s+content="([^"]+)"', whtml, _re.I) or _re.search(r'<title>([^<]+)</title>', whtml, _re.I)
-     if tm:
-      title = _html.unescape(_re.sub(r'\s*-\s*YouTube\s*$', '', tm.group(1), flags=_re.I)).strip()
-    if not uploader:
-     cm = _re.search(r'"ownerChannelName"\s*:\s*"([^"]+)"', whtml)
-     if cm:
-      uploader = _html.unescape(cm.group(1)).strip()
-   except Exception:
-    pass
-   if title or uploader:
-    return {
-     'ok': True,
-     'title': title or 'YouTube Video',
-     'thumbnail': thumb,
-     'duration': 0 if is_live_hint else dur,
-     'duration_formatted': '🔴 LIVE' if is_live_hint else (_format_dur(dur) if dur else '–'),
-     'is_live': is_live_hint,
-     'uploader': uploader or 'YouTube Creator',
-     'view_count': view_count,
-     'resolutions': [720, 480, 360] if is_live_hint else [1080, 720, 480, 360],
-     'embed_url': f'https://www.youtube.com/embed/{yt_id}?rel=0',
-     'url': url,
-     'note': str(e)[:140]
-    }
+  fast = _youtube_fast_info(url, note=str(e)[:140])
+  if fast:
+   return fast
   raise HTTPException(400, f'Could not read link info: {str(e)[:180]}')
 
 @app.post('/downloader/start')
@@ -1050,16 +1067,19 @@ def downloader_start(b: dict):
     ext = 'mp3' if mode == 'audio' else 'mp4'
     out_file = DATA / f'dl_{job}.{ext}'
     state[job].update(progress=0.35, stage='Trimming video cleanly with FFmpeg...')
-    cmd = ['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error']
-    if t_start is not None and t_end is not None:
-     cmd += ['-ss', f'{max(0.0, t_start):.3f}', '-to', f'{t_end:.3f}']
-    cmd += ['-i', str(src_mp4)]
+    in_seek = ['-ss', f'{max(0.0, t_start):.3f}'] if (t_start is not None and t_end is not None) else []
+    dur_args = ['-t', f'{max(0.1, t_end - max(0.0, t_start)):.3f}'] if (t_start is not None and t_end is not None) else []
     if mode == 'audio':
      br = quality if quality in ('320', '256', '192', '128') else '320'
-     cmd += ['-vn', '-c:a', 'libmp3lame', '-b:a', f'{br}k', str(out_file)]
+     cmd = ['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', *in_seek, '-i', str(src_mp4), *dur_args, '-vn', '-c:a', 'libmp3lame', '-b:a', f'{br}k', str(out_file)]
+     subprocess.run(cmd, check=True)
     else:
-     cmd += ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-c:a', 'aac', '-movflags', '+faststart', str(out_file)]
-    subprocess.run(cmd, check=True)
+     fast_cmd = ['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', *in_seek, '-i', str(src_mp4), *dur_args, '-c', 'copy', '-avoid_negative_ts', 'make_zero', '-movflags', '+faststart', str(out_file)]
+     fast_res = subprocess.run(fast_cmd, capture_output=True, text=True)
+     if fast_res.returncode != 0 or not out_file.is_file() or out_file.stat().st_size < 1024:
+      th = '1' if os.environ.get('CLIPCUT_CLOUD') == '1' else '2'
+      enc_cmd = ['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', *in_seek, '-i', str(src_mp4), *dur_args, '-threads', th, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '22', '-c:a', 'aac', '-movflags', '+faststart', str(out_file)]
+      subprocess.run(enc_cmd, check=True)
     info = {'title': 'Trimmed ClipCut Video', 'duration': (t_end - max(0.0, t_start)) if (t_start is not None and t_end is not None) else probe(out_file).get('duration', 0)}
    else:
     def phook(d):
@@ -1102,6 +1122,8 @@ def downloader_start(b: dict):
       from yt_dlp.utils import download_range_func
       opts['download_ranges'] = download_range_func(None, [(max(0.0, t_start), t_end)])
      except Exception: pass
+    if os.environ.get('CLIPCUT_CLOUD') == '1':
+     opts.update({'socket_timeout': 10, 'retries': 1, 'cloud_fast': True})
     with _yt(opts) as y:
      info = y.extract_info(url, download=True)
     ext = 'mp3' if mode == 'audio' else 'mp4'

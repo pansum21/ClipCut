@@ -81,14 +81,86 @@ def js_runtimes():
     return found
 
 
+def normalize_cookies_to_netscape(raw):
+    """Return Netscape cookies.txt text, auto-converting JSON browser cookie exports."""
+    text = str(raw or '').strip()
+    if not text:
+        raise ValueError('No cookies provided.')
+    if text[0] in ('[', '{'):
+        try:
+            data = json.loads(text)
+        except ValueError as exc:
+            raise ValueError('Invalid JSON cookies format.') from exc
+        if isinstance(data, dict):
+            data = data.get('cookies') or []
+        if not isinstance(data, list) or not data:
+            raise ValueError('JSON cookie export contained no cookies.')
+        lines = ['# Netscape HTTP Cookie File']
+        for c in data:
+            if not isinstance(c, dict):
+                continue
+            domain = str(c.get('domain') or '').strip()
+            name = str(c.get('name') or '').strip()
+            val = str(c.get('value') or '').replace('\r', '').replace('\n', '')
+            if not domain or not name:
+                continue
+            inc_sub = 'TRUE' if (domain.startswith('.') or c.get('includeSubdomains')) else 'FALSE'
+            path = str(c.get('path') or '/')
+            secure = 'TRUE' if c.get('secure') else 'FALSE'
+            try:
+                exp = str(max(0, int(float(c.get('expirationDate') or c.get('expires') or 0))))
+            except (TypeError, ValueError):
+                exp = '0'
+            lines.append('\t'.join((domain, inc_sub, path, secure, exp, name, val)))
+        if len(lines) <= 1:
+            raise ValueError('JSON cookie export had no valid cookies.')
+        return '\n'.join(lines) + '\n'
+    out = []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        if s.startswith('#'):
+            out.append(s)
+        elif len(line.split('\t')) >= 7:
+            out.append(line.rstrip('\r\n'))
+    if not out or all(l.startswith('#') for l in out):
+        raise ValueError('Cookies file must be Netscape format (7 tab-separated columns) or JSON export.')
+    if not out[0].startswith('# Netscape HTTP Cookie File') and not out[0].startswith('# HTTP Cookie File'):
+        out.insert(0, '# Netscape HTTP Cookie File')
+    return '\n'.join(out) + '\n'
+
+
+def _valid_cookie_file(path_str):
+    p = Path(path_str)
+    if not p.is_file():
+        return False
+    try:
+        raw = p.read_text(encoding='utf-8', errors='replace').strip()
+    except OSError:
+        return False
+    if not raw:
+        return False
+    if raw[0] in ('[', '{') or not (raw.startswith('# Netscape') or raw.startswith('# HTTP Cookie File')):
+        try:
+            normalized = normalize_cookies_to_netscape(raw)
+            p.write_text(normalized, encoding='utf-8')
+            return True
+        except ValueError:
+            return False
+    return True
+
+
 def variants(base):
     """Option sets to try, best first. Each entry is (options, is_default)."""
+    base = dict(base)
+    fast_mode = bool(base.pop('cloud_fast', False))
     runtimes = js_runtimes()
     if runtimes and 'js_runtimes' not in base:
         base = {**base, 'js_runtimes': runtimes}
     browser, cookie_file, proxy, po_token = _config()
     out = []
-    if Path(cookie_file).is_file():
+    if _valid_cookie_file(cookie_file):
         _o = {**base, 'cookiefile': cookie_file}
         if proxy: _o['proxy'] = proxy
         out.append((_o, False))
@@ -99,7 +171,8 @@ def variants(base):
     _base = dict(base)
     if proxy: _base['proxy'] = proxy
     out.append((_base, True))
-    for clients in (['tv', 'web_safari'], ['android'], ['ios'], ['mweb'], ['android_vr'], ['web_embedded']):
+    client_list = (['tv', 'web_safari'],) if fast_mode else (['tv', 'web_safari'], ['android'], ['ios'], ['mweb'], ['android_vr'], ['web_embedded'])
+    for clients in client_list:
         _o = {**base, 'extractor_args': {'youtube': {'player_client': clients}}}
         if proxy: _o['proxy'] = proxy
         if po_token: _o['extractor_args']['youtube']['po_token'] = po_token
