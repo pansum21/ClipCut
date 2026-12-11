@@ -5041,10 +5041,10 @@ body.theme-matte-dark .dusk-top-links .nav.active { color: #ffffff !important; }
   position: relative;
   display: flex !important;
   flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
+  align-items: center;
+  text-align: center;
   gap: 10px;
-  padding: 18px 18px 16px !important;
+  padding: 20px 18px 18px !important;
   border-radius: 22px !important;
   background: var(--dusk-card, #ffffff) !important;
   border: 1.5px solid rgba(124, 58, 237, 0.14) !important;
@@ -5052,7 +5052,7 @@ body.theme-matte-dark .dusk-top-links .nav.active { color: #ffffff !important; }
   color: #0f172a !important;
   cursor: pointer;
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-  min-height: 176px;
+  min-height: 196px;
 }
 .dusk-tool-featured {
   grid-column: span 2;
@@ -5072,13 +5072,13 @@ body.theme-matte-dark .dusk-top-links .nav.active { color: #ffffff !important; }
   gap: 10px;
 }
 .dusk-tool-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 19px;
+  font-size: 20px;
   color: #ffffff;
   box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
   flex-shrink: 0;
@@ -5095,7 +5095,7 @@ body.theme-matte-dark .dusk-top-links .nav.active { color: #ffffff !important; }
   white-space: nowrap;
 }
 .dusk-tool-card b {
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 800;
   line-height: 1.25;
   color: #0f172a;
@@ -5108,21 +5108,144 @@ body.theme-matte-dark .dusk-top-links .nav.active { color: #ffffff !important; }
   font-weight: 500;
   flex: 1;
 }
-.dusk-tool-go {
+.dusk-tool-go,
+.dusk-cap-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 999px;
   font-size: 12.5px;
   font-weight: 800;
-  color: #6d28d9;
-  margin-top: 2px;
+  color: #ffffff !important;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  margin-top: 6px;
+  align-self: center;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }
+.dusk-cap-btn:hover,
+.dusk-tool-card:hover .dusk-cap-btn {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.26);
+}
+.dusk-cap-btn:active { transform: translateY(1px); }
+.cap-purple { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+.cap-blue { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+.cap-emerald { background: linear-gradient(135deg, #059669, #10b981); }
+.cap-orange { background: linear-gradient(135deg, #ea580c, #f59e0b); }
+.cap-rose { background: linear-gradient(135deg, #db2777, #f43f5e); }
+.cap-indigo { background: linear-gradient(135deg, #4f46e5, #0ea5e9); }
+.cap-teal { background: linear-gradient(135deg, #0d9488, #0284c7); }
+
 .dusk-tool-go i {
   font-style: normal;
   transition: transform 0.2s ease;
 }
 .dusk-tool-card:hover .dusk-tool-go i {
   transform: translateX(4px);
+}
+
+/* Complete Separate Per-Tool Guide Styles */
+.guide-jump-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+.guide-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.guide-tool-block {
+  background: var(--dusk-card, #ffffff);
+  border: 1.5px solid rgba(124, 58, 237, 0.16);
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+.guide-block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.guide-block-head h3 {
+  margin: 6px 0 0;
+  font-size: 18px;
+  color: #0f172a;
+}
+.guide-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.guide-step-box {
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 14px;
+  padding: 13px 14px;
+}
+.guide-step-box b {
+  display: block;
+  font-size: 13px;
+  color: #6d28d9;
+  margin-bottom: 5px;
+}
+.guide-step-box p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #334155;
+}
+.guide-tiny-details {
+  background: rgba(124, 58, 237, 0.05);
+  border: 1px solid rgba(124, 58, 237, 0.16);
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #334155;
+}
+.guide-tiny-details ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.guide-tiny-details code {
+  background: rgba(15, 23, 42, 0.08);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 11.5px;
+}
+body.theme-dusk-night .guide-tool-block,
+body.theme-matte-dark .guide-tool-block {
+  background: #171638;
+  border-color: rgba(139, 92, 246, 0.3);
+}
+body.theme-dusk-night .guide-block-head h3,
+body.theme-matte-dark .guide-block-head h3 { color: #ffffff !important; }
+body.theme-dusk-night .guide-step-box b,
+body.theme-matte-dark .guide-step-box b { color: #c4b5fd !important; }
+body.theme-dusk-night .guide-step-box p,
+body.theme-matte-dark .guide-step-box p,
+body.theme-dusk-night .guide-tiny-details,
+body.theme-matte-dark .guide-tiny-details { color: #cbd5e1 !important; }
+body.theme-dusk-night .guide-tiny-details code,
+body.theme-matte-dark .guide-tiny-details code { background: rgba(255, 255, 255, 0.12); color: #f8fafc; }
+.tg-orange { background: rgba(234, 88, 12, 0.15); color: #ea580c; }
+.tg-rose { background: rgba(219, 39, 119, 0.15); color: #db2777; }
+.tg-indigo { background: rgba(79, 70, 229, 0.15); color: #4f46e5; }
+.tg-teal { background: rgba(13, 148, 136, 0.15); color: #0d9488; }
+@media (max-width: 900px) {
+  .guide-steps-grid { grid-template-columns: 1fr; }
 }
 
 /* Dark / Dusk Night Overrides for Front Tools Suite */

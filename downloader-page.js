@@ -1,6 +1,6 @@
 const DEFAULT_CLOUD_API = /^(localhost|127\.0\.0\.1)$/i.test(location.hostname)
   ? ''
-  : 'https://clipcut-engine2.onrender.com';
+  : 'https://clipcut-engine.onrender.com';
 
 const apiUrl = (p) => {
   if (!p || /^https?:\/\//i.test(p)) return p;

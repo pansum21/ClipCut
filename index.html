@@ -2,11 +2,74 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ClipCut Studio · AI Viral Clip Engine</title>
+  <title>ClipCut Studio — Free AI Viral Shorts Clipper, Stream Auto-Splitter &amp; 4K Downloader</title>
+  <meta name="description" content="Turn YouTube, Twitch &amp; Kick streams or local videos into 9:16 Reels, 1:1 Square &amp; 16:9 clips with auto-facecam, Hinglish captions, 4K/MP3 link downloader, Google Drive auto-save &amp; 3-click social auto-posting — 100% free.">
+  <meta name="keywords" content="ai video clipper, youtube shorts generator, twitch stream clipper, facecam gameplay split, hinglish captions, free 4k youtube downloader, mp3 320kbps downloader, social auto post scheduler, clipcut studio">
+  <meta name="author" content="Sumit Kumar Pandey (PANSUM)">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://clipcut-ochre.vercel.app/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ClipCut Studio">
+  <meta property="og:title" content="ClipCut Studio — Free AI Viral Shorts Clipper, Stream Auto-Splitter &amp; 4K Downloader">
+  <meta property="og:description" content="Clip streams &amp; long videos into captioned 9:16 Shorts, download HD MP4/MP3 links, sync straight to your personal Google Drive, and auto-post across 5 social platforms.">
+  <meta property="og:url" content="https://clipcut-ochre.vercel.app/">
+  <meta property="og:image" content="https://clipcut-ochre.vercel.app/assets/clipcut_logo.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ClipCut Studio — Free AI Shorts Clipper &amp; 4K Link Downloader">
+  <meta name="twitter:description" content="Auto-split streamer facecam + gameplay, burn Hinglish subtitles, download 4K MP4/320k MP3 &amp; save straight to your Google Drive.">
+  <meta name="twitter:image" content="https://clipcut-ochre.vercel.app/assets/clipcut_logo.png">
+
   <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
-  <link rel="stylesheet" href="/assets/style.css?v=20261210-tools-v2">
+  <link rel="stylesheet" href="/assets/style.css?v=20261212-guide-v1">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "ClipCut Studio",
+        "url": "https://clipcut-ochre.vercel.app/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web, Windows, macOS, Linux, Android",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Free AI viral video clipper for Twitch, Kick & YouTube streams with auto facecam split, Hinglish captions, 4K MP4/MP3 downloader, Google Drive auto-sync and social auto-post scheduler.",
+        "featureList": [
+          "Stream Clipping with auto facecam + gameplay split across 9:16, 1:1, 4:5, 3:4, 16:9",
+          "Video Link Clipping into Part 1 / Part 2 Shorts or AI Highlights",
+          "Upload Your Video MP4/MOV editor with Phonk/Lo-Fi music",
+          "Single & 20-link Batch 4K MP4 / 320kbps MP3 Downloader",
+          "3-Click Auto Post Scheduler & Direct Share for YouTube, Instagram, Facebook, Threads & Pinterest",
+          "Personal Google Drive auto-save and gallery playback"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does ClipCut Studio render faster and sharper than basic clippers?",
+            "acceptedAnswer": { "@type": "Answer", "text": "ClipCut Studio supports Lanczos 1440p QHD upscaling and local hardware encoders (NVENC/AMF/QSV/x264) for crisp Shorts & Reels." }
+          },
+          {
+            "@type": "Question",
+            "name": "Which subtitle language works best for Indian gaming streams?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Hinglish automatically converts Hindi voice speech into crisp Roman Hinglish captions in 5 viral styles including Cyan Glow and Bold Green." }
+          },
+          {
+            "@type": "Question",
+            "name": "How does Personal Google Drive saving protect my clips?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Sign in with Google to save exported clips privately into a dedicated ClipCut Studio folder inside your own Google Drive using minimal drive.file permission." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 
@@ -117,11 +180,11 @@
 
         <!-- Anchored Dark Frosted Hero Dock -->
         <div class="dusk-hero-dock">
-          <span id="i18n-hero-cta-sub">Upload video or paste YouTube / Twitch link · 100% Free</span>
-          <button class="hero-cta-btn dusk-roll-btn" id="hero-create-btn" type="button" onclick="document.querySelector('[data-view=\'editor\']').click()">
+          <span id="i18n-hero-cta-sub">Pick any of our 7 free tools below — streams, links, uploads, downloader &amp; auto-post</span>
+          <button class="hero-cta-btn dusk-roll-btn" id="hero-create-btn" type="button" onclick="document.getElementById('home-tools-suite')?.scrollIntoView({behavior:'smooth',block:'start'})">
             <span class="dusk-roll-wrap">
-              <span class="dusk-roll-a" id="i18n-hero-cta-title">⚡ Launch Studio →</span>
-              <span class="dusk-roll-b" aria-hidden="true">⚡ Create Shorts Now →</span>
+              <span class="dusk-roll-a" id="i18n-hero-cta-title">⚡ Explore Studio Tools ↓</span>
+              <span class="dusk-roll-b" aria-hidden="true">⚡ Pick Any Tool Below ↓</span>
             </span>
           </button>
         </div>
@@ -179,10 +242,10 @@
             <span class="dusk-inline-pill"><i>🎞</i> long videos</span> into
             <span class="dusk-inline-pill"><i>⚡</i> 9:16 shorts</span>.
           </h2>
-          <button type="button" class="dusk-dark-cta dusk-roll-btn" onclick="document.querySelector('[data-view=\'editor\']').click()">
+          <button type="button" class="dusk-dark-cta dusk-roll-btn" onclick="document.querySelector('.dusk-top-links [data-view=\'guide\']')?.click()">
             <span class="dusk-roll-wrap">
-              <span class="dusk-roll-a">How ClipCut works →</span>
-              <span class="dusk-roll-b" aria-hidden="true">Open Studio Now →</span>
+              <span class="dusk-roll-a">📖 How ClipCut works →</span>
+              <span class="dusk-roll-b" aria-hidden="true">📖 Read Step-by-Step Guide →</span>
             </span>
           </button>
         </div>
@@ -205,7 +268,7 @@
               </div>
               <b id="i18n-ft-editor-b">Stream Clipping</b>
               <p id="i18n-ft-editor-p">Turn YouTube, Twitch &amp; Live streams into 9:16, 1:1, 4:5 or 16:9 viral clips with auto-facecam &amp; captions.</p>
-              <span class="dusk-tool-go" id="i18n-ft-go-1">Open Stream Clipper <i>→</i></span>
+              <span class="dusk-tool-go dusk-cap-btn cap-purple" id="i18n-ft-go-1">🎮 Open Stream Clipper <i>→</i></span>
             </button>
 
             <button type="button" class="dusk-tool-card" data-glow onclick="document.querySelector('.dusk-top-links [data-view=\'normal\']')?.click()">
@@ -215,7 +278,7 @@
               </div>
               <b id="i18n-ft-normal-b">Your Video Clipping</b>
               <p id="i18n-ft-normal-p">Paste any video URL to slice equal Part 1, Part 2 reels or AI viral moments automatically.</p>
-              <span class="dusk-tool-go" id="i18n-ft-go-2">Clip a Link <i>→</i></span>
+              <span class="dusk-tool-go dusk-cap-btn cap-blue" id="i18n-ft-go-2">🔗 Clip a Link <i>→</i></span>
             </button>
 
             <button type="button" class="dusk-tool-card" data-glow onclick="document.querySelector('.dusk-top-links [data-view=\'upload\']')?.click()">
@@ -225,7 +288,7 @@
               </div>
               <b id="i18n-ft-upload-b">Upload Your Video</b>
               <p id="i18n-ft-upload-p">Pick a video file from your device and trim it into clean, subtitled vertical or square shorts.</p>
-              <span class="dusk-tool-go" id="i18n-ft-go-3">Upload &amp; Clip <i>→</i></span>
+              <span class="dusk-tool-go dusk-cap-btn cap-emerald" id="i18n-ft-go-3">📤 Upload &amp; Clip <i>→</i></span>
             </button>
 
             <button type="button" class="dusk-tool-card" data-glow onclick="document.querySelector('.dusk-top-links [data-view=\'downloader\']')?.click()">
@@ -235,7 +298,7 @@
               </div>
               <b id="i18n-ft-dl-b">Link Downloader</b>
               <p id="i18n-ft-dl-p">Download full videos or trimmed HD MP4 &amp; 320 kbps MP3 audio from YouTube, Twitch or Insta.</p>
-              <span class="dusk-tool-go" id="i18n-ft-go-4">Open Downloader <i>→</i></span>
+              <span class="dusk-tool-go dusk-cap-btn cap-orange" id="i18n-ft-go-4">📥 Open Downloader <i>→</i></span>
             </button>
 
             <button type="button" class="dusk-tool-card" data-glow onclick="document.querySelector('.dusk-top-links [data-view=\'autopost\']')?.click()">
@@ -245,7 +308,7 @@
               </div>
               <b id="i18n-ft-ap-b">Auto Post Scheduler</b>
               <p id="i18n-ft-ap-p">Schedule clips to publish automatically on YouTube, Instagram, Facebook, Threads &amp; Pinterest.</p>
-              <span class="dusk-tool-go" id="i18n-ft-go-5">Open Auto-Post <i>→</i></span>
+              <span class="dusk-tool-go dusk-cap-btn cap-rose" id="i18n-ft-go-5">⏰ Open Auto-Post <i>→</i></span>
             </button>
 
             <button type="button" class="dusk-tool-card" data-glow onclick="document.querySelector('.dusk-top-links [data-view=\'library\']')?.click()">
@@ -255,7 +318,7 @@
               </div>
               <b id="i18n-ft-lib-b">My Clips &amp; Drive</b>
               <p id="i18n-ft-lib-p">Watch your exported shorts, download MP4s, check timers &amp; view your synced Google Drive clips.</p>
-              <span class="dusk-tool-go" id="i18n-ft-go-6">View My Clips <i>→</i></span>
+              <span class="dusk-tool-go dusk-cap-btn cap-indigo" id="i18n-ft-go-6">▦ Open My Clips <i>→</i></span>
             </button>
 
             <button type="button" class="dusk-tool-card" data-glow onclick="document.querySelector('.dusk-top-links [data-view=\'guide\']')?.click()">
@@ -265,7 +328,7 @@
               </div>
               <b id="i18n-ft-guide-b">Studio Guide</b>
               <p id="i18n-ft-guide-p">Simple 1-2-3 walkthrough explaining every clipping tool, format and setup step clearly.</p>
-              <span class="dusk-tool-go" id="i18n-ft-go-7">Read Guide <i>→</i></span>
+              <span class="dusk-tool-go dusk-cap-btn cap-teal" id="i18n-ft-go-7">📖 Read Full Guide <i>→</i></span>
             </button>
           </div>
         </section>
@@ -1615,93 +1678,192 @@
     <div id="library" class="library-grid"></div>
   </section>
 
-  <!-- STUDIO GUIDE & COMPLETE OPTION MANUAL VIEW (Separate Page) -->
+  <!-- STUDIO GUIDE & COMPLETE SEPARATE PER-TOOL MANUAL -->
   <section id="guide-view" hidden>
     <section class="library-heading">
-      <h2 id="i18n-guide-title">How Every ClipCut Tool Works · <em>Complete Studio Guide</em></h2>
-      <button type="button" onclick="document.querySelector('[data-view=\'editor\']')?.click()">Open Stream Clipping →</button>
+      <h2 id="i18n-guide-title">Complete Studio Guide · <em>Every Tool, Step &amp; Tiny Setting Explained</em></h2>
+      <button type="button" class="dusk-cap-btn cap-purple" style="margin:0;" onclick="document.querySelector('.dusk-top-links [data-view=\'editor\']')?.click()">🎮 Open Stream Clipping →</button>
     </section>
-    <p class="muted" id="i18n-guide-desc">Every single tool, workflow step, layout, caption font, shortcut &amp; cloud setting explained cleanly.</p>
+    <p class="muted" id="i18n-guide-desc">हर एक टूल का अलग, स्टेप-बाय-स्टेप पूरा गाइड — लिंक पेस्ट करने से लेकर 5 फॉर्मेट, फेसकैम, कैप्शन, म्यूज़िक, 5 TB Google Drive और 3-Click Auto-Post की हर छोटी-बड़ी सेटिंग यहाँ समझें।</p>
 
-    <section id="home-guide-section" class="home-guide-section" style="margin-top:16px;border-top:none;padding-top:0;">
-      <div class="tool-guide-grid">
-        <article class="tool-guide-card">
-          <div class="tg-head"><span class="tg-badge tg-purple">1 · STREAMERS &amp; LIVE</span><b>🎮 Stream Clipping</b></div>
-          <p id="i18n-tg-1-desc">For Twitch, Kick, and YouTube Gaming streams (both recorded replay links and live broadcasts). Auto-splits Facecam + Gameplay (11 layouts), tracks chat spikes, and auto-watches Creators.</p>
-          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'editor\']').click()">Open Stream Clipping →</button>
-        </article>
-        <article class="tool-guide-card">
-          <div class="tg-head"><span class="tg-badge tg-blue">2 · MOVIES &amp; VIDEOS</span><b>🔗 Video Link Clipping</b></div>
-          <p id="i18n-tg-2-desc">Paste any normal YouTube link, 1-hour+ movie, podcast, or vlog. Cut fast equal parts (15s/30s/60s) or AI viral highlights from any start timestamp with custom background &amp; clean subtitles.</p>
-          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'normal\']').click()">Open Video Link Clipping →</button>
-        </article>
-        <article class="tool-guide-card">
-          <div class="tg-head"><span class="tg-badge tg-emerald">3 · OWN VIDEO FILES</span><b>📤 Your Video Clipping</b></div>
-          <p id="i18n-tg-3-desc">Upload MP4, MOV, or MKV directly from your phone or PC (no URL needed). Add your own background photo &amp; brand logo watermark, cut shorts, or send straight into Facecam Split Studio.</p>
-          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'upload\']').click()">Open Your Video Clipping →</button>
-        </article>
-        <article class="tool-guide-card">
-          <div class="tg-head"><span class="tg-badge tg-amber">4 · FULL MEDIA SAVE</span><b>📥 Link Downloader</b></div>
-          <p id="i18n-tg-4-desc">Save full MP4 video (up to 4K/1080p/480p) or MP3 audio (320 kbps) from YouTube, Twitch, Kick, and public links, or batch-download multiple URLs together.</p>
-          <button type="button" class="tg-open-btn" onclick="document.querySelector('[data-view=\'downloader\']').click()">Open Link Downloader →</button>
-        </article>
-      </div>
+    <!-- Quick Jump Pills for All 7 Separate Tool Guides -->
+    <nav class="guide-jump-nav" aria-label="Jump to tool guide">
+      <button type="button" class="chip active" onclick="document.getElementById('guide-sec-stream')?.scrollIntoView({behavior:'smooth',block:'start'})">1️⃣ Stream Clipping</button>
+      <button type="button" class="chip" onclick="document.getElementById('guide-sec-normal')?.scrollIntoView({behavior:'smooth',block:'start'})">2️⃣ Video Link Clipping</button>
+      <button type="button" class="chip" onclick="document.getElementById('guide-sec-upload')?.scrollIntoView({behavior:'smooth',block:'start'})">3️⃣ Upload Your Video</button>
+      <button type="button" class="chip" onclick="document.getElementById('guide-sec-downloader')?.scrollIntoView({behavior:'smooth',block:'start'})">4️⃣ Link Downloader</button>
+      <button type="button" class="chip" onclick="document.getElementById('guide-sec-autopost')?.scrollIntoView({behavior:'smooth',block:'start'})">5️⃣ Auto-Post Scheduler</button>
+      <button type="button" class="chip" onclick="document.getElementById('guide-sec-library')?.scrollIntoView({behavior:'smooth',block:'start'})">6️⃣ My Clips &amp; Drive</button>
+      <button type="button" class="chip" onclick="document.getElementById('guide-sec-settings')?.scrollIntoView({behavior:'smooth',block:'start'})">7️⃣ Themes, Hindi &amp; Engines</button>
+    </nav>
 
-      <!-- Complete Option-by-Option Studio Reference -->
-      <div style="margin-top:22px;background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 18px rgba(0,0,0,0.03);">
-        <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:8px;">COMPLETE OPTION MANUAL · EVERY CONTROL EXPLAINED</span>
-        <h3 style="margin:0 0 14px;font-size:18px;color:#0f172a;">Every Tool, Setting, Shortcut &amp; Button in ClipCut Studio</h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:16px;font-size:12px;line-height:1.7;color:#334155;">
-          <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
-            <b style="display:block;font-size:13.5px;color:#6d28d9;margin-bottom:6px;">🎮 Stream Clipping · Step 01 (Source, Live &amp; Automation)</b>
-            <ul style="padding-left:16px;margin:0;">
-              <li><b>Stream Replay / VOD:</b> Paste Twitch VOD, Twitch clip, Kick VOD, or YouTube Live replay. Use <b>Get preview ↗</b> to inspect frames first, or <b>⚡ Make clips</b> for 1-click AI auto-clipping.</li>
-              <li><b>Only a part / YouTube blocked:</b> Download just a custom <code>From → To</code> window on multi-hour streams, or select your browser cookies if YouTube prompts bot check.</li>
-              <li><b>Live Stream (Real-Time):</b> Paste an active Twitch/Kick/YouTube Live link. Set <b>Clip length</b> (10s/20s/30s/Auto 38s), <b>Hook text</b> (AI/Title/Custom), toggle live captions, watch the <b>🔥 Chat hype meter</b>, and click <b>✂ Clip the last 30 s now</b> anytime.</li>
-              <li><b>Creators Auto-Watch:</b> Add streamers once; ClipCut polls every minute and auto-records + clips chat spikes whenever they go live.</li>
-              <li><b>Queue, 🤖 Long stream AI &amp; ☁ Cloud AI:</b> Batch-queue links, split 2h+ transcripts into parts for any external AI chatbot, or connect Groq/OpenRouter/Gemini keys for faster highlight titles.</li>
-            </ul>
+    <div class="guide-stack">
+      <!-- GUIDE 1: STREAM CLIPPING -->
+      <article class="guide-tool-block" id="guide-sec-stream">
+        <div class="guide-block-head">
+          <div>
+            <span class="tg-badge tg-purple">TOOL 01 · STREAMERS, GAMING &amp; LIVE</span>
+            <h3>🎮 Stream Clipping — Step-by-Step Guide</h3>
           </div>
-          <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
-            <b style="display:block;font-size:13.5px;color:#0284c7;margin-bottom:6px;">📐 Stream Clipping · Step 02 (Formats, 11 Layouts &amp; AI Filters)</b>
-            <ul style="padding-left:16px;margin:0;">
-              <li><b>5 Output Formats:</b> <code>9:16</code> Shorts/Reels, <code>1:1</code> Square, <code>4:5</code> Feed, <code>3:4</code> Portrait, <code>16:9</code> YouTube Widescreen.</li>
-              <li><b>Quality &amp; Speed:</b> Resolution (<code>720p / 1080p / 1440p / 4K</code>), FPS (<code>Original / 24 / 30 / 60</code>), Mode (<code>Fast</code> vs <code>Deep</code>), <b>Moment mix</b> (Balanced / Action / Dialogue), and <b>Focus topic / must-mention / exclude phrases</b>.</li>
-              <li><b>11 Layouts:</b> <code>Face + gameplay</code> (cam top), <code>Gameplay + face</code> (cam bottom), <code>Blurred fill</code>, <code>Fill screen</code>, <code>Gameplay only</code>, 4 corner <code>PiP</code> overlays (TL/TR/BL/BR), <code>Circle camera</code> (top-center round cam), and <code>Side by side</code> (columns).</li>
-              <li><b>⚡ Punch-Zoom &amp; Cam Detect:</b> 1.12x zoom on energetic peaks; use 6 corner presets, <b>🔎 Find my facecam</b>, or auto-detect on Make clips.</li>
-            </ul>
+          <button type="button" class="dusk-cap-btn cap-purple" onclick="document.querySelector('.dusk-top-links [data-view=\'editor\']')?.click()">Open Stream Clipping →</button>
+        </div>
+        <div class="guide-steps-grid">
+          <div class="guide-step-box"><b>Step 1 · Link Paste या Live Mode चुनें</b><p><b>Recorded Stream / VOD Link</b> टैब में YouTube, Twitch VOD या Kick लिंक पेस्ट करें — थंबनेल और वीडियो ड्यूरेशन अपने-आप लोड होगा। अगर स्ट्रीम अभी लाइव चल रही है, तो <b>🔴 Live Running Stream</b> टैब पर क्लिक करें।</p></div>
+          <div class="guide-step-box"><b>Step 2 · Format, Quality, Clips &amp; Facecam चुनें</b><p>अपना <b>Output format</b> चुनें (<code>9:16</code>, <code>1:1</code>, <code>4:5</code>, <code>3:4</code>, <code>16:9</code>), <b>Quality</b> (<code>360p</code> से <code>1440p 2K</code>), कितने <b>Clips</b> (1–12), और <b>Min/Max seconds</b> सेट करें। नीचे 4 में से अपना <b>Layout</b> और <b>Facecam position</b> चुनें।</p></div>
+          <div class="guide-step-box"><b>Step 3 · Subtitles, Language, Hook और Make Clips</b><p><b>Burn in subtitles</b> ऑन रखें, 5 में से कैप्शन स्टाइल चुनें, भाषा में <b>Hinglish</b> या <b>Hindi</b> सेट करें, चाहें तो ऊपर दिखने वाला <b>Opening hook</b> व <b>Clip title</b> लिखें — और ऊपर <b>⚡ Make clips</b> दबा दें!</p></div>
+        </div>
+        <div class="guide-tiny-details">
+          <b>हर छोटी सेटिंग का मतलब (Stream Clipping Details):</b>
+          <ul>
+            <li><b>4 Layouts:</b> <code>Face + gameplay</code> (ऊपर फेसकैम + नीचे गेमप्ले), <code>Blurred fill</code> (चौड़ा वीडियो बीच में + दोनों तरफ़ स्मूद ब्लर), <code>Fill screen</code> (पूरा स्क्रीन क्रॉप ज़ूम), <code>Gameplay only</code> (बिना फेसकैम सिर्फ मेन स्क्रीन)।</li>
+            <li><b>Facecam Position Chips:</b> <code>🔎 Auto-detect facecam</code> AI से खुद फेसकैम खोजता है; या सीधे <code>Top-left</code>, <code>Top-right</code>, <code>Bottom-left</code>, <code>Bottom-right</code>, <code>Bottom-centre</code> या <code>No facecam</code> चुनें।</li>
+            <li><b>🎛 Custom Trim / Manual Frame Boxes:</b> 2 घंटे की लंबी वीडियो का केवल एक हिस्सा काटने के लिए <code>From (h:mm:ss)</code> से <code>To (h:mm:ss)</code> डालें। अगर YouTube पर डाउनलोड ब्लॉक दिखे तो <b>Browser cookies</b> चुनें।</li>
+            <li><b>✂️ Manual 1-Clip Trim &amp; Box Framing:</b> कैनवास पर पिंक <b>Facecam box</b> और सियान <b>Gameplay box</b> हाथ से खींच सकते हैं, <code>Face size (20%–50%)</code> सेट करें, और <code>Start / End sec</code> डालकर <code>Export clip ↗</code> दबाएँ।</li>
+            <li><b>🛠️ Pro Automation Tools:</b> <b>Creators Auto-Watch</b> (चैनल जोड़ने पर लाइव आते ही ऑटो-रिकॉर्ड), <b>Processing Queue</b> (कई लिंक्स कतार में), <b>Long stream chatbot splitter</b> (बड़े ट्रांसक्रिप्ट टुकड़ों में बाँटना), और लाइव मोड में <b>🔥 Chat hype meter</b> + <b>✂ Clip the last 30 s now</b>।</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- GUIDE 2: VIDEO LINK CLIPPING -->
+      <article class="guide-tool-block" id="guide-sec-normal">
+        <div class="guide-block-head">
+          <div>
+            <span class="tg-badge tg-blue">TOOL 02 · MOVIES, PODCASTS &amp; YOUTUBE URLs</span>
+            <h3>🔗 Your Video Clipping Downloader — Step-by-Step Guide</h3>
           </div>
-          <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
-            <b style="display:block;font-size:13.5px;color:#059669;margin-bottom:6px;">🎯 Step 03 (Framing) &amp; ✍ Step 04 (Captions, Fonts &amp; Hooks)</b>
-            <ul style="padding-left:16px;margin:0;">
-              <li><b>Step 03 Framing:</b> Draw pink <b>Facecam</b> and cyan <b>Gameplay</b> boxes directly on source frames, switch view modes, save/load layouts, tune <b>Face size (20–50%)</b>, adjust <b>Facecam look</b> (Contrast, Brightness, Colour, Clarity), and toggle <b>Platform safe zones</b>. Shortcuts: <code>I</code> = In point, <code>O</code> = Out point, <code>Space</code> = Play/Pause.</li>
-              <li><b>Step 04 Fonts &amp; Subtitles:</b> Pick 5 styles (<code>Cyan Glow</code>, <code>Bold Green</code>, <code>White &amp; Cyan</code>, <code>Yellow &amp; Orange</code>, <code>Clean White</code>), 6 animations (<code>Highlight</code>, <code>Pop-in</code>, <code>Pop-in line</code>, <code>One by one</code>, <code>Build up</code>, <code>Full line</code>), <b>50+ languages + Hinglish</b>, custom font/colours/profiles, SRT/ASS/VTT import, word timing shift, and 4 <b>Opening hook</b> styles (<code>Impact</code>, <code>Cyber glow</code>, <code>Banner bar</code>, <code>Classic box</code>).</li>
-            </ul>
+          <button type="button" class="dusk-cap-btn cap-blue" onclick="document.querySelector('.dusk-top-links [data-view=\'normal\']')?.click()">Open Video Link Clipping →</button>
+        </div>
+        <div class="guide-steps-grid">
+          <div class="guide-step-box"><b>Step 1 · वीडियो लिंक डालें (Auto-Preview)</b><p>किसी भी YouTube, पॉडकास्ट, कॉमेडी शो या मूवी का लिंक बॉक्स में पेस्ट करें — थंबनेल, चैनल नाम और कुल लंबाई तुरंत दिख जाएगी।</p></div>
+          <div class="guide-step-box"><b>Step 2 · Part Mode, Length और Aspect Ratio चुनें</b><p><b>Equal Slices (Part 1, Part 2...)</b> से वीडियो बराबर टुकड़ों (<code>15s / 30s / 60s / Custom</code>) में कटती है; <b>AI Viral Moments</b> से AI खुद बेस्ट डायलॉग/सीन निकालता है। साथ ही <code>9:16</code>, <code>1:1</code> या <code>16:9</code> चुनें।</p></div>
+          <div class="guide-step-box"><b>Step 3 · Part Badge, Subtitles, Music और Cut Now</b><p>अगर क्लिप पर ऊपर <b>Part 1, Part 2</b> लिखा चाहिए तो <b>Show "Part 1, Part 2..."</b> बॉक्स पर टिक करें (वरना अनटिक रखें)। सबटाइटल स्टाइल + म्यूज़िक चुनकर <b>Generate Clips</b> दबाएँ।</p></div>
+        </div>
+        <div class="guide-tiny-details">
+          <b>हर छोटी सेटिंग का मतलब (Video Link Clipping Details):</b>
+          <ul>
+            <li><b>Part 1 / Part 2 Checkbox:</b> टिक करने पर हर शॉर्ट के ऊपर सुंदर पार्ट बैज प्रिंट होता है; अनटिक रखने पर साफ बिना-बैज क्लिप बनती है।</li>
+            <li><b>Exact Timestamp Start:</b> किसी 1 घंटे के वीडियो में सीधे <code>0:25:00</code> (या किसी खास सेकंड) से कटिंग शुरू कर सकते हैं।</li>
+            <li><b>Custom Background &amp; Logo:</b> वीडियो के पीछे अपना बैकग्राउंड कलर/फोटो और ऊपर कोने में अपने चैनल का लोगो PNG लगा सकते हैं।</li>
+            <li><b>Background Music &amp; Voice Balance:</b> बिना कॉपीराइट वाले बिल्ट-इन <b>Phonk / Lo-Fi / Ambient</b> ट्रैक हल्के वॉल्यूम में बैकग्राउंड में जुड़ जाते हैं।</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- GUIDE 3: UPLOAD YOUR VIDEO -->
+      <article class="guide-tool-block" id="guide-sec-upload">
+        <div class="guide-block-head">
+          <div>
+            <span class="tg-badge tg-emerald">TOOL 03 · YOUR OWN PHONE / PC VIDEOS</span>
+            <h3>📤 Upload Your Video — Step-by-Step Guide</h3>
           </div>
-          <div style="background:#f8fafc;padding:16px;border-radius:12px;border:1px solid #e2e8f0;">
-            <b style="display:block;font-size:13.5px;color:#d97706;margin-bottom:6px;">✨ Step 05 (Extras, Music) + Other Studio Tools &amp; Cloud</b>
-            <ul style="padding-left:16px;margin:0;">
-              <li><b>Step 05 Style &amp; Music:</b> Social card <b>Templates</b> (<code>X light / X dark / TikTok hook / Breaking news</code>), <b>Background</b> (<code>Blur / Colour / Gradient / Image</code> + Padding &amp; Rounded corners), <b>Logo watermark</b> (4 corners, size, opacity), <b>Credit line</b>, animated <b>Outro ribbon</b>, and uploaded <b>🎵 Music track</b> with volume &amp; end-riser mix.</li>
-              <li><b>Video Link Clipping &amp; Your Video Clipping:</b> Dedicated link-cutter &amp; resumable MP4 uploader featuring Equal Slices / AI Highlights, custom <code>hr:min:sec</code> timer, <b>🏷 Show "Part 1, Part 2..."</b> toggle, custom background &amp; logo preview, and built-in <b>🎵 Viral Background Music</b> (Lo-Fi, Phonk, Ambient).</li>
-              <li><b>Link Downloader &amp; My Clips:</b> Single/Batch (20 links) MP4/MP3 saver + dedicated <a href="/link-downloader">SEO Downloader page</a>. Sign in at the top bar to auto-save clips directly into <b>your own Google Drive</b> (<code>ClipCut Studio</code> folder) and view/play them permanently in <b>My Clips</b>.</li>
-            </ul>
+          <button type="button" class="dusk-cap-btn cap-emerald" onclick="document.querySelector('.dusk-top-links [data-view=\'upload\']')?.click()">Open Upload Your Video →</button>
+        </div>
+        <div class="guide-steps-grid">
+          <div class="guide-step-box"><b>Step 1 · डिवाइस से MP4 / MOV चुनें</b><p>बड़े ड्रॉप-बॉक्स पर क्लिक करके अपने फोन या कंप्यूटर की कोई भी वीडियो (<code>MP4, MOV, MKV</code>) चुनें — किसी लिंक की ज़रूरत नहीं।</p></div>
+          <div class="guide-step-box"><b>Step 2 · लाइव फोन प्रीव्यू में स्टाइल देखें</b><p>दाएँ तरफ़ <b>📱 LIVE PHONE PREVIEW</b> तुरंत दिखाता है कि आपकी क्लिप <code>9:16 Shorts</code>, <code>1:1</code> या <code>16:9</code> में बैकग्राउंड, लोगो और सबटाइटल के साथ कैसी दिखेगी।</p></div>
+          <div class="guide-step-box"><b>Step 3 · ⚡ Cut Uploaded Video Now दबाएँ</b><p><b>Equal Slices</b> या <b>AI Viral Moments</b> चुनकर काटें। चाहें तो <b>🎮 Open in Facecam Split Studio →</b> से इसी वीडियो को सीधे फेसकैम एडिटर में भेज सकते हैं।</p></div>
+        </div>
+        <div class="guide-tiny-details">
+          <b>हर छोटी सेटिंग का मतलब (Upload Video Details):</b>
+          <ul>
+            <li><b>Auto-Save to Google Drive:</b> अगर आपने ऊपर <code>G Sign in</code> किया है, तो कटते ही हर पार्ट अपने-आप आपकी Google Drive में अपलोड हो जाता है।</li>
+            <li><b>Burn Voice Subtitles Toggle:</b> तेज़ रेंडर के लिए ऑफ़ रख सकते हैं; ऑन रखने पर आपकी आवाज़ के वर्ड-बाय-वर्ड रंगीन कैप्शन वीडियो पर छपते हैं।</li>
+            <li><b>Background &amp; Logo Reset:</b> एक क्लिक <code>✕ Reset</code> से बैकग्राउंड/लोगो हट जाता है।</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- GUIDE 4: LINK DOWNLOADER -->
+      <article class="guide-tool-block" id="guide-sec-downloader">
+        <div class="guide-block-head">
+          <div>
+            <span class="tg-badge tg-orange">TOOL 04 · 4K MP4 &amp; 320K MP3 DOWNLOADER</span>
+            <h3>📥 Link Downloader — Step-by-Step Guide</h3>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="dusk-cap-btn cap-orange" onclick="document.querySelector('.dusk-top-links [data-view=\'downloader\']')?.click()">Open Link Downloader →</button>
+            <a class="dusk-cap-btn cap-indigo" href="/link-downloader">SEO Downloader Page ↗</a>
           </div>
         </div>
-      </div>
+        <div class="guide-steps-grid">
+          <div class="guide-step-box"><b>Step 1 · Single या Batch Tab चुनें</b><p><b>🔗 Single Link</b> में एक लिंक पेस्ट करते ही थंबनेल + <code>▶ Play</code> अपने-आप लोड होता है। एक साथ 20 तक वीडियो के लिए <b>📋 Batch Multi-Link</b> चुनें।</p></div>
+          <div class="guide-step-box"><b>Step 2 · Format, Quality और Exact Trim सेट करें</b><p><b>Video + Audio (MP4)</b> (<code>4K / 1440p / 1080p / 720p / 480p / 360p</code>) या <b>Audio Only (MP3)</b> (<code>320 / 192 / 128 kbps</code>) चुनें। अगर पूरा वीडियो नहीं चाहिए, तो <code>From (h:mm:ss)</code> → <code>To (h:mm:ss)</code> डालें।</p></div>
+          <div class="guide-step-box"><b>Step 3 · Download करें या ClipCut भेजें</b><p>तैयार होने पर <b>⬇ Download Ready</b> से फाइल सेव करें — या <b>🚀 Launch in Studio ClipCut →</b> दबाकर सीधे उसी वीडियो से Shorts काटें!</p></div>
+        </div>
+        <div class="guide-tiny-details">
+          <b>हर छोटी सेटिंग का मतलब (Downloader Details):</b>
+          <ul>
+            <li><b>Trim Range Validation:</b> <code>From</code> और <code>To</code> डालने पर सिर्फ़ वही सेकंड कटकर डाउनलोड होते हैं (टाइम और डेटा दोनों बचते हैं)।</li>
+            <li><b>YouTube Bot Check / Proxy Settings:</b> अगर क्लाउड सर्वर पर YouTube कभी कैप्चा मांगे, तो <b>YouTube Settings</b> में जाकर <code>cookies.txt</code> या Proxy जोड़ सकते हैं (या लोकल PC ऐप पर 0 रुकावट चलता है)।</li>
+          </ul>
+        </div>
+      </article>
 
-      <div class="guide-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(340px, 1fr));gap:20px;margin-top:22px;">
-        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-          <span style="display:inline-block;padding:3px 10px;background:#ede9fe;color:#7c3aed;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">VIDEO ENGINEERING</span>
-          <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">1440p (2K QHD) &amp; 4K Lanczos Mastering</h3>
-          <p style="font-size:13px;line-height:1.6;color:#475569;margin:0;">Upscaling exports cleanly to 1440p with Lanczos sinc filtering &amp; CQ18 mastering unlocks higher-bitrate VP09/AV01 playback on YouTube Shorts and Reels.</p>
-        </article>
-        <article style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:24px;box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-          <span style="display:inline-block;padding:3px 10px;background:#fef3c7;color:#d97706;border-radius:999px;font-size:11px;font-weight:800;margin-bottom:12px;">STREAMER SPECIALTY</span>
-          <h3 style="margin:0 0 10px;font-size:17px;color:#0f172a;">Live Chat Velocity + Dynamic Punch-Zoom</h3>
-          <p style="font-size:13px;line-height:1.6;color:#475569;margin:0;">Automatically captures 24s before and 14s after chat spikes ("W", "OMG", "LOL") and punches in 1.12x on audio hype peaks.</p>
-        </article>
-      </div>
-    </section>
+      <!-- GUIDE 5: AUTO POST SCHEDULER -->
+      <article class="guide-tool-block" id="guide-sec-autopost">
+        <div class="guide-block-head">
+          <div>
+            <span class="tg-badge tg-rose">TOOL 05 · YOUTUBE, INSTA, FB, THREADS &amp; PINTEREST</span>
+            <h3>⏰ Auto Post Scheduler — Step-by-Step Guide</h3>
+          </div>
+          <button type="button" class="dusk-cap-btn cap-rose" onclick="document.querySelector('.dusk-top-links [data-view=\'autopost\']')?.click()">Open Auto-Post Scheduler →</button>
+        </div>
+        <div class="guide-steps-grid">
+          <div class="guide-step-box"><b>Step 1 · 1-Click Connect या बिना लॉगिन Quick Share</b><p>ऊपर दिख रहे 5 कार्ड्स में <b>🔗 Connect</b> दबाकर अपना YouTube/Insta/FB/Threads/Pinterest जोड़ें — या बिना किसी लॉगिन के किसी भी क्लिप के पास <b>📤 Share</b> दबाएँ।</p></div>
+          <div class="guide-step-box"><b>Step 2 · क्लिप, प्लेटफ़ॉर्म, Title &amp; Caption चुनें</b><p>जितने क्लिप डालने हैं उन पर टिक करें, कहाँ डालना है चुनें, और सरल 1-क्लिक बटन से टाइम चुनें: <code>⚡ Post Right Now</code>, <code>⏱ In 1 Hour</code>, <code>🔁 Every 6 Hours</code>, <code>📆 Daily</code> या <code>🗓 Custom Time</code>।</p></div>
+          <div class="guide-step-box"><b>Step 3 · Publish दबाएँ व Queue देखें</b><p><b>🚀 Post / Schedule Now</b> दबाते ही दाएँ बॉक्स में लाइव काउंटडाउन दिखेगा। किसी भी जॉब को कभी भी <b>▶ Post Now</b> से तुरंत चला या <b>✕</b> से हटा सकते हैं।</p></div>
+        </div>
+        <div class="guide-tiny-details">
+          <b>हर छोटी सेटिंग &amp; Owner Setup (Auto-Post Details):</b>
+          <ul>
+            <li><b>Stagger Gap (कई क्लिप्स में अंतर):</b> यदि आप 4 क्लिप्स एक साथ चुनकर <code>Gap per extra clip = 2 hr</code> सेट करते हैं, तो हर 2 घंटे में 1 नई रील अपने-आप जाएगी।</li>
+            <li><b>⚙️ Developer / Owner OAuth Callback URLs:</b> 1-Click Connect हर यूज़र के लिए चालू करने हेतु वेबसाइट मालिक को Render Environment में सिर्फ़ एक बार <code>YT_CLIENT_ID / SECRET</code> व <code>META_APP_ID / SECRET</code> डालना होता है। Callback URL: <code>https://clipcut-engine.onrender.com/social/oauth/&lt;platform&gt;/callback</code>।</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- GUIDE 6: MY CLIPS & GOOGLE DRIVE -->
+      <article class="guide-tool-block" id="guide-sec-library">
+        <div class="guide-block-head">
+          <div>
+            <span class="tg-badge tg-indigo">TOOL 06 · 5 TB PERSONAL GOOGLE DRIVE SYNC</span>
+            <h3>▦ My Clips &amp; Google Drive — Step-by-Step Guide</h3>
+          </div>
+          <button type="button" class="dusk-cap-btn cap-indigo" onclick="document.querySelector('.dusk-top-links [data-view=\'library\']')?.click()">Open My Clips &amp; Drive →</button>
+        </div>
+        <div class="guide-steps-grid">
+          <div class="guide-step-box"><b>Step 1 · G Sign in से अपना Google Drive जोड़ें</b><p>ऊपर <b>G Sign in</b> → <b>Continue with Google · Connect Drive</b> पर क्लिक करें। एक बार जुड़ने पर <b>☁ Drive On</b> सभी टैब और पेज रीलोड में सेव रहता है।</p></div>
+          <div class="guide-step-box"><b>Step 2 · क्लिप बनते ही ऑटो-सेव (Zero Server Limit)</b><p>ऊपर दिख रहा चेकबॉक्स <b>Auto-save every finished clip to my Google Drive</b> ऑन रहता है — हर नया शॉर्ट्स सीधे आपके Drive के <code>ClipCut Studio</code> फ़ोल्डर में पहुँच जाता है।</p></div>
+          <div class="guide-step-box"><b>Step 3 · कभी भी Play, Download या Re-Edit करें</b><p>Drive गैलरी में <b>▶ Load &amp; Play from Drive</b>, <b>⬇ Download</b> और <b>↗ Drive</b> बटन मिलते हैं; जबकि लोकल/सर्वर क्लिप्स पर <b>48h Expiry Timer</b> और <b>💾 Save to Drive</b> बटन रहता है।</p></div>
+        </div>
+        <div class="guide-tiny-details">
+          <b>हर छोटी सेटिंग का मतलब (Storage &amp; Privacy Details):</b>
+          <ul>
+            <li><b>प्राइवेसी (`drive.file` Scope):</b> ClipCut केवल अपने बनाए हुए <code>ClipCut Studio</code> फ़ोल्डर को देख सकता है — आपकी Drive की बाकी कोई फोटो/फाइल कभी नहीं पढ़ सकता।</li>
+            <li><b>Free temporary server copy:</b> इसे टिक करने पर ड्राइव में सुरक्षित सेव होते ही सर्वर की टेम्परेरी कॉपी तुरंत डिलीट हो जाती है।</li>
+            <li><b>Backup ZIP:</b> लोकल क्लिप्स व उनके <code>.srt</code> सबटाइटल एक साथ ZIP में डाउनलोड करने के लिए।</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- GUIDE 7: THEMES, LANGUAGE & ENGINES -->
+      <article class="guide-tool-block" id="guide-sec-settings">
+        <div class="guide-block-head">
+          <div>
+            <span class="tg-badge tg-teal">TOOL 07 · THEMES, HINDI / EN &amp; PC vs CLOUD</span>
+            <h3>🎨 Themes, Languages &amp; Speed Settings — Complete Guide</h3>
+          </div>
+          <button type="button" class="dusk-cap-btn cap-teal" onclick="document.getElementById('dusk-mobile-nav-btn')?.click()">☰ Open Menu Controls →</button>
+        </div>
+        <div class="guide-tiny-details" style="margin-top:0;">
+          <ul>
+            <li><b>6 Themes (`☰` मेनू → Theme):</b> <code>Dusk Day</code> (साफ़ उजला थीम), <code>Dusk Night</code> (गहरा नाइट थीम), <code>Plain Slate</code>, <code>Pure White</code>, <code>Warm Neutral</code>, और <code>Matte Dark</code> — हर पेज व बटन के रंग थीम के साथ ऑटो-सेट होते हैं।</li>
+            <li><b>Bilingual Switch (`EN` / `हिंदी`):</b> ऊपर <code>☰</code> मेनू में <b>EN</b> या <b>हिंदी</b> दबाते ही फ्रंट पेज, टूल्स कार्ड, बटन और मेनू लाइव अनुवाद हो जाते हैं।</li>
+            <li><b>Local PC Engine (`127.0.0.1:8770`) vs Cloud (`Render`):</b> अपने Windows PC पर <code>app.py</code> चलाने पर हार्डवेयर एनकोडर (NVENC/AMF/x264) से 10 गुना तेज़ रेंडर होता है और YouTube कभी ब्लॉक नहीं होता; वहीं लाइव वेबसाइट से कहीं से भी Google Drive और Auto-Post चलता है।</li>
+          </ul>
+        </div>
+      </article>
+    </div>
   </section>
 
   <!-- SOCIAL AUTO-PUBLISHER & SCHEDULER VIEW -->
@@ -1800,7 +1962,7 @@
           <summary>⚙️ Developer / Manual Token Setup <small class="muted">(optional — only if entering custom API keys)</small></summary>
           <div class="ap-token-body">
             <label for="ap-public-base">Public Backend Base URL (needed by Instagram &amp; Threads)</label>
-            <input id="ap-public-base" type="url" placeholder="https://clipcut-engine2.onrender.com">
+            <input id="ap-public-base" type="url" placeholder="https://clipcut-engine.onrender.com">
 
             <label for="ap-token-platform">Platform</label>
             <select id="ap-token-platform">
@@ -1949,7 +2111,7 @@
   </div>
 </div>
 
-<script src="/assets/app.js?v=20261210-tools-v1"></script>
+<script src="/assets/app.js?v=20261212-guide-v1"></script>
 <script src="/assets/extras.js?v=20261209-simple-v1"></script>
 <script src="/assets/transcripts.js?v=20261122-r7"></script>
 <script src="/assets/vision.js?v=20261122-r7"></script>

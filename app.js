@@ -5,7 +5,7 @@ let rect={cam:{x:0,y:0,w:.25,h:.3},game:{x:.25,y:0,w:.75,h:1}};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const status=t=>$('status').textContent=t;
 const _qsApi=new URLSearchParams(location.search).get('api');if(_qsApi)try{localStorage.setItem('clipcut_api_base',_qsApi.replace(/\/+$/,''));}catch(_){}
-const DEFAULT_CLOUD_API=/^(localhost|127\.0\.0\.1)$/i.test(location.hostname)?'':'https://clipcut-engine2.onrender.com';
+const DEFAULT_CLOUD_API=/^(localhost|127\.0\.0\.1)$/i.test(location.hostname)?'':'https://clipcut-engine.onrender.com';
 const apiUrl=p=>{if(!p||/^https?:\/\//i.test(p))return p;const base=(window.CLIPCUT_API_BASE||localStorage.getItem('clipcut_api_base')||DEFAULT_CLOUD_API).replace(/\/+$/,'');return base?base+p:p;};
 window._clipcutApiUrl=apiUrl;
 window.apiUrl=apiUrl;
@@ -795,8 +795,15 @@ const PANSUM_I18N = {
     ft_lib_p: "Watch your exported shorts, download MP4s, check timers & view your synced Google Drive clips.",
     ft_guide_b: "Studio Guide",
     ft_guide_p: "Simple 1-2-3 walkthrough explaining every clipping tool, format and setup step clearly.",
-    hero_cta_title: "⚡ Launch Studio →",
-    hero_cta_sub: "Upload video or paste YouTube / Twitch link · 100% Free",
+    hero_cta_title: "⚡ Explore Studio Tools ↓",
+    hero_cta_sub: "Pick any of our 7 free tools below — streams, links, uploads, downloader & auto-post",
+    ft_go_1: "🎮 Open Stream Clipper <i>→</i>",
+    ft_go_2: "🔗 Clip a Link <i>→</i>",
+    ft_go_3: "📤 Upload &amp; Clip <i>→</i>",
+    ft_go_4: "📥 Open Downloader <i>→</i>",
+    ft_go_5: "⏰ Open Auto-Post <i>→</i>",
+    ft_go_6: "▦ Open My Clips <i>→</i>",
+    ft_go_7: "📖 Read Full Guide <i>→</i>",
     back_overview: "← Back to Overview",
     dl_title: "Universal Link Downloader",
     dl_subtitle: "Paste any video link from YouTube, Twitch, Kick, Twitter, Instagram. Download high quality Video (MP4) or crystal-clear Audio (MP3).",
@@ -1057,8 +1064,15 @@ const PANSUM_I18N = {
     ft_lib_p: "अपनी बनी हुई क्लिप्स देखें, डाउनलोड करें, टाइमर चेक करें और Google Drive गैलरी खोलें।",
     ft_guide_b: "स्टूडियो गाइड",
     ft_guide_p: "हर टूल और फॉर्मेट को इस्तेमाल करने का एकदम आसान 1-2-3 तरीका पढ़ें।",
-    hero_cta_title: "⚡ स्टूडियो खोलें · क्लिप्स बनाएँ",
-    hero_cta_sub: "वीडियो अपलोड करें या YouTube / Twitch लिंक पेस्ट करें →",
+    hero_cta_title: "⚡ सभी स्टूडियो टूल्स देखें ↓",
+    hero_cta_sub: "नीचे दिए 7 में से अपना टूल चुनें — स्ट्रीम, लिंक, अपलोड, डाउनलोडर और ऑटो-पोस्ट",
+    ft_go_1: "🎮 स्ट्रीम क्लिपर खोलें <i>→</i>",
+    ft_go_2: "🔗 लिंक क्लिप करें <i>→</i>",
+    ft_go_3: "📤 अपलोड व क्लिप <i>→</i>",
+    ft_go_4: "📥 डाउनलोडर खोलें <i>→</i>",
+    ft_go_5: "⏰ ऑटो-पोस्ट खोलें <i>→</i>",
+    ft_go_6: "▦ मेरे क्लिप्स खोलें <i>→</i>",
+    ft_go_7: "📖 पूरा गाइड पढ़ें <i>→</i>",
     back_overview: "← ओवरव्यू पर वापस जाएँ",
     dl_title: "यूनिवर्सल लिंक डाउनलोडर",
     dl_subtitle: "YouTube, Twitch, Kick, Twitter, Instagram से कोई भी लिंक डालें। हाई क्वालिटी वीडियो (MP4) या क्रिस्टल-क्लियर ऑडियो (MP3) डाउनलोड करें।",
@@ -1408,6 +1422,13 @@ function setPansumLanguage(lang) {
   setT('i18n-ft-lib-p', t.ft_lib_p);
   setT('i18n-ft-guide-b', t.ft_guide_b);
   setT('i18n-ft-guide-p', t.ft_guide_p);
+  setT('i18n-ft-go-1', t.ft_go_1, true);
+  setT('i18n-ft-go-2', t.ft_go_2, true);
+  setT('i18n-ft-go-3', t.ft_go_3, true);
+  setT('i18n-ft-go-4', t.ft_go_4, true);
+  setT('i18n-ft-go-5', t.ft_go_5, true);
+  setT('i18n-ft-go-6', t.ft_go_6, true);
+  setT('i18n-ft-go-7', t.ft_go_7, true);
 
   // Showcase Cards
   setT('i18n-sc-title-1', t.sc_title_1);

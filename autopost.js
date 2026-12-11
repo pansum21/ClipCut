@@ -447,7 +447,7 @@
 
     const pubInput = $('ap-public-base');
     if (pubInput && !pubInput.value) {
-      pubInput.value = apiUrl('').replace(/\/+$/, '') || 'https://clipcut-engine2.onrender.com';
+      pubInput.value = apiUrl('').replace(/\/+$/, '') || 'https://clipcut-engine.onrender.com';
     }
 
     $('ap-refresh-clips')?.addEventListener('click', refreshClips);
