@@ -1,4 +1,15 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Video
+Allow: /
+
+User-agent: Bingbot
+Allow: /
 
 Sitemap: https://clipcut-ochre.vercel.app/sitemap.xml
+# AI Crawler Spec: https://clipcut-ochre.vercel.app/llms.txt

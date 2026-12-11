@@ -77,11 +77,23 @@ def probe(p):
 def home():return HTMLResponse((ROOT/'index.html').read_text(encoding='utf-8'))
 @app.get('/link-downloader')
 @app.get('/downloader.html')
+@app.get('/video-trimmer')
 def link_downloader_page():return HTMLResponse((ROOT/'downloader.html').read_text(encoding='utf-8'))
 @app.get('/robots.txt')
 def robots_txt():return FileResponse(ROOT/'robots.txt',media_type='text/plain')
 @app.get('/sitemap.xml')
 def sitemap_xml():return FileResponse(ROOT/'sitemap.xml',media_type='application/xml')
+@app.get('/ads.txt')
+def ads_txt():return FileResponse(ROOT/'ads.txt',media_type='text/plain')
+@app.get('/llms.txt')
+def llms_txt():return FileResponse(ROOT/'llms.txt',media_type='text/plain')
+@app.get('/site.webmanifest')
+def site_manifest():return FileResponse(ROOT/'site.webmanifest',media_type='application/manifest+json')
+@app.get('/humans.txt')
+def humans_txt():return FileResponse(ROOT/'humans.txt',media_type='text/plain')
+@app.get('/.well-known/security.txt')
+@app.get('/security.txt')
+def security_txt():return FileResponse(ROOT/'.well-known'/'security.txt',media_type='text/plain')
 attach(app,DATA,state,probe)
 @app.get('/layouts')
 def native_layouts(top:float=.32,aspect:str='vertical',resolution:int=1080):
@@ -1017,7 +1029,9 @@ def downloader_info(b: dict):
 @app.post('/downloader/start')
 def downloader_start(b: dict):
  url = str(b.get('url') or '').strip()
- if not url:raise HTTPException(400, 'Enter a valid video URL.')
+ source_id = ''.join(c for c in str(b.get('source_id') or '') if c.isalnum())
+ if not url and not source_id:raise HTTPException(400, 'Enter a valid video URL or choose a local video file.')
+ if source_id and not (DATA / f'{source_id}.mp4').is_file():raise HTTPException(404, 'Uploaded source video not found.')
  mode = b.get('mode', 'video') # 'video' or 'audio'
  quality = str(b.get('quality') or ('1080' if mode == 'video' else '320')).strip()
  try: t_start = float(b.get('start')) if b.get('start') is not None else None
@@ -1025,62 +1039,79 @@ def downloader_start(b: dict):
  try: t_end = float(b.get('end')) if b.get('end') is not None else None
  except (TypeError, ValueError): t_end = None
  if (t_start is not None or t_end is not None) and (t_start is None or t_end is None or t_end <= t_start):
-  raise HTTPException(400, 'Invalid trim range.')
+  raise HTTPException(400, 'Invalid trim range. End time must be greater than Start time.')
  job = uuid.uuid4().hex
- state[job] = {'status': 'running', 'stage': 'Starting download...', 'progress': 0.05, 'mode': mode, 'quality': quality}
+ state[job] = {'status': 'running', 'stage': 'Starting trim...' if source_id else 'Starting download...', 'progress': 0.05, 'mode': mode, 'quality': quality}
  
  def dl_worker():
   try:
-   def phook(d):
-    if d.get('status') == 'downloading':
-     tot = d.get('total_bytes') or d.get('total_bytes_estimate') or 0
-     cur = d.get('downloaded_bytes') or 0
-     if tot > 0:
-      p = min(0.92, 0.05 + 0.85 * (cur / tot))
-      state[job].update(progress=round(p, 2), stage=f"Downloading {round(cur/1048576, 1)}MB / {round(tot/1048576, 1)}MB")
-    elif d.get('status') == 'finished':
-     state[job].update(progress=0.95, stage='Converting / Finalizing media file...')
+   if source_id:
+    src_mp4 = DATA / f'{source_id}.mp4'
+    ext = 'mp3' if mode == 'audio' else 'mp4'
+    out_file = DATA / f'dl_{job}.{ext}'
+    state[job].update(progress=0.35, stage='Trimming video cleanly with FFmpeg...')
+    cmd = ['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error']
+    if t_start is not None and t_end is not None:
+     cmd += ['-ss', f'{max(0.0, t_start):.3f}', '-to', f'{t_end:.3f}']
+    cmd += ['-i', str(src_mp4)]
+    if mode == 'audio':
+     br = quality if quality in ('320', '256', '192', '128') else '320'
+     cmd += ['-vn', '-c:a', 'libmp3lame', '-b:a', f'{br}k', str(out_file)]
+    else:
+     cmd += ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-c:a', 'aac', '-movflags', '+faststart', str(out_file)]
+    subprocess.run(cmd, check=True)
+    info = {'title': 'Trimmed ClipCut Video', 'duration': (t_end - max(0.0, t_start)) if (t_start is not None and t_end is not None) else probe(out_file).get('duration', 0)}
+   else:
+    def phook(d):
+     if d.get('status') == 'downloading':
+      tot = d.get('total_bytes') or d.get('total_bytes_estimate') or 0
+      cur = d.get('downloaded_bytes') or 0
+      if tot > 0:
+       p = min(0.92, 0.05 + 0.85 * (cur / tot))
+       state[job].update(progress=round(p, 2), stage=f"Downloading {round(cur/1048576, 1)}MB / {round(tot/1048576, 1)}MB")
+     elif d.get('status') == 'finished':
+      state[job].update(progress=0.95, stage='Converting / Finalizing media file...')
 
-   if mode == 'audio':
-    opts = {
-     'format': 'ba/b',
-     'outtmpl': str(DATA / f'dl_{job}.%(ext)s'),
-     'postprocessors': [{'key': 'FFmpegExtractAudio', 'preferredcodec': 'mp3', 'preferredquality': quality if quality in ('320','256','192','128') else '320'}],
-     'progress_hooks': [phook]
-    }
+    if mode == 'audio':
+     opts = {
+      'format': 'ba/b',
+      'outtmpl': str(DATA / f'dl_{job}.%(ext)s'),
+      'postprocessors': [{'key': 'FFmpegExtractAudio', 'preferredcodec': 'mp3', 'preferredquality': quality if quality in ('320','256','192','128') else '320'}],
+      'progress_hooks': [phook]
+     }
+     if t_start is not None and t_end is not None:
+      try:
+       from yt_dlp.utils import download_range_func
+       opts['download_ranges'] = download_range_func(None, [(max(0.0, t_start), t_end)])
+      except Exception: pass
+    else:
+     if quality == 'best':
+      f_spec = 'bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/best'
+     else:
+      try:qh = int(quality)
+      except ValueError:qh = 1080
+      f_spec = f'bv*[height<={qh}][ext=mp4]+ba[ext=m4a]/b[height<={qh}][ext=mp4]/best'
+     opts = {
+      'format': f_spec,
+      'outtmpl': str(DATA / f'dl_{job}.%(ext)s'),
+      'merge_output_format': 'mp4',
+      'progress_hooks': [phook]
+     }
     if t_start is not None and t_end is not None:
      try:
       from yt_dlp.utils import download_range_func
       opts['download_ranges'] = download_range_func(None, [(max(0.0, t_start), t_end)])
      except Exception: pass
-   else:
-    if quality == 'best':
-     f_spec = 'bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/best'
-    else:
-     try:qh = int(quality)
-     except ValueError:qh = 1080
-     f_spec = f'bv*[height<={qh}][ext=mp4]+ba[ext=m4a]/b[height<={qh}][ext=mp4]/best'
-    opts = {
-     'format': f_spec,
-     'outtmpl': str(DATA / f'dl_{job}.%(ext)s'),
-     'merge_output_format': 'mp4',
-     'progress_hooks': [phook]
-    }
-   if t_start is not None and t_end is not None:
-    try:
-     from yt_dlp.utils import download_range_func
-     opts['download_ranges'] = download_range_func(None, [(max(0.0, t_start), t_end)])
-    except Exception: pass
-   with _yt(opts) as y:
-    info = y.extract_info(url, download=True)
-   ext = 'mp3' if mode == 'audio' else 'mp4'
-   out_file = DATA / f'dl_{job}.{ext}'
-   if not out_file.exists():
-    cands = list(DATA.glob(f'dl_{job}.*'))
-    if cands:
-     out_file = cands[0]
-     ext = out_file.suffix.replace('.', '')
-    else:raise RuntimeError('Output file not found.')
+    with _yt(opts) as y:
+     info = y.extract_info(url, download=True)
+    ext = 'mp3' if mode == 'audio' else 'mp4'
+    out_file = DATA / f'dl_{job}.{ext}'
+    if not out_file.exists():
+     cands = list(DATA.glob(f'dl_{job}.*'))
+     if cands:
+      out_file = cands[0]
+      ext = out_file.suffix.replace('.', '')
+     else:raise RuntimeError('Output file not found.')
    title = info.get('title') or 'Downloaded Media'
    size_b = out_file.stat().st_size
    if ext == 'mp4':

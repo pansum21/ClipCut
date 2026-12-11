@@ -85,7 +85,12 @@ function setStatus(msg, isErr = false) {
   statusBanner.style.border = isErr ? '1px solid #fecaca' : '1px solid #bbf7d0';
 }
 
-function setTrimVisible(v) { if (trimWrap) trimWrap.style.display = v ? 'block' : 'none'; updateTrimDuration(); }
+let trimSourceId = '';
+function setTrimVisible(v) {
+  if (trimWrap) trimWrap.style.display = v ? 'block' : 'none';
+  if (v && previewCard) previewCard.style.display = 'block';
+  updateTrimDuration();
+}
 if (tabTrim && tabSingle && tabBatch) {
   tabTrim.onclick = () => {
     tabTrim.classList.add('active');
@@ -94,6 +99,7 @@ if (tabTrim && tabSingle && tabBatch) {
     singleBox.style.display = 'block';
     batchBox.style.display = 'none';
     setTrimVisible(true);
+    if (startBtn) startBtn.textContent = '✂️ Trim & Download Video';
   };
   tabSingle.onclick = () => {
     tabSingle.classList.add('active');
@@ -102,6 +108,7 @@ if (tabTrim && tabSingle && tabBatch) {
     singleBox.style.display = 'block';
     batchBox.style.display = 'none';
     setTrimVisible(false);
+    if (startBtn) startBtn.textContent = '⬇ Download Media Now';
   };
   tabBatch.onclick = () => {
     tabBatch.classList.add('active');
@@ -199,34 +206,85 @@ function fmtDur(sec) {
   const s = sec % 60;
   return (h ? h + 'h ' : '') + (m ? m + 'm ' : '') + s + 's';
 }
+function fmtClock(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  return `${h}:${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
 function updateTrimDuration() {
   if (!trimDurationEl) return;
   if (!trimWrap || trimWrap.style.display === 'none') { trimDurationEl.style.display = 'none'; return; }
   const ts = getTrimStart();
   const te = getTrimEnd();
-  if (ts === null || te === null || te <= ts) { trimDurationEl.style.display = 'none'; return; }
-  trimDurationEl.style.display = 'block';
-  trimDurationEl.textContent = 'Trimmed duration: ' + fmtDur(te - ts);
+  trimDurationEl.style.display = 'inline-block';
+  if (ts === null || te === null || te <= ts) {
+    trimDurationEl.textContent = '⚠ Set End Time greater than Start Time';
+    return;
+  }
+  trimDurationEl.textContent = `✂️ Trimmed duration: ${fmtDur(te - ts)} (${fmtClock(ts)} → ${fmtClock(te)})`;
+}
+const trimFileEl = document.getElementById('dl-trim-file');
+const trimFileBadge = document.getElementById('dl-trim-file-badge');
+const trimClearFile = document.getElementById('dl-trim-clear-file');
+if (trimFileEl) {
+  trimFileEl.onchange = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setStatus('⏳ Uploading local video for trimming...');
+    try {
+      const fd = new FormData();
+      fd.append('file', f);
+      const r = await fetch(apiUrl('/upload'), { method: 'POST', body: fd });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw Error(data.detail || 'Upload failed');
+      trimSourceId = data.id || '';
+      if (trimFileBadge) {
+        trimFileBadge.style.display = 'block';
+        trimFileBadge.textContent = `✓ Loaded "${f.name}" (${Math.round(data.duration || 0)}s · ${data.w}×${data.h}) ready to trim!`;
+      }
+      if (trimClearFile) trimClearFile.style.display = 'inline-block';
+      if (previewCard) previewCard.style.display = 'block';
+      setStatus('');
+    } catch (err) {
+      setStatus(err.message, true);
+    }
+  };
+}
+if (trimClearFile) {
+  trimClearFile.onclick = () => {
+    trimSourceId = '';
+    if (trimFileEl) trimFileEl.value = '';
+    if (trimFileBadge) trimFileBadge.style.display = 'none';
+    trimClearFile.style.display = 'none';
+  };
+}
+if (location.pathname.includes('video-trimmer') || new URLSearchParams(location.search).get('tab') === 'trim') {
+  tabTrim?.click();
 }
 startBtn.onclick = async () => {
     const url = urlInput?.value.trim() || '';
-    if (!url) { setStatus('Enter a link first.', true); return; }
+    if (!url && !trimSourceId) { setStatus('Paste a video URL above OR upload a local video file to trim.', true); return; }
     const quality = (mode === 'video' ? document.getElementById('dl-video-quality') : document.getElementById('dl-audio-quality'))?.value || 'best';
     const ts = getTrimStart();
     const te = getTrimEnd();
     if (trimWrap && trimWrap.style.display !== 'none') {
-      if (ts === null || te === null) { setStatus('Enter both start and end time (HH:MM:SS).', true); return; }
+      if (ts === null || te === null) { setStatus('Enter both start and end time (Hr:Min:Sec).', true); return; }
       if (te <= ts) { setStatus('End time must be greater than start time.', true); return; }
     }
     startBtn.disabled = true;
-    startBtn.textContent = '⏳ Preparing Download...';
+    startBtn.textContent = trimSourceId ? '⏳ Trimming Video...' : '⏳ Preparing Download...';
     progressBox.style.display = 'block';
     readyBox.style.display = 'none';
     progressBar.style.width = '8%';
-    progressStatus.textContent = 'Fetching media stream...';
+    progressStatus.textContent = trimSourceId ? 'Trimming selected range...' : 'Fetching media stream...';
     progressPercent.textContent = '8%';
     try {
-      const { job } = await apiReq('/downloader/start', { url, mode, quality, start: getTrimStart(), end: getTrimEnd() });
+      const payload = { mode, quality, start: getTrimStart(), end: getTrimEnd() };
+      if (trimSourceId) payload.source_id = trimSourceId;
+      else payload.url = url;
+      const { job } = await apiReq('/downloader/start', payload);
       for (;;) {
         const s = await apiReq('/status/' + job);
         const pct = Math.round((s.progress || 0) * 100);

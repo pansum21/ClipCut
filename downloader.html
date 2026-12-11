@@ -19,7 +19,9 @@
   <meta name="twitter:description" content="Single link &amp; 20-link batch MP4/MP3 downloader for creators. Free, fast, zero watermark.">
 
   <link rel="icon" type="image/png" href="/assets/clipcut_logo.png">
-  <link rel="stylesheet" href="/assets/style.css?v=20261212-guide-v1">
+  <link rel="apple-touch-icon" href="/assets/clipcut_logo.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/assets/style.css?v=20261212-trimmer-v1">
 
   <script type="application/ld+json">
   {
@@ -156,31 +158,44 @@
                 <small id="dl-yt-status" style="font-weight:700;color:#475569;"></small>
               </div>
             </details>
-            <div id="dl-trim-wrap" style="display:none;margin-bottom:20px;padding:14px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc;">
-              <label style="display:block;font-size:12px;font-weight:800;margin-bottom:8px;">✂️ TRIM RANGE (optional — leave blank for full video)</label>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-                <div style="flex:1;min-width:120px;">
-                  <small style="font-weight:700;">Start (HH:MM:SS)</small>
-                  <div style="display:flex;gap:4px;margin-top:4px;">
-                    <input id="dl-trim-sh" type="number" min="0" max="99" placeholder="00" style="width:56px;padding:8px;border-radius:8px;border:1.5px solid #cbd5e1;font-weight:700;text-align:center;">
-                    <span style="align-self:center;font-weight:800;">:</span>
-                    <input id="dl-trim-sm" type="number" min="0" max="59" placeholder="00" style="width:56px;padding:8px;border-radius:8px;border:1.5px solid #cbd5e1;font-weight:700;text-align:center;">
-                    <span style="align-self:center;font-weight:800;">:</span>
-                    <input id="dl-trim-ss" type="number" min="0" max="59" placeholder="00" style="width:56px;padding:8px;border-radius:8px;border:1.5px solid #cbd5e1;font-weight:700;text-align:center;">
+            <div id="dl-trim-wrap" style="display:none;margin-bottom:20px;">
+              <div class="dl-trim-head">
+                <div>
+                  <b>✂️ Exact Video Trimmer (Start Block → End Block)</b>
+                  <small class="muted">Paste a video URL above OR pick a local MP4 video file</small>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <label class="dusk-cap-btn cap-blue" style="margin:0;padding:7px 14px;font-size:12px;cursor:pointer;">
+                    📁 Upload Local Video
+                    <input id="dl-trim-file" type="file" accept="video/*" hidden>
+                  </label>
+                  <button id="dl-trim-clear-file" type="button" class="secondary" style="display:none;padding:6px 10px;font-size:12px;">✕ Clear</button>
+                </div>
+              </div>
+              <div id="dl-trim-file-badge" style="display:none;margin:8px 0;padding:8px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #86efac;color:#166534;font-size:12.5px;font-weight:700;"></div>
+              <div class="dl-trim-blocks">
+                <div class="dl-trim-box trim-start-box">
+                  <div class="dl-trim-box-title">🟢 Block 1 · START TIME <small>(शुरू का समय)</small></div>
+                  <div class="dl-trim-hms">
+                    <label><span>Hr (घंटे)</span><input id="dl-trim-sh" type="number" min="0" max="99" value="0" placeholder="00"></label>
+                    <i>:</i>
+                    <label><span>Min (मिनट)</span><input id="dl-trim-sm" type="number" min="0" max="59" value="0" placeholder="00"></label>
+                    <i>:</i>
+                    <label><span>Sec (सेकंड)</span><input id="dl-trim-ss" type="number" min="0" max="59" value="0" placeholder="00"></label>
                   </div>
                 </div>
-                <div style="flex:1;min-width:120px;">
-                  <small style="font-weight:700;">End (HH:MM:SS)</small>
-                  <div style="display:flex;gap:4px;margin-top:4px;">
-                    <input id="dl-trim-eh" type="number" min="0" max="99" placeholder="00" style="width:56px;padding:8px;border-radius:8px;border:1.5px solid #cbd5e1;font-weight:700;text-align:center;">
-                    <span style="align-self:center;font-weight:800;">:</span>
-                    <input id="dl-trim-em" type="number" min="0" max="59" placeholder="00" style="width:56px;padding:8px;border-radius:8px;border:1.5px solid #cbd5e1;font-weight:700;text-align:center;">
-                    <span style="align-self:center;font-weight:800;">:</span>
-                    <input id="dl-trim-es" type="number" min="0" max="59" placeholder="00" style="width:56px;padding:8px;border-radius:8px;border:1.5px solid #cbd5e1;font-weight:700;text-align:center;">
+                <div class="dl-trim-box trim-end-box">
+                  <div class="dl-trim-box-title">🔴 Block 2 · END TIME <small>(खत्म का समय)</small></div>
+                  <div class="dl-trim-hms">
+                    <label><span>Hr (घंटे)</span><input id="dl-trim-eh" type="number" min="0" max="99" value="0" placeholder="00"></label>
+                    <i>:</i>
+                    <label><span>Min (मिनट)</span><input id="dl-trim-em" type="number" min="0" max="59" value="0" placeholder="00"></label>
+                    <i>:</i>
+                    <label><span>Sec (सेकंड)</span><input id="dl-trim-es" type="number" min="0" max="59" value="30" placeholder="30"></label>
                   </div>
                 </div>
               </div>
-              <div id="dl-trim-duration" style="margin-top:8px;font-size:12px;font-weight:700;color:#475569;display:none;">Trimmed duration: --</div>
+              <div id="dl-trim-duration" class="dl-trim-duration-pill">✂️ Trimmed duration: 30s (0:00:00 → 0:00:30)</div>
             </div>
             <button id="dl-start-btn" type="button" class="dl-action-gradient-btn" style="width:100%;padding:15px 22px;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;">
               ⬇ Download Media Now
@@ -270,6 +285,6 @@
   </footer>
 </main>
 
-<script src="/assets/downloader-page.js?v=20261209-nofetch-v1"></script>
+<script src="/assets/downloader-page.js?v=20261212-trimmer-v1"></script>
 </body>
 </html>

@@ -1,0 +1,35 @@
+{
+  "name": "ClipCut Studio — AI Viral Clip Engine & 4K Downloader",
+  "short_name": "ClipCut Studio",
+  "description": "Free AI stream clipper, 2-block video trimmer, 4K/MP3 link downloader, Google Drive sync, and social auto-post scheduler.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0a1f",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "/assets/clipcut_logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Stream Clipping",
+      "url": "/?view=editor",
+      "description": "Turn live streams and VODs into Shorts"
+    },
+    {
+      "name": "Video Trimmer (Hr:Min:Sec)",
+      "url": "/video-trimmer",
+      "description": "Cut exact Start/End segments from links or videos"
+    },
+    {
+      "name": "Link Downloader",
+      "url": "/link-downloader",
+      "description": "Download HD MP4 and 320k MP3"
+    }
+  ]
+}

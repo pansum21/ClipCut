@@ -1,0 +1,5 @@
+# ClipCut Studio — Authorized Digital Sellers (IAB Tech Lab ads.txt)
+# Canonical URL: https://clipcut-ochre.vercel.app/ads.txt
+# Owner Contact: suprimesumit@gmail.com
+# Replace the placeholder publisher ID below once your Google AdSense / Ad Manager account is approved:
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

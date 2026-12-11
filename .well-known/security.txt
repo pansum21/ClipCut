@@ -1,0 +1,5 @@
+Contact: mailto:suprimesumit@gmail.com
+Expires: 2027-12-31T23:59:59Z
+Preferred-Languages: en, hi
+Canonical: https://clipcut-ochre.vercel.app/.well-known/security.txt
+Policy: https://github.com/pansum21/ClipCut/blob/main/SECURITY.md

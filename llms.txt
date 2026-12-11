@@ -1,0 +1,18 @@
+# ClipCut Studio (PANSUM) — AI Video Clipper, Stream Splitter & 4K Link Downloader
+> Free browser & local creator studio for turning YouTube, Twitch, Kick streams, and MP4 videos into 9:16 Reels, Shorts, square/portrait clips, trimming exact Hour:Min:Sec segments, downloading HD MP4 / 320 kbps MP3, saving to Personal Google Drive, and scheduling multi-platform social posts.
+
+## Canonical Pages
+- Home & All 8 Studio Tools: https://clipcut-ochre.vercel.app/
+- Universal Video & MP3 Link Downloader: https://clipcut-ochre.vercel.app/link-downloader
+- Precision 2-Block Video Trimmer (Hr:Min:Sec): https://clipcut-ochre.vercel.app/video-trimmer
+- XML Sitemap: https://clipcut-ochre.vercel.app/sitemap.xml
+
+## Core Tools
+1. **Stream Clipping**: AI viral highlight & live chat spike clipper with auto-facecam detection across 9:16, 1:1, 4:5, 3:4, 16:9 and Hinglish captions.
+2. **Your Video Clipping Downloader**: Turn any YouTube, movie, or podcast link into numbered Part 1 / Part 2 Shorts or AI moments with custom backgrounds, logos & Phonk music.
+3. **Upload Your Video**: Clip MP4, MOV, or MKV files directly with real-time 9:16 phone mockup preview.
+4. **Universal Link Downloader**: Single & 20-link batch 4K/1080p MP4 and 320 kbps MP3 downloader.
+5. **Video Trimmer (Hr:Min:Sec)**: Dedicated 2-block Start/End Hour-Minute-Second trimmer for both URLs and local uploaded MP4 files.
+6. **Auto-Post Scheduler**: 3-click social publisher & quick share sheet for YouTube Shorts, Instagram Reels, Facebook Reels, Threads, and Pinterest.
+7. **My Clips & Google Drive Gallery**: Private `drive.file` auto-backup straight to user's own Google Drive.
+8. **Studio Guide**: Complete step-by-step bilingual reference for every control.

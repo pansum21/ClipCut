@@ -1,0 +1,9 @@
+/* TEAM */
+Creator & Lead Developer: Sumit Kumar Pandey (PANSUM)
+Contact: suprimesumit@gmail.com
+GitHub: https://github.com/pansum21/ClipCut
+
+/* SITE */
+Name: ClipCut Studio
+URL: https://clipcut-ochre.vercel.app/
+Standards: HTML5, CSS3, ES2022, FastAPI, FFmpeg, yt-dlp, Firebase Google Drive OAuth

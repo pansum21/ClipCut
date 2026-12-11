@@ -37,6 +37,17 @@ class SmokeTests(unittest.TestCase):
         r = c.get('/')
         self.assertIn(r.status_code, (200, 307, 403, 404))
 
+    def test_webmaster_and_trimmer_routes(self):
+        from unittest import mock
+        from fastapi.testclient import TestClient
+        with mock.patch.dict(os.environ, {'CLIPCUT_CLOUD': '1', 'CLIPCUT_LAN': '0'}):
+            c = TestClient(self.A.app)
+            for path in ('/robots.txt', '/sitemap.xml', '/ads.txt', '/llms.txt', '/site.webmanifest', '/humans.txt', '/.well-known/security.txt', '/link-downloader', '/video-trimmer'):
+                resp = c.get(path)
+                self.assertEqual(resp.status_code, 200, f'Expected 200 for {path}, got {resp.status_code}')
+            bad = c.post('/downloader/start', json={'url': '', 'start': 10, 'end': 5})
+            self.assertEqual(bad.status_code, 400)
+
 
 if __name__ == '__main__':
     unittest.main()
