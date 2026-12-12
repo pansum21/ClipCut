@@ -155,6 +155,11 @@ def variants(base):
     """Option sets to try, best first. Each entry is (options, is_default)."""
     base = dict(base)
     fast_mode = bool(base.pop('cloud_fast', False))
+    if fast_mode:
+        base['retries'] = 0
+        base['fragment_retries'] = 0
+        base['extractor_retries'] = 0
+        base['socket_timeout'] = min(int(base.get('socket_timeout') or 8), 8)
     runtimes = js_runtimes()
     if runtimes and 'js_runtimes' not in base:
         base = {**base, 'js_runtimes': runtimes}

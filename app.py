@@ -1002,8 +1002,8 @@ def downloader_info(b: dict):
  if not url:raise HTTPException(400, 'Enter a video URL.')
  is_cloud = os.environ.get('CLIPCUT_CLOUD') == '1'
  if is_cloud:
-  _, cookie_file, proxy, _ = ytdl._config()
-  if not proxy and not ytdl._valid_cookie_file(cookie_file):
+  _, _, proxy, _ = ytdl._config()
+  if not proxy:
    fast = _youtube_fast_info(url)
    if fast:
     return fast
