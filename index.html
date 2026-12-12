@@ -202,7 +202,6 @@
           </a>
           <button class="capsule don" id="donate">♥ Support via UPI / Dodo</button>
           <button class="capsule" type="button" onclick="document.querySelector('[data-view=\'guide\']')?.click()">📖 <span id="i18n-hero-guide-btn">Studio Guide &amp; Option Manual →</span></button>
-          <a class="capsule" href="/link-downloader">📥 Link Downloader Page ↗</a>
         </div>
       </div>
 
@@ -355,8 +354,14 @@
               <p id="i18n-sc-desc-1">Auto-splits streamer facecam &amp; 16:9 gameplay into 11 vertical layouts.</p>
             </div>
             <div class="dusk-bento-art" style="padding-top:56px;">
-              <img src="/assets/clipcut_logo.png" alt="ClipCut Studio" style="width:40px;height:40px;border-radius:10px;object-fit:contain;position:absolute;top:8px;left:8px;z-index:2;">
-              <span style="position:absolute;top:12px;right:8px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:6px;z-index:2;">ClipCut Studio</span>
+              <svg viewBox="0 0 96 96" style="width:88px;height:88px;position:absolute;top:4px;left:4px;z-index:2;" aria-label="ClipCut Studio">
+                <defs><path id="cc-arc" d="M 14,48 A 34,34 0 0,1 82,48"/></defs>
+                <circle cx="48" cy="48" r="34" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+                <image href="/assets/clipcut_logo.png" x="24" y="24" width="48" height="48" preserveAspectRatio="xMidYMid meet"/>
+                <text font-size="10" font-weight="800" fill="#ffffff" letter-spacing="1.2">
+                  <textPath href="#cc-arc" startOffset="50%" text-anchor="middle">CLIPCUT STUDIO</textPath>
+                </text>
+              </svg>
               <div class="dusk-mini-cam"><span>CAM</span></div>
               <div class="dusk-mini-game"><span>16:9 ACTION</span></div>
             </div>
