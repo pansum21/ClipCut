@@ -1878,8 +1878,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const qp = new URLSearchParams(location.search);
     const v = qp.get('view');
     const u = qp.get('url');
+    const sid = qp.get('source_id');
     if (v) document.querySelector(`[data-view="${v}"]`)?.click();
     if (u && document.getElementById('url')) document.getElementById('url').value = u;
+    if (sid && typeof setSource === 'function') {
+      setSource({ id: sid, w: 1280, h: 720, duration: Number(qp.get('dur') || 60) });
+    }
   } catch (_) {}
 });
 

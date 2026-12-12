@@ -299,7 +299,13 @@ startBtn.onclick = async () => {
           directLink.download = s.file;
           directLink.textContent = '⬇ Download ' + String(s.ext || 'MP4').toUpperCase() + ' (' + s.size_mb + ' MB)';
           if (sendStudioBtn) {
-            sendStudioBtn.onclick = () => { location.href = '/?view=editor&url=' + encodeURIComponent(url); };
+            sendStudioBtn.onclick = () => {
+              if (s.ext === 'mp4' && (s.source_id || trimSourceId)) {
+                location.href = '/?view=editor&source_id=' + encodeURIComponent(s.source_id || trimSourceId) + '&dur=' + encodeURIComponent(s.duration || '');
+              } else {
+                location.href = '/?view=editor&url=' + encodeURIComponent(url);
+              }
+            };
           }
           startBtn.textContent = '✓ Download Ready Below!';
           setStatus('Ready! Click Download below to save straight to your device.');
